@@ -23,7 +23,7 @@ class LoginController extends Controller
             // Auth::login($validatedData);          
             return redirect()->route('LandingPage');
         }
-
+// djdijdi
         return redirect()->route('login');       
     }
 
