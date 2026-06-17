@@ -16,4 +16,9 @@ class Spot extends Model
         'image',
         'show',
     ];
+
+    public function city()
+    {
+        return $this->belongsTo(City::class);
+    }
 }
