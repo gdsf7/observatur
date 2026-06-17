@@ -17,8 +17,9 @@ return new class extends Migration
             $table->string('name');
             $table->string('type');
             $table->string('address');
-            $table->string('latitude');
-            $table->string('longitude');
+            $table->string('lat');
+            $table->string('lng');
+            $table->boolean('show')->default(true);
             $table->string('image')->nullable();
             $table->timestamps();
         });

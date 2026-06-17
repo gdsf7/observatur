@@ -11,8 +11,9 @@ class Spot extends Model
         'name',
         'type',
         'address',
-        'latitude',
-        'longitude',
+        'lat',
+        'lng',
         'image',
+        'show',
     ];
 }
