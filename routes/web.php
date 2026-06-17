@@ -61,15 +61,24 @@ Route::post('/admin/tourism-provider/create-post', [AdminController::class, 'cre
 Route::get('/admin/spot/all', [AdminController::class, 'AllSpotsPage'])->name('AllSpotsPage');
 Route::get('/admin/spot/create', [AdminController::class, 'SpotCreatePage'])->name('SpotCreatePage');
 Route::post('/admin/spot/create-post', [AdminController::class, 'createSpot'])->name('createSpot');
+Route::get('/admin/spot/edit/{id}', [AdminController::class, 'SpotEditPage'])->name('SpotEditPage');
+Route::post('/admin/spot/edit', [AdminController::class, 'editSpot'])->name('editSpot');
+Route::delete('/admin/spot/delete/{id}', [AdminController::class, 'deleteSpot'])->name('deleteSpot');
+
+Route::get('/admin/research/edit/{id}', [AdminController::class, 'ResearchEditPage'])->name('ResearchEditPage');
+Route::post('/admin/research/edit', [AdminController::class, 'editResearch'])->name('editResearch');
+Route::delete('/admin/research/delete/{id}', [AdminController::class, 'deleteResearch'])->name('deleteResearch');
+
 Route::post('/admin/tourism-provider/approve', [AdminController::class, 'approveTourismProvider'])->name('approveTourismProvider');
 Route::post('/admin/tourism-provider/reject', [AdminController::class, 'rejectTourismProvider'])->name('rejectTourismProvider');
 Route::get('/admin/tourism-provider/edit/{id}', [AdminController::class, 'EditTourismProviderPage'])->name('EditTourismProviderPage');
 Route::post('/admin/tourism-provider/edit', [AdminController::class, 'editTourismProvider'])->name('editTourismProvider');
-
+Route::delete('/admin/tourism-provider/delete/{id}', [AdminController::class, 'deleteTourismProvider'])->name('deleteTourismProvider');
 Route::post('/sincronizar-ibge', [IbgeController::class, 'sync'])->name('sincronizarIBGE');
+Route::post('/admin/data/feed-ibge', [AdminController::class, 'feedCitiesFromIbge'])->name('feedCitiesFromIbge');
+
 Route::post('/sincronizar-cadastur', [CadasturController::class, 'sync'])->name('sincronizarCadastur');
-
-
+Route::post('/admin/data/feed-cadastur', [AdminController::class, 'feedCitiesFromCadastur'])->name('feedCitiesFromCadastur');
 
 // Route::get('/dashboard', function () {
 //     return Inertia::render('Dashboard');

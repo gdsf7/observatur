@@ -49,7 +49,20 @@ export default function AllTourismProvidersPage({ providers }) {
                                             </span>
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                            <Link href={route('EditTourismProviderPage', provider.id)} className="text-[#cf5c2a] hover:text-[#b34d20]">Editar</Link>
+                                            <Link href={route('EditTourismProviderPage', provider.id)} className="text-[#cf5c2a] hover:text-[#b34d20] mr-4">Editar</Link>
+                                            <Link 
+                                                href={route('deleteTourismProvider', provider.id)} 
+                                                method="delete" 
+                                                as="button" 
+                                                className="text-red-600 hover:text-red-900"
+                                                onClick={(e) => {
+                                                    if (!confirm('Tem certeza que deseja excluir este provedor?')) {
+                                                        e.preventDefault();
+                                                    }
+                                                }}
+                                            >
+                                                Excluir
+                                            </Link>
                                         </td>
                                     </tr>
                                 ))}

@@ -24,6 +24,7 @@ export default function AllResearchsPage({ publications }) {
                                     <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Descrição</th>
                                     <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Arquivo</th>
                                     <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data de Publicação</th>
+                                    <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
                                 </tr>
                             </thead>
                             <tbody className="bg-white divide-y divide-gray-200">
@@ -48,6 +49,22 @@ export default function AllResearchsPage({ publications }) {
                                             <div className="text-sm text-gray-500">
                                                 {new Date(pub.created_at).toLocaleDateString('pt-BR')}
                                             </div>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                            <Link href={route('ResearchEditPage', pub.id)} className="text-[#cf5c2a] hover:text-[#b34d20] mr-4">Editar</Link>
+                                            <Link 
+                                                href={route('deleteResearch', pub.id)} 
+                                                method="delete" 
+                                                as="button" 
+                                                className="text-red-600 hover:text-red-900"
+                                                onClick={(e) => {
+                                                    if (!confirm('Tem certeza que deseja excluir esta pesquisa?')) {
+                                                        e.preventDefault();
+                                                    }
+                                                }}
+                                            >
+                                                Excluir
+                                            </Link>
                                         </td>
                                     </tr>
                                 ))}

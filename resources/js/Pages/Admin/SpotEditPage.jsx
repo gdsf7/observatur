@@ -1,0 +1,149 @@
+import AdminLayout from "@/Components/Admin/AdminLayout";
+import { Link, useForm } from "@inertiajs/react";
+
+export default function SpotEditPage({ spot, cities }) {
+    const { data, setData, post, processing, errors } = useForm({
+        id: spot.id,
+        city_id: spot.city_id || '',
+        name: spot.name || '',
+        type: spot.type || '',
+        address: spot.address || '',
+        lat: spot.lat || '',
+        lng: spot.lng || '',
+        show: spot.show !== undefined ? spot.show : true,
+    });
+
+    function handleSubmit(e) {
+        e.preventDefault();
+        post(route('editSpot'));
+    }
+
+    return (
+        <AdminLayout title="Editar Ponto Turístico">
+            <div className="flex items-center gap-4 mb-6">
+                <Link href={route('AllSpotsPage')} className="text-gray-500 hover:text-gray-700">
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+                </Link>
+                <h1 className="text-3xl font-bold text-gray-800">Editar Ponto Turístico</h1>
+            </div>
+            
+            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 max-w-2xl">
+                <form onSubmit={handleSubmit} className="space-y-6">
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Nome do Ponto</label>
+                        <input 
+                            type="text" 
+                            className="w-full border-gray-300 focus:border-[#cf5c2a] focus:ring-[#cf5c2a] rounded-lg shadow-sm"
+                            value={data.name}
+                            onChange={e => setData('name', e.target.value)}
+                            required
+                        />
+                        {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Cidade</label>
+                            <select 
+                                className="w-full border-gray-300 focus:border-[#cf5c2a] focus:ring-[#cf5c2a] rounded-lg shadow-sm"
+                                value={data.city_id}
+                                onChange={e => setData('city_id', e.target.value)}
+                                required
+                            >
+                                <option value="">Selecione a cidade</option>
+                                {cities.map(city => (
+                                    <option key={city.id} value={city.id}>{city.name}</option>
+                                ))}
+                            </select>
+                            {errors.city_id && <p className="text-red-500 text-sm mt-1">{errors.city_id}</p>}
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Tipo de Ponto</label>
+                            <select 
+                                className="w-full border-gray-300 focus:border-[#cf5c2a] focus:ring-[#cf5c2a] rounded-lg shadow-sm"
+                                value={data.type}
+                                onChange={e => setData('type', e.target.value)}
+                                required
+                            >
+                                <option value="">Selecione o tipo</option>
+                                <option value="Monumento">Monumento</option>
+                                <option value="Parque">Parque</option>
+                                <option value="Museu">Museu</option>
+                                <option value="Igreja/Templo">Igreja/Templo</option>
+                                <option value="Geossítio">Geossítio</option>
+                                <option value="Outros">Outros</option>
+                            </select>
+                            {errors.type && <p className="text-red-500 text-sm mt-1">{errors.type}</p>}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Endereço</label>
+                        <input 
+                            type="text" 
+                            className="w-full border-gray-300 focus:border-[#cf5c2a] focus:ring-[#cf5c2a] rounded-lg shadow-sm"
+                            value={data.address}
+                            onChange={e => setData('address', e.target.value)}
+                            required
+                        />
+                        {errors.address && <p className="text-red-500 text-sm mt-1">{errors.address}</p>}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Latitude</label>
+                            <input 
+                                type="text" 
+                                className="w-full border-gray-300 focus:border-[#cf5c2a] focus:ring-[#cf5c2a] rounded-lg shadow-sm"
+                                value={data.lat}
+                                onChange={e => setData('lat', e.target.value)}
+                                placeholder="-29.715"
+                                required
+                            />
+                            {errors.lat && <p className="text-red-500 text-sm mt-1">{errors.lat}</p>}
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Longitude</label>
+                            <input 
+                                type="text" 
+                                className="w-full border-gray-300 focus:border-[#cf5c2a] focus:ring-[#cf5c2a] rounded-lg shadow-sm"
+                                value={data.lng}
+                                onChange={e => setData('lng', e.target.value)}
+                                placeholder="-53.715"
+                                required
+                            />
+                            {errors.lng && <p className="text-red-500 text-sm mt-1">{errors.lng}</p>}
+                        </div>
+                    </div>
+
+                    <div className="pt-4 border-t border-gray-100">
+                        <div className="flex items-center">
+                            <input 
+                                id="show-map-toggle"
+                                type="checkbox" 
+                                className="w-5 h-5 text-[#cf5c2a] border-gray-300 rounded focus:ring-[#cf5c2a]"
+                                checked={data.show}
+                                onChange={e => setData('show', e.target.checked)}
+                            />
+                            <label htmlFor="show-map-toggle" className="ml-2 block text-sm font-medium text-gray-700">
+                                Mostrar no Mapa Público (Se desativado, o endereço e a localização serão ocultos)
+                            </label>
+                        </div>
+                    </div>
+
+                    <div className="pt-4 border-t border-gray-100 flex justify-end">
+                        <button 
+                            type="submit" 
+                            disabled={processing}
+                            className="px-6 py-2.5 bg-[#cf5c2a] hover:bg-[#b34d20] text-white rounded-lg font-medium transition duration-300 shadow-sm disabled:opacity-50"
+                        >
+                            {processing ? 'Salvando...' : 'Salvar Alterações'}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </AdminLayout>
+    );
+}

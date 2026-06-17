@@ -168,11 +168,129 @@ class AdminController extends Controller
 
     public function EditTourismProviderPage($id)
     {
-        return Inertia::render('Admin/TourismProviderEditPage', ['id' => $id]);
+        $operator = Operator::findOrFail($id);
+        $cities = City::all();
+        return Inertia::render('Admin/TourismProviderEditPage', [
+            'operator' => $operator,
+            'cities' => $cities
+        ]);
     }
 
     public function editTourismProvider(Request $request)
     {
-        return back();
+        $request->validate([
+            'id' => 'required|exists:operators,id',
+            'city_id' => 'required|exists:cities,id',
+            'name' => 'required|string|max:255',
+            'address' => 'required|string|max:255',
+            'type' => 'required|string|max:255',
+            'cnpj' => 'nullable|string|max:20',
+            'lat' => 'nullable|string|max:50',
+            'lng' => 'nullable|string|max:50',
+            'show' => 'boolean',
+        ]);
+
+        $op = Operator::findOrFail($request->id);
+        $op->update([
+            'city_id' => $request->city_id,
+            'name' => $request->name,
+            'address' => $request->address,
+            'type' => $request->type,
+            'cnpj' => $request->cnpj,
+            'lat' => $request->lat,
+            'lng' => $request->lng,
+            'show' => $request->has('show') ? $request->show : true,
+        ]);
+
+        return redirect()->route('AllTourismProvidersPage')->with('message', 'Provedor atualizado com sucesso!');
+    }
+
+    public function deleteTourismProvider($id)
+    {
+        Operator::findOrFail($id)->delete();
+        return back()->with('message', 'Provedor excluído com sucesso!');
+    }
+
+    public function SpotEditPage($id)
+    {
+        $spot = \App\Models\Spot::findOrFail($id);
+        $cities = City::all();
+        return Inertia::render('Admin/SpotEditPage', [
+            'spot' => $spot,
+            'cities' => $cities
+        ]);
+    }
+
+    public function editSpot(Request $request)
+    {
+        $request->validate([
+            'id' => 'required|exists:spots,id',
+            'city_id' => 'required|exists:cities,id',
+            'name' => 'required|string|max:255',
+            'type' => 'required|string|max:255',
+            'address' => 'required|string|max:255',
+            'lat' => 'required|string|max:50',
+            'lng' => 'required|string|max:50',
+            'show' => 'boolean',
+        ]);
+
+        $spot = \App\Models\Spot::findOrFail($request->id);
+        $spot->update([
+            'city_id' => $request->city_id,
+            'name' => $request->name,
+            'type' => $request->type,
+            'address' => $request->address,
+            'lat' => $request->lat,
+            'lng' => $request->lng,
+            'show' => $request->has('show') ? $request->show : true,
+        ]);
+
+        return redirect()->route('AllSpotsPage')->with('message', 'Ponto turístico atualizado com sucesso!');
+    }
+
+    public function deleteSpot($id)
+    {
+        \App\Models\Spot::findOrFail($id)->delete();
+        return back()->with('message', 'Ponto turístico excluído com sucesso!');
+    }
+
+    public function ResearchEditPage($id)
+    {
+        $publication = \App\Models\Publication::findOrFail($id);
+        return Inertia::render('Admin/ResearchEditPage', [
+            'publication' => $publication
+        ]);
+    }
+
+    public function editResearch(Request $request)
+    {
+        $request->validate([
+            'id' => 'required|exists:publications,id',
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'file' => 'nullable|file|mimes:pdf,doc,docx|max:10240',
+        ]);
+
+        $publication = \App\Models\Publication::findOrFail($request->id);
+        
+        $data = [
+            'title' => $request->title,
+            'description' => $request->description,
+        ];
+
+        if ($request->hasFile('file')) {
+            $path = $request->file('file')->store('publications', 'public');
+            $data['file_path'] = $path;
+        }
+
+        $publication->update($data);
+
+        return redirect()->route('AllResearchsPage')->with('message', 'Pesquisa atualizada com sucesso!');
+    }
+
+    public function deleteResearch($id)
+    {
+        \App\Models\Publication::findOrFail($id)->delete();
+        return back()->with('message', 'Pesquisa excluída com sucesso!');
     }
 }
