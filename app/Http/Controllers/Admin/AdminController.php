@@ -85,6 +85,43 @@ class AdminController extends Controller
         return Inertia::render('Admin/AllTourismProvidersPage', ['providers' => $providers]);
     }
 
+    public function AllSpotsPage()
+    {
+        $spots = \App\Models\Spot::with('city')->get();
+        return Inertia::render('Admin/AllSpotsPage', ['spots' => $spots]);
+    }
+
+    public function SpotCreatePage()
+    {
+        $cities = City::all();
+        return Inertia::render('Admin/SpotCreatePage', ['cities' => $cities]);
+    }
+
+    public function createSpot(Request $request)
+    {
+        $request->validate([
+            'city_id' => 'required|exists:cities,id',
+            'name' => 'required|string|max:255',
+            'type' => 'required|string|max:255',
+            'address' => 'required|string|max:255',
+            'lat' => 'required|string|max:50',
+            'lng' => 'required|string|max:50',
+            'show' => 'boolean',
+        ]);
+
+        \App\Models\Spot::create([
+            'city_id' => $request->city_id,
+            'name' => $request->name,
+            'type' => $request->type,
+            'address' => $request->address,
+            'lat' => $request->lat,
+            'lng' => $request->lng,
+            'show' => $request->has('show') ? $request->show : true,
+        ]);
+
+        return redirect()->route('AllSpotsPage');
+    }
+
     public function CreateTourismProviderPage()
     {
         $cities = City::all();

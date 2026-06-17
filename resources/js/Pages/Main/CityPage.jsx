@@ -1,8 +1,22 @@
 import TopBar from "@/Components/Main/TopBar";
 import { Link } from "@inertiajs/react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, MapPin } from "lucide-react";
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
+
+const customMarker = new L.divIcon({
+    className: 'custom-icon',
+    html: `<div style="background-color: #cf5c2a; width: 14px; height: 14px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 4px rgba(0,0,0,0.5);"></div>`,
+    iconSize: [14, 14],
+    iconAnchor: [7, 7]
+});
 
 export default function CityPage({ city }) {
+    const spotsWithCoords = (city.spots || []).filter(s => s.lat && s.lng && s.show).map(s => ({ ...s, key: `s-${s.id}` }));
+    const opsWithCoords = (city.operators || []).filter(o => o.lat && o.lng && o.show).map(o => ({ ...o, key: `o-${o.id}` }));
+    const mapItems = [...spotsWithCoords, ...opsWithCoords];
+    const mapCenter = mapItems.length > 0 ? [mapItems[0].lat, mapItems[0].lng] : null;
     const formatNumber = (num) => {
         if (num === null || num === undefined) return '--';
         return Number(num).toLocaleString('pt-BR');
@@ -141,67 +155,100 @@ export default function CityPage({ city }) {
                         <h2 className="text-3xl font-bold text-[#9c4b2a] mb-4">Explore o Território</h2>
                         <p className="text-gray-600 text-sm mb-8">Navegue pelos principais pontos turísticos, geossítios e equipamentos culturais de {city.name}.</p>
 
-                        {/* Empty State for Spots */}
-                        <div className="bg-white/50 border border-dashed border-gray-300 rounded-lg p-6 text-center text-gray-500">
-                            <svg className="w-8 h-8 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                            <p className="font-semibold">Nenhum ponto registrado</p>
-                            <p className="text-sm mt-1">Os pontos turísticos desta cidade ainda não foram mapeados.</p>
-                        </div>
+                        {/* Spots List */}
+                        {city.spots && city.spots.length > 0 ? (
+                            <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2">
+                                {city.spots.map(spot => (
+                                    <div key={`spot-${spot.id}`} className="bg-white p-4 rounded-lg shadow-sm border border-gray-100 flex items-center gap-4 hover:shadow-md transition">
+                                        <div className="w-10 h-10 bg-orange-100 rounded-full text-[#cf5c2a] flex items-center justify-center flex-shrink-0">
+                                            <MapPin size={20} />
+                                        </div>
+                                        <div>
+                                            <h4 className="font-bold text-gray-800 text-sm">{spot.name}</h4>
+                                            <p className="text-xs text-green-700 font-semibold mb-0.5">{spot.type}</p>
+                                            {spot.show && <p className="text-xs text-gray-500">{spot.address}</p>}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="bg-white/50 border border-dashed border-gray-300 rounded-lg p-6 text-center text-gray-500">
+                                <svg className="w-8 h-8 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                <p className="font-semibold">Nenhum ponto registrado</p>
+                                <p className="text-sm mt-1">Os pontos turísticos desta cidade ainda não foram mapeados.</p>
+                            </div>
+                        )}
                     </div>
 
-                    {/* Right Column - Map Placeholder */}
-                    <div className="lg:col-span-2 relative h-[400px] bg-[#dbe8ed] rounded-xl flex items-center justify-center overflow-hidden border border-[#c4d6de] shadow-inner">
-                        <div className="text-center z-10 p-6 bg-white/80 backdrop-blur-sm rounded-lg shadow-sm border border-white/50">
-                            <div className="bg-[#9c4b2a] w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
-                                <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+                    {/* Right Column - Map */}
+                    <div className="lg:col-span-2 relative h-[500px] bg-[#dbe8ed] rounded-xl overflow-hidden border border-[#c4d6de] shadow-inner z-0">
+                        {mapItems.length > 0 && mapCenter ? (
+                            <MapContainer center={mapCenter} zoom={13} style={{ height: '100%', width: '100%', zIndex: 1 }}>
+                                <TileLayer
+                                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                                    attribution='&copy; OpenStreetMap'
+                                />
+                                {mapItems.map(item => (
+                                    <Marker key={item.key} position={[item.lat, item.lng]} icon={customMarker}>
+                                        <Popup>
+                                            <div className="text-sm">
+                                                <strong className="text-[#cf5c2a] block mb-1">{item.name}</strong>
+                                                <span className="text-xs font-semibold bg-gray-100 px-2 py-0.5 rounded text-gray-600 block mb-1">{item.type}</span>
+                                                {item.show && <span className="text-gray-500 block">{item.address}</span>}
+                                            </div>
+                                        </Popup>
+                                    </Marker>
+                                ))}
+                            </MapContainer>
+                        ) : (
+                            <div className="flex items-center justify-center h-full">
+                                <div className="text-center p-6 bg-white/80 backdrop-blur-sm rounded-lg shadow-sm border border-white/50 max-w-sm">
+                                    <div className="bg-[#9c4b2a] w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
+                                        <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+                                    </div>
+                                    <h3 className="font-bold text-gray-800 text-lg">Mapa Interativo</h3>
+                                    <p className="text-gray-500 text-sm mt-1 mb-4">A visualização de mapa será habilitada assim que houverem pontos ou provedores cadastrados com localização exata.</p>
+                                </div>
                             </div>
-                            <h3 className="font-bold text-gray-800 text-lg">Mapa Interativo</h3>
-                            <p className="text-gray-500 text-sm mt-1 mb-4">A visualização de mapa será habilitada assim que houverem pontos cadastrados.</p>
-                            <button disabled className="bg-[#0b6e4f] text-white px-4 py-2 rounded font-semibold text-sm opacity-60 cursor-not-allowed">
-                                Expandir Visualização
-                            </button>
-                        </div>
-                        {/* Decorative Map Outline (SVG pattern simulation) */}
-                        <svg className="absolute inset-0 w-full h-full text-[#b2cfd9] opacity-30 pointer-events-none" preserveAspectRatio="none" viewBox="0 0 100 100">
-                            <path fill="currentColor" d="M20,10 Q40,30 30,50 T70,40 T90,80 L90,100 L10,100 Z" />
-                        </svg>
+                        )}
                     </div>
                 </div>
             </section>
 
-                {/* Operadores de Turismo */}
-                <section className="max-w-6xl mx-auto py-20 px-6">
-                    <div className="flex justify-between items-end mb-8">
-                        <div>
-                            <h2 className="text-3xl font-bold text-[#9c4b2a] mb-2">Operadores de Turismo</h2>
-                            <p className="text-gray-500 text-sm">Prestadores de serviço registrados no CADASTUR.</p>
-                        </div>
+            {/* Operadores de Turismo */}
+            <section className="max-w-6xl mx-auto py-20 px-6">
+                <div className="flex justify-between items-end mb-8">
+                    <div>
+                        <h2 className="text-3xl font-bold text-[#9c4b2a] mb-2">Operadores de Turismo</h2>
+                        <p className="text-gray-500 text-sm">Prestadores de serviço registrados no CADASTUR.</p>
                     </div>
+                </div>
 
-                    {city.operators && city.operators.length > 0 ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {city.operators.map(op => (
-                                <div key={op.id} className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-md transition">
-                                    <h3 className="font-bold text-lg mb-1">{op.name}</h3>
-                                    <p className="text-sm text-green-700 font-semibold mb-3">{op.type}</p>
-                                    <p className="text-sm text-gray-600 mb-1"><strong>Endereço:</strong> {op.address}</p>
-                                    {op.cnpj && <p className="text-sm text-gray-600"><strong>CNPJ:</strong> {op.cnpj}</p>}
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <div className="bg-white border border-gray-200 rounded-lg p-10 text-center shadow-sm">
-                            <p className="text-gray-500 font-medium">Nenhum operador de turismo registrado ainda nesta localidade.</p>
-                        </div>
-                    )}
-
-                    <div className="mt-8 text-center">
-                        <Link href={route('city.operators', city.id)} className="text-green-700 font-semibold text-sm hover:underline inline-flex items-center gap-1">
-                            Ver todos os prestadores cadastrados
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-                        </Link>
+                {city.operators && city.operators.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {city.operators.map(op => (
+                            <div key={op.id} className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-md transition">
+                                <h3 className="font-bold text-lg mb-1">{op.name}</h3>
+                                <p className="text-sm text-green-700 font-semibold mb-3">{op.type}</p>
+                                {op.show && <p className="text-sm text-gray-600 mb-1"><strong>Endereço:</strong> {op.address}</p>}
+                                {!op.show && <p className="text-sm text-gray-400 italic mb-1">Endereço não público</p>}
+                                {op.cnpj && <p className="text-sm text-gray-600"><strong>CNPJ:</strong> {op.cnpj}</p>}
+                            </div>
+                        ))}
                     </div>
-                </section>
+                ) : (
+                    <div className="bg-white border border-gray-200 rounded-lg p-10 text-center shadow-sm">
+                        <p className="text-gray-500 font-medium">Nenhum operador de turismo registrado ainda nesta localidade.</p>
+                    </div>
+                )}
+
+                <div className="mt-8 text-center">
+                    <Link href={route('city.operators', city.id)} className="text-green-700 font-semibold text-sm hover:underline inline-flex items-center gap-1">
+                        Ver todos os prestadores cadastrados
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                    </Link>
+                </div>
+            </section>
 
             {/* Footer */}
             <footer className="bg-white border-t border-gray-200 py-12 px-6">

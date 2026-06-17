@@ -19,9 +19,14 @@ class Maincontroller extends Controller
     }
 
     public function CityPage($id){
-        $city = City::with(['operators' => function($q) {
-            $q->where('is_active', true)->where('show', true)->take(5);
-        }])->find($id);
+        $city = City::with([
+            'operators' => function($q) {
+                $q->where('is_active', true)->take(5);
+            },
+            'spots' => function($q) {
+                $q->take(10);
+            }
+        ])->find($id);
         
         if ($city && $city->image) {
             $city->image = asset($city->image);
@@ -34,7 +39,7 @@ class Maincontroller extends Controller
 
     public function CityOperatorsPage($id){
         $city = City::with(['operators' => function($q) {
-            $q->where('is_active', true)->where('show', true);
+            $q->where('is_active', true);
         }])->find($id);
         
         if ($city && $city->image) {

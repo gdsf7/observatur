@@ -36,12 +36,13 @@ export default function CityOperatorsPage({ city }) {
                                         {op.type}
                                     </div>
                                     <div className="space-y-2 text-sm text-gray-600">
-                                        <p><strong>Endereço:</strong> {op.address}</p>
+                                        {op.show && <p><strong>Endereço:</strong> {op.address}</p>}
+                                        {!op.show && <p className="italic text-gray-400">Endereço não público</p>}
                                         {op.cnpj && <p><strong>CNPJ:</strong> {op.cnpj}</p>}
                                         {(op.lat || op.lng) && (
                                             <p className="flex items-center gap-1 mt-2 text-[#cf5c2a]">
                                                 <MapPin size={16} />
-                                                Ver no Mapa
+                                                Localização Mapeada
                                             </p>
                                         )}
                                     </div>
