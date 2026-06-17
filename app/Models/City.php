@@ -18,4 +18,14 @@ class City extends Model
         'image',
         'index_uri',
     ];
+
+    public function operators()
+    {
+        return $this->hasMany(Operator::class);
+    }
+
+    public function spots()
+    {
+        return $this->hasMany(Spot::class);
+    }
 }

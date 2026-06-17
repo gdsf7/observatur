@@ -32,7 +32,7 @@ Route::post('/register-submit', [RegisterController::class, 'RegisterSubmit'])->
 Route::post('/logout', [LoginController::class, 'LogoutSubmit'])->name('logout');
 
 Route::get('/city/{id}', [Maincontroller::class, 'CityPage'])->name('city');
-Route::get('/city/{id}/providers', [Maincontroller::class, 'CityPage'])->name('city');
+Route::get('/city/{id}/providers', [Maincontroller::class, 'CityOperatorsPage'])->name('city.operators');
 
 Route::get('/indicators', [Maincontroller::class, 'IndicatorsPage'])->name('indicators');
 

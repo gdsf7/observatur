@@ -169,35 +169,39 @@ export default function CityPage({ city }) {
                 </div>
             </section>
 
-            {/* Operadores de Turismo */}
-            <section className="max-w-6xl mx-auto py-20 px-6">
-                <div className="flex justify-between items-end mb-8">
-                    <div>
-                        <h2 className="text-3xl font-bold text-[#9c4b2a] mb-2">Operadores de Turismo</h2>
-                        <p className="text-gray-500 text-sm">Prestadores de serviço registrados no CADASTUR.</p>
+                {/* Operadores de Turismo */}
+                <section className="max-w-6xl mx-auto py-20 px-6">
+                    <div className="flex justify-between items-end mb-8">
+                        <div>
+                            <h2 className="text-3xl font-bold text-[#9c4b2a] mb-2">Operadores de Turismo</h2>
+                            <p className="text-gray-500 text-sm">Prestadores de serviço registrados no CADASTUR.</p>
+                        </div>
                     </div>
-                    <div className="flex gap-2">
-                        <button className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center text-gray-400 hover:text-gray-700">
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
-                        </button>
-                        <button className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center text-gray-400 hover:text-gray-700">
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path></svg>
-                        </button>
+
+                    {city.operators && city.operators.length > 0 ? (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {city.operators.map(op => (
+                                <div key={op.id} className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-md transition">
+                                    <h3 className="font-bold text-lg mb-1">{op.name}</h3>
+                                    <p className="text-sm text-green-700 font-semibold mb-3">{op.type}</p>
+                                    <p className="text-sm text-gray-600 mb-1"><strong>Endereço:</strong> {op.address}</p>
+                                    {op.cnpj && <p className="text-sm text-gray-600"><strong>CNPJ:</strong> {op.cnpj}</p>}
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="bg-white border border-gray-200 rounded-lg p-10 text-center shadow-sm">
+                            <p className="text-gray-500 font-medium">Nenhum operador de turismo registrado ainda nesta localidade.</p>
+                        </div>
+                    )}
+
+                    <div className="mt-8 text-center">
+                        <Link href={route('city.operators', city.id)} className="text-green-700 font-semibold text-sm hover:underline inline-flex items-center gap-1">
+                            Ver todos os prestadores cadastrados
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </Link>
                     </div>
-                </div>
-
-                {/* Empty State for Operators */}
-                <div className="bg-white border border-gray-200 rounded-lg p-10 text-center shadow-sm">
-                    <p className="text-gray-500 font-medium">Nenhum operador de turismo registrado ainda nesta localidade.</p>
-                </div>
-
-                <div className="mt-8 text-center">
-                    <button className="text-green-700 font-semibold text-sm hover:underline inline-flex items-center gap-1">
-                        Ver todos os prestadores cadastrados
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-                    </button>
-                </div>
-            </section>
+                </section>
 
             {/* Footer */}
             <footer className="bg-white border-t border-gray-200 py-12 px-6">

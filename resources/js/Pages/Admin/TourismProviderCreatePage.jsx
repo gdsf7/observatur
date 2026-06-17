@@ -9,6 +9,9 @@ export default function TourismProviderCreatePage({ cities }) {
         address: '',
         type: '',
         cnpj: '',
+        lat: '',
+        lng: '',
+        show: true,
     });
 
     function handleSubmit(e) {
@@ -88,15 +91,56 @@ export default function TourismProviderCreatePage({ cities }) {
                         {errors.address && <p className="text-red-500 text-sm mt-1">{errors.address}</p>}
                     </div>
 
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">CNPJ (Opcional)</label>
-                        <input 
-                            type="text" 
-                            className="w-full border-gray-300 focus:border-[#cf5c2a] focus:ring-[#cf5c2a] rounded-lg shadow-sm"
-                            value={data.cnpj}
-                            onChange={e => setData('cnpj', e.target.value)}
-                        />
-                        {errors.cnpj && <p className="text-red-500 text-sm mt-1">{errors.cnpj}</p>}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Latitude (Opcional)</label>
+                            <input 
+                                type="text" 
+                                className="w-full border-gray-300 focus:border-[#cf5c2a] focus:ring-[#cf5c2a] rounded-lg shadow-sm"
+                                value={data.lat}
+                                onChange={e => setData('lat', e.target.value)}
+                                placeholder="-29.715"
+                            />
+                            {errors.lat && <p className="text-red-500 text-sm mt-1">{errors.lat}</p>}
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Longitude (Opcional)</label>
+                            <input 
+                                type="text" 
+                                className="w-full border-gray-300 focus:border-[#cf5c2a] focus:ring-[#cf5c2a] rounded-lg shadow-sm"
+                                value={data.lng}
+                                onChange={e => setData('lng', e.target.value)}
+                                placeholder="-53.715"
+                            />
+                            {errors.lng && <p className="text-red-500 text-sm mt-1">{errors.lng}</p>}
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center border-t border-gray-100 pt-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">CNPJ (Opcional)</label>
+                            <input 
+                                type="text" 
+                                className="w-full border-gray-300 focus:border-[#cf5c2a] focus:ring-[#cf5c2a] rounded-lg shadow-sm"
+                                value={data.cnpj}
+                                onChange={e => setData('cnpj', e.target.value)}
+                            />
+                            {errors.cnpj && <p className="text-red-500 text-sm mt-1">{errors.cnpj}</p>}
+                        </div>
+
+                        <div className="flex items-center mt-6">
+                            <input 
+                                id="show-map-toggle"
+                                type="checkbox" 
+                                className="w-5 h-5 text-[#cf5c2a] border-gray-300 rounded focus:ring-[#cf5c2a]"
+                                checked={data.show}
+                                onChange={e => setData('show', e.target.checked)}
+                            />
+                            <label htmlFor="show-map-toggle" className="ml-2 block text-sm font-medium text-gray-700">
+                                Mostrar no Mapa Público
+                            </label>
+                        </div>
                     </div>
 
                     <div className="pt-4 border-t border-gray-100 flex justify-end">

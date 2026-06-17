@@ -17,13 +17,7 @@ const indicators = [
     { title: "Dados Monitorados", value: "500+", icon: BarChart2 },
 ];
 
-const publications = [
-    { type: "Relatório", title: "Análise de Demanda Turística 2024", desc: "Relatório completo sobre os padrões de visitação nas cidades da Quarta Colônia.", date: "Março 2024", author: "Equipe de Pesquisa" },
-    { type: "Boletim", title: "Boletim Informativo - Fevereiro 2024", desc: "Dados mensais sobre indicadores turísticos e tendências de mercado.", date: "Fevereiro 2024", author: "Observatório Caminhos do Sul" },
-    { type: "Estudo", title: "Mapeamento da Oferta Turística Regional", desc: "Inventário completo de atrativos, hospedagem e serviços turísticos.", date: "Janeiro 2024", author: "Equipe de Pesquisa" },
-];
-
-export default function LandingPage({ cities }) {
+export default function LandingPage({ cities, publications }) {
     const { user } = usePage().props.auth;
     return (
         <div className="min-h-screen font-sans text-gray-800">
@@ -165,29 +159,35 @@ export default function LandingPage({ cities }) {
                 </div>
 
                 <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-                    {publications.map((pub, idx) => (
-                        <div key={idx} className="bg-[#f9f8f4] rounded-xl p-6 shadow-sm border border-gray-100 flex flex-col">
-                            <div className="flex justify-between items-start mb-4">
-                                <div className="p-2 bg-orange-100 rounded text-[#cf5c2a]">
-                                    <FileText className="w-5 h-5" />
+                    {publications && publications.length > 0 ? (
+                        publications.map((pub, idx) => (
+                            <div key={pub.id || idx} className="bg-[#f9f8f4] rounded-xl p-6 shadow-sm border border-gray-100 flex flex-col">
+                                <div className="flex justify-between items-start mb-4">
+                                    <div className="p-2 bg-orange-100 rounded text-[#cf5c2a]">
+                                        <FileText className="w-5 h-5" />
+                                    </div>
                                 </div>
-                                <span className="text-xs font-semibold text-[#cf5c2a] bg-orange-100 px-3 py-1 rounded-full uppercase tracking-wider">
-                                    {pub.type}
-                                </span>
-                            </div>
-                            <h3 className="text-xl font-bold mb-3 line-clamp-2">{pub.title}</h3>
-                            <p className="text-gray-500 text-sm mb-6 flex-grow">{pub.desc}</p>
+                                <h3 className="text-xl font-bold mb-3 line-clamp-2">{pub.title}</h3>
+                                <p className="text-gray-500 text-sm mb-6 flex-grow">{pub.description}</p>
 
-                            <div className="space-y-2 text-sm text-gray-500 mb-6">
-                                <div className="flex items-center gap-2"><Calendar className="w-4 h-4" /> {pub.date}</div>
-                                <div className="flex items-center gap-2"><Users className="w-4 h-4" /> {pub.author}</div>
-                            </div>
+                                <div className="space-y-2 text-sm text-gray-500 mb-6">
+                                    <div className="flex items-center gap-2"><Calendar className="w-4 h-4" /> {new Date(pub.created_at).toLocaleDateString('pt-BR')}</div>
+                                </div>
 
-                            <Link href="#" className="w-full text-center py-2.5 border border-[#cf5c2a] text-[#cf5c2a] hover:bg-[#cf5c2a] hover:text-white rounded font-medium transition duration-300">
-                                Ler Publicação
-                            </Link>
-                        </div>
-                    ))}
+                                {pub.file_path ? (
+                                    <a href={`/storage/${pub.file_path}`} target="_blank" rel="noreferrer" className="w-full text-center py-2.5 border border-[#cf5c2a] text-[#cf5c2a] hover:bg-[#cf5c2a] hover:text-white rounded font-medium transition duration-300">
+                                        Ler Publicação
+                                    </a>
+                                ) : (
+                                    <button disabled className="w-full text-center py-2.5 border border-gray-300 text-gray-400 rounded font-medium">
+                                        Sem Arquivo
+                                    </button>
+                                )}
+                            </div>
+                        ))
+                    ) : (
+                        <div className="col-span-3 text-center text-gray-500">Nenhuma publicação encontrada no momento.</div>
+                    )}
                 </div>
 
                 {/* Newsletter */}

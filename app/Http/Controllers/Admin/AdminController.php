@@ -99,6 +99,9 @@ class AdminController extends Controller
             'address' => 'required|string|max:255',
             'type' => 'required|string|max:255',
             'cnpj' => 'nullable|string|max:20',
+            'lat' => 'nullable|string|max:50',
+            'lng' => 'nullable|string|max:50',
+            'show' => 'boolean',
         ]);
 
         Operator::create([
@@ -107,6 +110,9 @@ class AdminController extends Controller
             'address' => $request->address,
             'type' => $request->type,
             'cnpj' => $request->cnpj,
+            'lat' => $request->lat,
+            'lng' => $request->lng,
+            'show' => $request->has('show') ? $request->show : true,
             'is_active' => true,
         ]);
 

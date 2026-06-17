@@ -11,17 +11,37 @@ class Maincontroller extends Controller
 {
     public function LandingPage(){
         $cities = City::all();
+        $publications = \App\Models\Publication::orderBy('created_at', 'desc')->take(3)->get();
         return Inertia::render('Main/LandingPage', [
-            'cities' => $cities
+            'cities' => $cities,
+            'publications' => $publications
         ]);
     }
 
     public function CityPage($id){
-        $city = City::find($id);
-        // dd($city->toArray());
-        $city->image = asset($city->image);
-        // dd($city->toArray());
+        $city = City::with(['operators' => function($q) {
+            $q->where('is_active', true)->where('show', true)->take(5);
+        }])->find($id);
+        
+        if ($city && $city->image) {
+            $city->image = asset($city->image);
+        }
+        
         return Inertia::render('Main/CityPage', [
+            'city' => $city
+        ]);
+    }
+
+    public function CityOperatorsPage($id){
+        $city = City::with(['operators' => function($q) {
+            $q->where('is_active', true)->where('show', true);
+        }])->find($id);
+        
+        if ($city && $city->image) {
+            $city->image = asset($city->image);
+        }
+        
+        return Inertia::render('Main/CityOperatorsPage', [
             'city' => $city
         ]);
     }
