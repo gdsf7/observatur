@@ -40,6 +40,9 @@ Route::get('/researchs/{id}', [Maincontroller::class, 'ResearchPage'])->name('re
 Route::get('/my-profile', [Maincontroller::class, 'MyProfilePage'])->name('my-profile');
 
 Route::get('/admin/dashboard', [AdminController::class, 'AdminDashboardPage'])->name('AdminDashboardPage');
+Route::get('/admin/data/ibge', [AdminController::class, 'AdminDataIBGEPage'])->name('AdminDataIBGEPage');
+Route::get('/admin/data/cadastur', [AdminController::class, 'AdminDataCadasturPage'])->name('AdminDataCadasturPage');
+Route::get('/admin/data/caged', [AdminController::class, 'AdminDataCAGEDPage'])->name('AdminDataCAGEDPage');
 
 Route::get('/admin/researchers/all', [AdminController::class, 'AllResearchersPage'])->name('AllResearchersPage');
 Route::post('/admin/researchers/approve', [AdminController::class, 'approveResearcher'])->name('approveResearcher');
