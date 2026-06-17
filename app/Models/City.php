@@ -28,4 +28,9 @@ class City extends Model
     {
         return $this->hasMany(Spot::class);
     }
+
+    public function ibge()
+    {
+        return $this->hasOne(Ibge::class);
+    }
 }

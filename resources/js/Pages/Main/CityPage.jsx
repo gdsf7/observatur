@@ -112,7 +112,7 @@ export default function CityPage({ city }) {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                     {/* População */}
                     <div className="bg-[#EAE8E0] p-6 rounded-lg relative overflow-hidden">
                         <p className="text-green-700 text-xs font-bold tracking-widest uppercase mb-2">População Residente</p>
@@ -140,9 +140,18 @@ export default function CityPage({ city }) {
                     <div className="bg-[#EAE8E0] p-6 rounded-lg relative overflow-hidden">
                         <p className="text-green-700 text-xs font-bold tracking-widest uppercase mb-2">Densidade Demográfica</p>
                         <h3 className="text-4xl font-extrabold text-gray-800">{formatNumber(city.populational_density)}</h3>
-                        <p className="text-gray-500 text-sm font-medium mt-6">Habitantes por quilômetro quadrado</p>
+                        <p className="text-gray-500 text-sm font-medium mt-6">Habitantes por km²</p>
                         {/* Background Icon */}
                         <svg className="w-20 h-20 absolute right-4 top-8 text-gray-300 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                    </div>
+
+                    {/* Empresas Turismo */}
+                    <div className="bg-[#EAE8E0] p-6 rounded-lg relative overflow-hidden">
+                        <p className="text-green-700 text-xs font-bold tracking-widest uppercase mb-2">Empresas (Turismo)</p>
+                        <h3 className="text-4xl font-extrabold text-gray-800">{formatNumber(city.ibge?.empresas_turismo_ativas)}</h3>
+                        <p className="text-gray-500 text-sm font-medium mt-6">Cadastradas e ativas no município</p>
+                        {/* Background Icon */}
+                        <svg className="w-20 h-20 absolute right-4 top-8 text-gray-300 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                     </div>
                 </div>
             </section>

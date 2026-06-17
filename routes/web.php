@@ -40,6 +40,7 @@ Route::get('/researchs', [Maincontroller::class, 'ResearchsPage'])->name('resear
 Route::get('/researchs/{id}', [Maincontroller::class, 'ResearchPage'])->name('research');
 
 Route::get('/profile', [Maincontroller::class, 'MyProfilePage'])->name('my-profile');
+Route::post('/profile/request-researcher', [Maincontroller::class, 'requestResearcherStatus'])->name('request-researcher');
 
 Route::get('/admin/dashboard', [AdminController::class, 'AdminDashboardPage'])->name('AdminDashboardPage');
 Route::get('/admin/data/ibge', [AdminController::class, 'AdminDataIBGEPage'])->name('AdminDataIBGEPage');

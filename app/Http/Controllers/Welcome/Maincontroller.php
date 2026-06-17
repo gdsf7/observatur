@@ -19,7 +19,7 @@ class Maincontroller extends Controller
     }
 
     public function CityPage($id){
-        $city = City::with([
+        $city = City::with(['ibge', 
             'operators' => function($q) {
                 $q->where('is_active', true)->take(5);
             },
@@ -49,5 +49,23 @@ class Maincontroller extends Controller
         return Inertia::render('Main/CityOperatorsPage', [
             'city' => $city
         ]);
+    }
+
+    public function MyProfilePage(Request $request)
+    {
+        return Inertia::render('Main/ProfilePage', [
+            'user' => $request->user(),
+        ]);
+    }
+
+    public function requestResearcherStatus(Request $request)
+    {
+        $user = $request->user();
+        if ($user && $user->role === 'user') {
+            $user->role = 'pending_researcher';
+            $user->save();
+        }
+
+        return redirect()->back()->with('message', 'Solicitação enviada com sucesso!');
     }
 }
