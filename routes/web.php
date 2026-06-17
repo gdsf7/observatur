@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\API\CadasturController;
 use App\Http\Controllers\API\IbgeController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Research\ResearchController;
 use App\Http\Controllers\Welcome\Maincontroller;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -38,26 +39,26 @@ Route::get('/indicators', [Maincontroller::class, 'IndicatorsPage'])->name('indi
 Route::get('/researchs', [Maincontroller::class, 'ResearchsPage'])->name('researchs');
 Route::get('/researchs/{id}', [Maincontroller::class, 'ResearchPage'])->name('research');
 
-Route::get('/my-profile', [Maincontroller::class, 'MyProfilePage'])->name('my-profile');
+Route::get('/profile', [Maincontroller::class, 'MyProfilePage'])->name('my-profile');
 
 Route::get('/admin/dashboard', [AdminController::class, 'AdminDashboardPage'])->name('AdminDashboardPage');
 Route::get('/admin/data/ibge', [AdminController::class, 'AdminDataIBGEPage'])->name('AdminDataIBGEPage');
 Route::get('/admin/data/cadastur', [AdminController::class, 'AdminDataCadasturPage'])->name('AdminDataCadasturPage');
 Route::get('/admin/data/caged', [AdminController::class, 'AdminDataCAGEDPage'])->name('AdminDataCAGEDPage');
 
-Route::get('/admin/researchers/all', [AdminController::class, 'AllResearchersPage'])->name('AllResearchersPage');
-Route::post('/admin/researchers/approve', [AdminController::class, 'approveResearcher'])->name('approveResearcher');
-Route::post('/admin/researchers/reject', [AdminController::class, 'rejectResearcher'])->name('rejectResearcher');
+Route::get('/admin/researcher/all', [AdminController::class, 'AllResearchersPage'])->name('AllResearchersPage');
+Route::post('/admin/researcher/approve', [AdminController::class, 'approveResearcher'])->name('approveResearcher');
+Route::post('/admin/researcher/reject', [AdminController::class, 'rejectResearcher'])->name('rejectResearcher');
 
 Route::get('/admin/research/all', [AdminController::class, 'AllResearchsPage'])->name('AllResearchsPage');
 Route::get('/admin/research/publish', [AdminController::class, 'ResearchPublishPage'])->name('ResearchPublishPage');
 Route::post('/admin/research/publish-post', [AdminController::class, 'ResearchPublishPost'])->name('ResearchPublishPost');
 
-Route::get('/admin/tourism-providers/all', [AdminController::class, 'AllTourismProvidersPage'])->name('AllTourismProvidersPage');
-Route::post('/admin/tourism-providers/approve', [AdminController::class, 'approveTourismProvider'])->name('approveTourismProvider');
-Route::post('/admin/tourism-providers/reject', [AdminController::class, 'rejectTourismProvider'])->name('rejectTourismProvider');
-Route::get('/admin/tourism-providers/edit/{id}', [AdminController::class, 'EditTourismProviderPage'])->name('EditTourismProviderPage');
-Route::post('/admin/tourism-providers/edit', [AdminController::class, 'editTourismProvider'])->name('editTourismProvider');
+Route::get('/admin/tourism-provider/all', [AdminController::class, 'AllTourismProvidersPage'])->name('AllTourismProvidersPage');
+Route::post('/admin/tourism-provider/approve', [AdminController::class, 'approveTourismProvider'])->name('approveTourismProvider');
+Route::post('/admin/tourism-provider/reject', [AdminController::class, 'rejectTourismProvider'])->name('rejectTourismProvider');
+Route::get('/admin/tourism-provider/edit/{id}', [AdminController::class, 'EditTourismProviderPage'])->name('EditTourismProviderPage');
+Route::post('/admin/tourism-provider/edit', [AdminController::class, 'editTourismProvider'])->name('editTourismProvider');
 
 Route::post('/sincronizar-ibge', [IbgeController::class, 'sync'])->name('sincronizarIBGE');
 Route::post('/sincronizar-cadastur', [CadasturController::class, 'sync'])->name('sincronizarCadastur');
