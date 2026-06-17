@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Service\API;
+
+use Illuminate\Support\Facades\Http;
+use App\Models\CadasturEmpresa;
+use App\Models\City;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+
+class CadasturService
+{
+   // A URL base da API CKAN do Governo Federal
+    private string $baseUrl = 'https://dados.gov.br/api/3/action/datastore_search';
+    
+    // ATENÇÃO: Esse ID muda quando o Ministério atualiza a planilha no portal dados.gov.br
+    // Este é um ID de exemplo para o RS. Se der erro no futuro, procure o novo ID na página do Cadastur.
+    private string $resourceIdRs = 'a99185fb-5b3d-4c31-b684-245c36511fc5';
+
+    public function sincronizarDadosRegiao(): array
+    {
+        $cities = City::all();
+        $empresasAtualizadas = 0;
+
+        foreach ($cities as $city) {
+            Log::info("Buscando CADASTUR para: {$city->name}");
+            $empresasAtualizadas += $this->processarMunicipio($city);
+        }
+
+        return [
+            'total_processados' => $empresasAtualizadas
+        ];
+    }
+
+    private function processarMunicipio(City $city): int
+    {
+        $contador = 0;
+        
+        // A API do Governo exige nome em MAIÚSCULO e SEM ACENTO (ex: SAO JOAO DO POLESINE)
+        $nomeLimpo = strtoupper(Str::ascii($city->name));
+
+        try {
+            // Monta a requisição usando o filtro de município
+            $response = Http::timeout(20)->get($this->baseUrl, [
+                'resource_id' => $this->resourceIdRs,
+                'filters' => json_encode(['Município' => $nomeLimpo]),
+                'limit' => 5000 // Para garantir que traz todas de uma vez
+            ]);
+
+            $data = $response->json();
+
+            if ($nomeLimpo === 'SANTA MARIA') {
+                Log::info("JSON BRUTO CADASTUR SANTA MARIA:", $data ?? ['erro' => 'Resposta vazia da API']);
+            }
+
+            // Verifica se a API do Governo respondeu com sucesso e se há registros
+            if (isset($data['success']) && $data['success'] === true && !empty($data['result']['records'])) {
+                
+                $empresas = $data['result']['records'];
+
+                foreach ($empresas as $empresa) {
+                    // O Governo às vezes retorna "-" ou vazio nos CNPJs. Pulamos se não tiver.
+                    if (empty($empresa['CNPJ'])) {
+                        continue;
+                    }
+
+                    CadasturEmpresa::updateOrCreate(
+                        [
+                            'cnpj_cpf' => $empresa['CNPJ']
+                        ],
+                        [
+                            'city_id' => $city->id,
+                            'razao_social' => $empresa['Razão Social'] ?? 'NÃO INFORMADA',
+                            'nome_fantasia' => $empresa['Nome Fantasia'] ?? null,
+                            'categoria' => $empresa['Prestador'] ?? 'Outros',
+                            'situacao' => $empresa['Situação'] ?? 'DESCONHECIDO',
+                            'telefone' => $empresa['Telefone'] ?? null,
+                            'email' => $empresa['E-mail'] ?? null,
+                            'bairro' => $empresa['Bairro'] ?? null,
+                            'latitude' => $this->limparCoordenada($empresa['Lat'] ?? null),
+                            'longitude' => $this->limparCoordenada($empresa['Long'] ?? null),
+                        ]
+                    );
+
+                    $contador++;
+                }
+            }
+
+            return $contador;
+
+        } catch (\Exception $e) {
+            Log::error("Erro no CADASTUR para {$city->name}: " . $e->getMessage());
+            return 0; // Se falhar uma cidade, não quebra o loop inteiro
+        }
+    }
+
+    /**
+     * Helper: O CADASTUR às vezes envia coordenadas com vírgula ou texto inválido.
+     * Isso impede erro no banco de dados.
+     */
+    private function limparCoordenada(?string $coord): ?float
+    {
+        if (!$coord || trim($coord) === '-' || trim($coord) === '') return null;
+        
+        $coordStr = str_replace(',', '.', trim($coord));
+        return is_numeric($coordStr) ? (float) $coordStr : null;
+    }
+}

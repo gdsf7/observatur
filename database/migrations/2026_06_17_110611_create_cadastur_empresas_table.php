@@ -11,26 +11,30 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('cadasturs', function (Blueprint $table) {
-            $table->id();
+        Schema::create('cadastur_empresas', function (Blueprint $table) {
+           $table->id();
+            
+            // Relacionamento com a tabela de cidades atualizada
             $table->foreignId('city_id')->constrained('cities')->cascadeOnDelete();
-
+            
+            // Dados da Empresa (CNPJ/CPF é a chave única para não duplicar)
             $table->string('cnpj_cpf')->unique();
             $table->string('razao_social');
             $table->string('nome_fantasia')->nullable();
-
+            
             // Classificação no Turismo
-            $table->string('categoria'); // Ex: 'Agência de Turismo', 'Meio de Hospedagem'
-            $table->string('situacao'); // Ex: 'REGULAR', 'VENCIDO' - Esta coluna será atualizada mensalmente
-
+            $table->string('categoria'); 
+            $table->string('situacao'); // REGULAR, VENCIDO, etc.
+            
             // Contato e Localização
             $table->string('telefone')->nullable();
             $table->string('email')->nullable();
             $table->string('bairro')->nullable();
-
+            
             // Para plotar no mapa do painel
             $table->decimal('latitude', 10, 8)->nullable();
             $table->decimal('longitude', 11, 8)->nullable();
+            
             $table->timestamps();
         });
     }
@@ -40,6 +44,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('cadasturs');
+        Schema::dropIfExists('cadastur_empresas');
     }
 };
