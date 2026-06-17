@@ -41,14 +41,30 @@ export default function TopBar() {
                     
                     <div className="flex items-center gap-3 ml-2 md:ml-4 md:pl-6 md:border-l border-gray-400">
                         {user ? (
-                            <Link 
-                                href={route('logout')} 
-                                method="post" 
-                                as="button" 
-                                className="px-5 py-2 md:py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition duration-300 shadow-sm"
-                            >
-                                Sair
-                            </Link>
+                            <>
+                                {user.role === 'Admin' && (
+                                    <Link 
+                                        href={route('AdminDashboardPage')} 
+                                        className="px-5 py-2 md:py-2.5 bg-gray-800 hover:bg-gray-900 text-white rounded-lg font-medium transition duration-300 shadow-sm hidden md:block"
+                                    >
+                                        Dashboard
+                                    </Link>
+                                )}
+                                <Link 
+                                    href={route('my-profile')} 
+                                    className="px-5 py-2 md:py-2.5 bg-white text-gray-800 border border-gray-300 hover:bg-gray-100 rounded-lg font-medium transition duration-300 shadow-sm"
+                                >
+                                    Meu Perfil
+                                </Link>
+                                <Link 
+                                    href={route('logout')} 
+                                    method="post" 
+                                    as="button" 
+                                    className="px-5 py-2 md:py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition duration-300 shadow-sm"
+                                >
+                                    Sair
+                                </Link>
+                            </>
                         ) : (
                             <>
                                 <Link 
