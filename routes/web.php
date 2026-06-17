@@ -3,6 +3,7 @@
 use App\Http\Controllers\NewAuth\LoginController;
 use App\Http\Controllers\NewAuth\LoginOrRegisterController;
 use App\Http\Controllers\NewAuth\RegisterController;
+use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Welcome\Maincontroller;
 use Illuminate\Foundation\Application;
@@ -28,6 +29,32 @@ Route::post('/register-submit', [RegisterController::class, 'RegisterSubmit'])->
 Route::post('/logout', [LoginController::class, 'LogoutSubmit'])->name('logout');
 
 Route::get('/city/{id}', [Maincontroller::class, 'CityPage'])->name('city');
+Route::get('/city/{id}/providers', [Maincontroller::class, 'CityPage'])->name('city');
+
+Route::get('/indicators', [Maincontroller::class, 'IndicatorsPage'])->name('indicators');
+
+Route::get('/researchs', [Maincontroller::class, 'ResearchsPage'])->name('researchs');
+Route::get('/researchs/{id}', [Maincontroller::class, 'ResearchPage'])->name('research');
+
+Route::get('/my-profile', [Maincontroller::class, 'MyProfilePage'])->name('my-profile');
+
+Route::get('/admin/dashboard', [AdminController::class, 'AdminDashboardPage'])->name('AdminDashboardPage');
+
+Route::get('/admin/researchers/all', [AdminController::class, 'AllResearchersPage'])->name('AllResearchersPage');
+Route::post('/admin/researchers/approve', [AdminController::class, 'approveResearcher'])->name('approveResearcher');
+Route::post('/admin/researchers/reject', [AdminController::class, 'rejectResearcher'])->name('rejectResearcher');
+
+Route::get('/admin/research/all', [AdminController::class, 'AllResearchsPage'])->name('AllResearchsPage');
+Route::get('/admin/research/publish', [AdminController::class, 'ResearchPublishPage'])->name('ResearchPublishPage');
+Route::post('/admin/research/publish-post', [AdminController::class, 'ResearchPublishPost'])->name('ResearchPublishPost');
+
+Route::get('/admin/tourism-providers/all', [AdminController::class, 'AllTourismProvidersPage'])->name('AllTourismProvidersPage');
+Route::post('/admin/tourism-providers/approve', [AdminController::class, 'approveTourismProvider'])->name('approveTourismProvider');
+Route::post('/admin/tourism-providers/reject', [AdminController::class, 'rejectTourismProvider'])->name('rejectTourismProvider');
+Route::get('/admin/tourism-providers/edit/{id}', [AdminController::class, 'EditTourismProviderPage'])->name('EditTourismProviderPage');
+Route::post('/admin/tourism-providers/edit', [AdminController::class, 'editTourismProvider'])->name('editTourismProvider');
+
+
 
 // Route::get('/dashboard', function () {
 //     return Inertia::render('Dashboard');
