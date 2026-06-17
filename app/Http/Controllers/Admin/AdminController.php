@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Models\Publication;
+use App\Models\Operator;
+use App\Models\City;
 
 class AdminController extends Controller
 {
@@ -35,19 +38,18 @@ class AdminController extends Controller
 
     public function approveResearcher(Request $request)
     {
-        // Implementation
         return back();
     }
 
     public function rejectResearcher(Request $request)
     {
-        // Implementation
         return back();
     }
 
     public function AllResearchsPage()
     {
-        return Inertia::render('Admin/AllResearchsPage');
+        $publications = Publication::all();
+        return Inertia::render('Admin/AllResearchsPage', ['publications' => $publications]);
     }
 
     public function ResearchPublishPage()
@@ -57,36 +59,77 @@ class AdminController extends Controller
 
     public function ResearchPublishPost(Request $request)
     {
-        // Implementation
-        return back();
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'file' => 'required|file|mimes:pdf,doc,docx|max:10240',
+        ]);
+
+        $filePath = null;
+        if ($request->hasFile('file')) {
+            $filePath = $request->file('file')->store('publications', 'public');
+        }
+
+        Publication::create([
+            'title' => $request->title,
+            'description' => $request->description,
+            'file_path' => $filePath,
+        ]);
+
+        return redirect()->route('AllResearchsPage');
     }
 
     public function AllTourismProvidersPage()
     {
-        return Inertia::render('Admin/AllTourismProvidersPage');
+        $providers = Operator::with('city')->get();
+        return Inertia::render('Admin/AllTourismProvidersPage', ['providers' => $providers]);
+    }
+
+    public function CreateTourismProviderPage()
+    {
+        $cities = City::all();
+        return Inertia::render('Admin/TourismProviderCreatePage', ['cities' => $cities]);
+    }
+
+    public function createTourismProvider(Request $request)
+    {
+        $request->validate([
+            'city_id' => 'required|exists:cities,id',
+            'name' => 'required|string|max:255',
+            'address' => 'required|string|max:255',
+            'type' => 'required|string|max:255',
+            'cnpj' => 'nullable|string|max:20',
+        ]);
+
+        Operator::create([
+            'city_id' => $request->city_id,
+            'name' => $request->name,
+            'address' => $request->address,
+            'type' => $request->type,
+            'cnpj' => $request->cnpj,
+            'is_active' => true,
+        ]);
+
+        return redirect()->route('AllTourismProvidersPage');
     }
 
     public function approveTourismProvider(Request $request)
     {
-        // Implementation
         return back();
     }
 
     public function rejectTourismProvider(Request $request)
     {
-        // Implementation
         return back();
     }
 
     public function EditTourismProviderPage($id)
     {
-        // For now rendering a placeholder
         return Inertia::render('Admin/TourismProviderEditPage', ['id' => $id]);
     }
 
     public function editTourismProvider(Request $request)
     {
-        // Implementation
         return back();
     }
 }

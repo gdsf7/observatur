@@ -55,6 +55,8 @@ Route::get('/admin/research/publish', [AdminController::class, 'ResearchPublishP
 Route::post('/admin/research/publish-post', [AdminController::class, 'ResearchPublishPost'])->name('ResearchPublishPost');
 
 Route::get('/admin/tourism-provider/all', [AdminController::class, 'AllTourismProvidersPage'])->name('AllTourismProvidersPage');
+Route::get('/admin/tourism-provider/create', [AdminController::class, 'CreateTourismProviderPage'])->name('CreateTourismProviderPage');
+Route::post('/admin/tourism-provider/create-post', [AdminController::class, 'createTourismProvider'])->name('createTourismProvider');
 Route::post('/admin/tourism-provider/approve', [AdminController::class, 'approveTourismProvider'])->name('approveTourismProvider');
 Route::post('/admin/tourism-provider/reject', [AdminController::class, 'rejectTourismProvider'])->name('rejectTourismProvider');
 Route::get('/admin/tourism-provider/edit/{id}', [AdminController::class, 'EditTourismProviderPage'])->name('EditTourismProviderPage');

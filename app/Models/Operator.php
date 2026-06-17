@@ -12,6 +12,12 @@ class Operator extends Model
         'address',
         'type',
         'cnpj',
+        'show',
         'is_active',
     ];
+
+    public function city()
+    {
+        return $this->belongsTo(City::class);
+    }
 }

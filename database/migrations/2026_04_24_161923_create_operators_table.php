@@ -20,6 +20,7 @@ return new class extends Migration
             // $table->string('');
             $table->string('cnpj')->nullable();
             $table->boolean('is_active')->default(true);
+            $table->boolean('show')->default(true);
             $table->timestamps();
         });
     }
