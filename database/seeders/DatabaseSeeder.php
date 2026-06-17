@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Citie;
+use App\Models\City;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -14,11 +14,64 @@ class DatabaseSeeder extends Seeder
     /**
      * Seed the application's database.
      */
+
+    //  [
+    //             'codigo_ibge' => '4316907',
+    //             'name' => 'Santa Maria',
+    //             'is_quarta_colonia' => false,
+    //         ],
+    //         [
+    //             'codigo_ibge' => '4300109',
+    //             'name' => 'Agudo',
+    //             'is_quarta_colonia' => true,
+    //         ],
+    //         [
+    //             'codigo_ibge' => '4306601',
+    //             'name' => 'Dona Francisca',
+    //             'is_quarta_colonia' => true,
+    //         ],
+    //         [
+    //             'codigo_ibge' => '4307609',
+    //             'name' => 'Faxinal do Soturno',
+    //             'is_quarta_colonia' => true,
+    //         ],
+    //         [
+    //             'codigo_ibge' => '4310751',
+    //             'name' => 'Ivorá',
+    //             'is_quarta_colonia' => true,
+    //         ],
+    //         [
+    //             'codigo_ibge' => '4313102',
+    //             'name' => 'Nova Palma',
+    //             'is_quarta_colonia' => true,
+    //         ],
+    //         [
+    //             'codigo_ibge' => '4314472',
+    //             'name' => 'Pinhal Grande',
+    //             'is_quarta_colonia' => true,
+    //         ],
+    //         [
+    //             'codigo_ibge' => '4315602',
+    //             'name' => 'Restinga Sêca',
+    //             'is_quarta_colonia' => true,
+    //         ],
+    //         [
+    //             'codigo_ibge' => '4318432',
+    //             'name' => 'São João do Polêsine',
+    //             'is_quarta_colonia' => true,
+    //         ],
+    //         [
+    //             'codigo_ibge' => '4320651',
+    //             'name' => 'Silveira Martins',
+    //             'is_quarta_colonia' => true,
+    //         ],
     public function run(): void
     {
         $cities = [
             [
                 'name' => 'Agudo',
+                'codigo_ibge' => '4300109',
+                'is_quarta_colonia' => true,
                 'region' => 'Quarta Colônia',
                 'population' => 16041,
                 'populational_growth' => -4.07,
@@ -28,6 +81,8 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'name' => 'Dona Francisca',
+                'codigo_ibge' => '4306601',
+                'is_quarta_colonia' => true,
                 'region' => 'Quarta Colônia',
                 'population' => 3079,
                 'populational_growth' => -3.69,
@@ -37,6 +92,8 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'name' => 'Faxinal do Soturno',
+                'codigo_ibge' => '4307609',
+                'is_quarta_colonia' => true,
                 'region' => 'Quarta Colônia',
                 'population' => 6702,
                 'populational_growth' => 0.43,
@@ -46,6 +103,8 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'name' => 'Ivorá',
+                'codigo_ibge' => '4310751',
+                'is_quarta_colonia' => true,
                 'region' => 'Quarta Colônia',
                 'population' => 1929,
                 'populational_growth' => -10.61,
@@ -55,6 +114,8 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'name' => 'Nova Palma',
+                'codigo_ibge' => '4313102',
+                'is_quarta_colonia' => true,
                 'region' => 'Quarta Colônia',
                 'population' => 5586,
                 'populational_growth' => -11.92,
@@ -64,6 +125,8 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'name' => 'Pinhal Grande',
+                'codigo_ibge' => '4314472',
+                'is_quarta_colonia' => true,
                 'region' => 'Quarta Colônia',
                 'population' => 3805,
                 'populational_growth' => -15.29,
@@ -73,6 +136,8 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'name' => 'Restinga Sêca',
+                'codigo_ibge' => '4315602',
+                'is_quarta_colonia' => true,
                 'region' => 'Quarta Colônia',
                 'population' => 14939,
                 'populational_growth' => -5.71,
@@ -82,6 +147,8 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'name' => 'Santa Maria',
+                'codigo_ibge' => '4316907',
+                'is_quarta_colonia' => false,
                 'region' => 'Central',
                 'population' => 271735,
                 'populational_growth' => 4.11,
@@ -91,6 +158,8 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'name' => 'São João do Polêsine',
+                'codigo_ibge' => '4318432',
+                'is_quarta_colonia' => true,
                 'region' => 'Quarta Colônia',
                 'population' => 2649,
                 'populational_growth' => 2.36,
@@ -100,6 +169,8 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'name' => 'Silveira Martins',
+                'codigo_ibge' => '4320651',
+                'is_quarta_colonia' => true,
                 'region' => 'Quarta Colônia',
                 'population' => 2028,
                 'populational_growth' => -16.47,
@@ -109,32 +180,32 @@ class DatabaseSeeder extends Seeder
             ],
         ];
 
-        Citie::insert($cities);
+        City::insert($cities);
 
-        $users = [
-            [
-                'first_name' => 'João',
-                'last_name' => 'da Silva',
-                'email' => 'admin@email.com',
-                'password' => bcrypt('password'),
-                'role' => 'Admin',
-            ],
-            [
-                'first_name' => 'Maria',
-                'last_name' => 'da Silva',
-                'email' => 'cityadmin@email.com',
-                'password' => bcrypt('password'),
-                'role' => 'CityAdmin',
-            ],
-            [
-                'first_name' => 'Pedro',
-                'last_name' => 'da Silva',
-                'email' => 'user@email.com',
-                'password' => bcrypt('password'),
-                'role' => 'Usuário',
-            ],
-        ];
+        // $users = [
+        //     [
+        //         'first_name' => 'João',
+        //         'last_name' => 'da Silva',
+        //         'email' => 'admin@email.com',
+        //         'password' => bcrypt('password'),
+        //         'role' => 'Admin',
+        //     ],
+        //     [
+        //         'first_name' => 'Maria',
+        //         'last_name' => 'da Silva',
+        //         'email' => 'cityadmin@email.com',
+        //         'password' => bcrypt('password'),
+        //         'role' => 'CityAdmin',
+        //     ],
+        //     [
+        //         'first_name' => 'Pedro',
+        //         'last_name' => 'da Silva',
+        //         'email' => 'user@email.com',
+        //         'password' => bcrypt('password'),
+        //         'role' => 'Usuário',
+        //     ],
+        // ];
 
-        User::insert($users);
+        // User::insert($users);
     }
 }

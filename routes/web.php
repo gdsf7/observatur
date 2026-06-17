@@ -4,6 +4,7 @@ use App\Http\Controllers\NewAuth\LoginController;
 use App\Http\Controllers\NewAuth\LoginOrRegisterController;
 use App\Http\Controllers\NewAuth\RegisterController;
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\API\IbgeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Welcome\Maincontroller;
 use Illuminate\Foundation\Application;
@@ -53,6 +54,8 @@ Route::post('/admin/tourism-providers/approve', [AdminController::class, 'approv
 Route::post('/admin/tourism-providers/reject', [AdminController::class, 'rejectTourismProvider'])->name('rejectTourismProvider');
 Route::get('/admin/tourism-providers/edit/{id}', [AdminController::class, 'EditTourismProviderPage'])->name('EditTourismProviderPage');
 Route::post('/admin/tourism-providers/edit', [AdminController::class, 'editTourismProvider'])->name('editTourismProvider');
+
+Route::post('/sincronizar-ibge', [IbgeController::class, 'sync']);
 
 
 

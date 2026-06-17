@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Citie extends Model
+class City extends Model
 {
     protected $fillable = [
         'name',
+        'codigo_ibge',
+        'is_quarta_colonia',
         'population',
         'region',
         'populational_growth',

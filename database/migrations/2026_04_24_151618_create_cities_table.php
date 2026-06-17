@@ -14,6 +14,8 @@ return new class extends Migration
         Schema::create('cities', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->string('codigo_ibge');
+            $table->boolean('is_quarta_colonia')->default(false);
             $table->decimal('population', 10, 0)->unsigned()->nullable();
             $table->string('region');
             $table->float('populational_growth');
