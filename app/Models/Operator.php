@@ -12,6 +12,8 @@ class Operator extends Model
         'address',
         'type',
         'cnpj',
+        'lat',
+        'lng',
         'show',
         'is_active',
     ];
