@@ -293,4 +293,50 @@ class AdminController extends Controller
         \App\Models\Publication::findOrFail($id)->delete();
         return back()->with('message', 'Pesquisa excluída com sucesso!');
     }
+
+    public function feedCitiesFromIbge()
+    {
+        $ibges = \App\Models\Ibge::all();
+
+        foreach ($ibges as $ibge) {
+            $city = City::find($ibge->city_id);
+            if ($city) {
+                if ($ibge->populacao_total !== null) {
+                    $city->population = $ibge->populacao_total;
+                }
+                if ($city->area > 0 && $city->population !== null) {
+                    $city->populational_density = $city->population / $city->area;
+                }
+                $city->save();
+            }
+        }
+
+        return redirect()->back()->with('message', 'Dados demográficos das cidades alimentados com sucesso!');
+    }
+
+    public function feedCitiesFromCadastur()
+    {
+        $empresas = \App\Models\CadasturEmpresa::all();
+        $count = 0;
+
+        foreach ($empresas as $empresa) {
+            if (!Operator::where('cnpj', $empresa->cnpj_cpf)->exists()) {
+                Operator::create([
+                    'city_id' => $empresa->city_id,
+                    'name' => $empresa->nome_fantasia ?: $empresa->razao_social,
+                    'address' => $empresa->bairro ?: 'Não informado',
+                    'type' => $empresa->categoria,
+                    'cnpj' => $empresa->cnpj_cpf,
+                    'lat' => $empresa->latitude,
+                    'lng' => $empresa->longitude,
+                    'show' => true,
+                    'is_active' => true,
+                ]);
+                $count++;
+            }
+        }
+
+        return redirect()->back()->with('message', "{$count} provedores de turismo gerados a partir do CADASTUR com sucesso!");
+    }
 }
+
