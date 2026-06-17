@@ -187,7 +187,7 @@ class DatabaseSeeder extends Seeder
                 'first_name' => 'João',
                 'last_name' => 'da Silva',
                 'email' => 'admin@email.com',
-                'password' => bcrypt('password'),
+                'password' => bcrypt('12345678'),
                 'role' => 'Admin',
             ],
             [
