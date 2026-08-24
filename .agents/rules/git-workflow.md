@@ -1,0 +1,93 @@
+# Git, Terminal, and Workflow — ObservaTur
+
+These rules define the mandatory standard for version control, terminal usage, and delivery on the ObservaTur project. They apply regardless of which AI tool is driving the session.
+
+---
+
+## 1. Terminal and Shell
+
+- **Always `cmd.exe` on Windows, never PowerShell.**
+- Run commands separately when possible: `git add .` then `git commit -m "..."`.
+- Combined via cmd: `cmd.exe /c "git add . && git commit -m \"title\" -m \"body\""` (escape inner quotes with `\"`).
+
+---
+
+## 2. Commits
+
+- **Always ask for confirmation before committing.** Never auto-commit because a change finished — propose the message, wait for the user's go-ahead.
+- **Format:** Conventional Commits (`type(scope): short title`) with a body that explains what changed and why.
+- **Language — English, always.** Both the title and body must be in English.
+
+```
+feat(spots): add Hashids encoding to spot route parameters
+
+Replaces raw numeric IDs in /admin/spot/edit/{id} and the public
+spot routes with Hashids-encoded values to prevent ID enumeration.
+Decoding handled in SpotController via the Hashids service.
+```
+
+---
+
+## 3. Clean Commit Messages (No AI References)
+
+- **Never** mention a skill name, subagent, AI tool, or internal review process in a commit message (`brutal-review`, `code-review`, etc.).
+- Messages must be strictly technical — what changed in the code, not what process produced it.
+
+---
+
+## 4. Code and Build Validation
+
+After any code change, confirm the app is still healthy:
+
+- Backend (tests): `vendor\bin\pest`
+- Frontend (bundle): `npm run build`
+
+Never mark work done without running both.
+
+---
+
+## 5. Repository Cleanliness
+
+- **No orphan files:** Never leave draft files, temp logs, dumps, or loose scripts at the project root (`debug.php`, `output.txt`, etc.).
+- Before marking work done: run `git status` to confirm nothing stray was left behind.
+- `console.log` / `dd()` / `var_dump()` may exist in feature branches but must **never** reach `develop` or `main`.
+
+---
+
+## 6. Branch Naming and Lifecycle
+
+### Naming convention
+
+| Type | Pattern | Example |
+|---|---|---|
+| New feature | `feat/short-description` | `feat/city-detail-map` |
+| Bug fix | `fix/short-description` | `fix/operator-null-coordinates` |
+| Urgent prod fix | `hotfix/short-description` | `hotfix/admin-auth-bypass` |
+| Docs / config | `chore/short-description` | `chore/update-ob-docs` |
+| Refactor | `refactor/short-description` | `refactor/admin-controller-split` |
+
+### Feature lifecycle
+
+```
+1. Branch from develop:
+   git checkout develop && git checkout -b feat/name
+
+2. Develop with continuous commits on the branch
+
+3. Before PR: remove dd()/console.log, run pest and npm run build
+
+4. Open PR: feat/name -> develop
+
+5. After merge: delete local and remote branch
+```
+
+### Hotfix flow
+
+```
+1. Branch from main (not develop):
+   git checkout main && git checkout -b hotfix/description
+
+2. Fix, test, commit
+
+3. Merge into BOTH main AND develop
+```
