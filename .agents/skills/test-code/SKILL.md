@@ -58,6 +58,7 @@ After the suite passes, check whether the feature in scope has meaningful test c
 - **Validation** — at least one test that sends invalid input and asserts the correct error
 - **External sync logic** — idempotency: running `feedCitiesFromIbge` or `feedCitiesFromCadastur` twice should not create duplicate records
 - **Hashids** — verify that routes using Hashid parameters correctly decode them and return 404 for invalid hashes
+- **File uploads** — a valid file is accepted; an invalid one is rejected with the correct error (see `rules/storage.md`)
 
 If a gap exists, write the missing test(s) before marking the task done.
 

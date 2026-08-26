@@ -47,6 +47,7 @@ Questions to always answer before planning:
 - Does this touch the admin panel, the public area, or both?
 - What user roles can see or act on this feature?
 - Are there any external data sources (IBGE, CADASTUR, CAGED) involved?
+- Does this involve file uploads? → `rules/storage.md` applies.
 
 ---
 
@@ -78,6 +79,7 @@ Create or update `implementation_plan.md` in the artifact directory. The plan mu
 - What middleware protects the new routes
 - Whether any new FormRequests are needed
 - Whether the `AdminController` split is triggered
+- Whether `rules/storage.md` applies
 
 ### Ordered checklist
 

@@ -51,6 +51,7 @@ Never mark work done without running both.
 - **No orphan files:** Never leave draft files, temp logs, dumps, or loose scripts at the project root (`debug.php`, `output.txt`, etc.).
 - Before marking work done: run `git status` to confirm nothing stray was left behind.
 - `console.log` / `dd()` / `var_dump()` may exist in feature branches but must **never** reach `develop` or `main`.
+- Governance skill state files (`.ai_review_state.md`, `.agents_catchup_last_run`) belong in `observatur/.gitignore` — they are working state, not project history.
 
 ---
 
@@ -99,3 +100,10 @@ Never mark work done without running both.
 - **Commit early, commit often:** Never stack changes across different logical features or files into one giant commit. Make atomic, incremental commits as soon as a logical unit of work is completed and validated (e.g. database migration created, controller action implemented, frontend page styled).
 - **Propose and confirm:** Each incremental commit still requires explicit user confirmation. Propose the commit message and wait for the user's approval before executing the commit.
 
+---
+
+## 8. Hub vs. Project — Governance Changes
+
+Changes to governance content (`rules/`, `skills/`, `context/`) are authored in the `ob-docs` hub and committed there. Changes that reach the `observatur` project's `.agents/` folder arrive only via the `sync-governance` skill's deploy mode.
+
+**Never edit governance files directly in `observatur` with the intent to "sync back later."** If a governance file was edited directly in `observatur` (workflow slip), use `sync-governance`'s port-in mode to pull the change back into the hub first — the hub is always the source of truth, and letting the two diverge silently is the failure mode this rule exists to prevent.

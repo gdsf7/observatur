@@ -27,20 +27,27 @@ ObservaTur is a **regional tourism observatory**, focused on monitoring and pres
 - **CADASTUR** — official registry of tourism operators in Brazil, stored in `cadastur_empresas`, then fed into `operators`
 - **CAGED** — formal employment movement data by CNAE sector, stored in `cageds`
 
+## File storage
+
+**Current state:** legacy images live in `public/assets/` (anti-pattern, versioned and outside Laravel's control).
+**Standard going forward:** every upload or generated file must use `Storage::disk('public')` → `storage/app/public/`. See `rules/storage.md` — the most important rule to check before any upload feature.
+
 ## How governance is organized
 
 Governance lives in `ob-docs/.agents/`, with three categories:
 
-**`rules/`** — always-on behavioral standards. Five files:
+**`rules/`** — always-on behavioral standards. Six files:
 - `git-workflow.md` — commits, branches, terminal, sanity checks
 - `backend.md` — Laravel 12 conventions, controller discipline, FormRequest, Services, Hashids
 - `database.md` — schema reference discipline, migrations, Eloquent relationships
 - `frontend.md` — React 18 + Inertia 2 + Tailwind conventions, Leaflet patterns
 - `security.md` — auth middleware, role enforcement, ID obfuscation, external data handling
+- `storage.md` — where and how files/images must be stored (`Storage::disk('public')`, never `public/assets/`)
 
 **`skills/`** — on-demand procedures (each references rules; never restates them):
 - `code-review` — rule-conformance review over a branch or feature scope
 - `brutal-review` — deep adversarial bug hunt, same scope as code-review
+- `pentest` — adversarial security testing, hands off from code-review/brutal-review when a security concern is flagged
 - `plan-feature` — produce a reviewable implementation plan before writing code
 - `debug-bug` — diagnose and fix one specific reported bug
 - `test-code` — run tests, diagnose failures, write missing coverage
@@ -49,6 +56,8 @@ Governance lives in `ob-docs/.agents/`, with three categories:
 - `document-feature` — decide what documentation a completed change needs
 - `catch-up` — retrospective summary of what changed since a timestamp
 - `sync-governance` — deploy hub content to the live project or port between hubs
+- `sprint-notion` — ⚠️ stub, not yet configured (Notion workspace not set up)
+- `prototype-ui` — ⚠️ stub, not yet configured (prototyping sandbox doesn't exist)
 
 **`context/`** — factual reference data (this file, plus `DICIONARIO_DADOS.md`):
 - `PROJECT_BRIEF.md` — this document
@@ -62,10 +71,18 @@ Governance lives in `ob-docs/.agents/`, with three categories:
 4. Commits require confirmation first — propose, wait for go-ahead, then commit.
 5. All resource IDs in URLs must go through Hashids — this is non-negotiable.
 6. All `/admin/*` routes must have `auth` and role middleware — if they don't yet, flag it.
+7. Any feature touching uploads or images — read `rules/storage.md` before writing a line.
+
+## Critical known gaps (as of hub creation)
+
+- **Admin routes lack middleware** — `/admin/*` routes in `web.php` have no auth or role guards. Adding them is a mandatory upcoming task. Until done, flag in every PR that touches admin routes.
+- **Hashids not yet applied** — the package is installed but routes still use raw IDs. New routes must use Hashids; old routes should be migrated progressively.
+- **`AdminController` is monolithic** — 343 lines covering multiple domains. New methods must go into dedicated controllers; the existing monolith should be split.
+- **`app/Service/` vs `app/Services/`** — two directories exist; `app/Services/` is canonical. Don't add new files to `app/Service/`.
 
 ## What this project is NOT
 
 - Not a marketplace (no cart, no orders, no payments, no seller/buyer relationship)
 - Not a multi-tenant SaaS
 - Not a TypeScript project — JSX only
-- Not currently using `sprint-notion` or `prototype-ui` skills — don't reference them
+- Not currently using the `sprint-notion` or `prototype-ui` skills in practice — they exist as stubs, don't invoke them until configured

@@ -22,6 +22,7 @@ The schema has real gotchas: `lat`/`lng` on `spots` and `operators` are `varchar
 - **Always write a `down()` method.** `Schema::dropIfExists()` is the minimum; reverse column additions with `dropColumn`.
 - **Column naming:** use `snake_case`. Match the naming style already present in the schema (e.g., `populational_density`, `nome_fantasia`, `cnpj_cpf`).
 - **Never rename a column without a dedicated migration.** Renaming directly in an old migration file breaks the migration history.
+- **Never alter a migration that already ran in production.** Create a new migration for the change instead.
 
 ---
 
@@ -49,6 +50,8 @@ $table->foreignId('city_id')->constrained()->cascadeOnDelete();
 $table->unsignedBigInteger('city_id');
 ```
 
+Relationships should be defined on both sides of the pair (`hasMany` + `belongsTo`), not just the side that's convenient for the current feature.
+
 ---
 
 ## 5. Soft Deletes
@@ -62,7 +65,13 @@ No table currently uses soft deletes. If you add `SoftDeletes` to a model, you m
 `spots.lat`, `spots.lng`, `operators.lat`, `operators.lng` are stored as `varchar`. This is an existing schema decision.
 
 - When querying for map rendering, parse to float in PHP or in JSX: `parseFloat(spot.lat)`.
-- `cadastur_empresas.latitude` and `.longitude` are `decimal(10,8)` / `decimal(11,8)` — no parsing needed there.
+- `cadastur_empresas.latitude` and `.longitude` are `decimal(10,8)` / `decimal(11,8)` — no parsing needed there; cast as `float` on the model:
+```php
+protected $casts = [
+    'latitude'  => 'float',
+    'longitude' => 'float',
+];
+```
 - Do not try to add a spatial index or change these to `decimal` without a migration and an explicit decision.
 
 ---
@@ -84,3 +93,24 @@ DB::select("SELECT * FROM cities WHERE name = '$name'");
 // ✓ Correct
 DB::select('SELECT * FROM cities WHERE name = ?', [$name]);
 ```
+
+---
+
+## 9. The `is_quarta_colonia` Filter
+
+Most observatory queries are scoped to `is_quarta_colonia = true`. Always make explicit in the code whether a query is meant to cover all cities or only the Quarta Colônia ones — an unscoped query in a context that expects the region filter is a recurring source of bugs.
+
+```php
+// ✓ Explicit
+City::where('is_quarta_colonia', true)->get();
+
+// ❌ Ambiguous — may return cities outside the region
+City::all();
+```
+
+---
+
+## 10. Seeds and Factories
+
+- Factories are for tests. Seeds are for base data (the Quarta Colônia cities and their IBGE codes).
+- Never use seeds in production for data that arrives via API sync — that's what the sync endpoints and `updateOrCreate`/`firstOrCreate` (Rule 3) are for.

@@ -4,8 +4,8 @@ description: >
   Runs a rule-conformance review over an entire git branch or an entire feature/context
   area of the ObservaTur codebase. Use when asked to "review branch X", "code review
   the Y feature", or "review this before opening a PR". Checks changed or targeted code
-  against the project's backend, database, frontend, security, and git-workflow rules.
-  Does NOT hunt for subtle logic bugs or race conditions — that's brutal-review's job.
+  against the project's backend, database, frontend, security, storage, and git-workflow
+  rules. Does NOT hunt for subtle logic bugs or race conditions — that's brutal-review's job.
 license: project-specific
 ---
 
@@ -79,6 +79,11 @@ Group findings by rule file, not by file name. Cross-reference the exact rule th
 - [ ] `parseFloat()` applied to `spots.lat`/`lng` before Leaflet use
 - [ ] Leaflet `<MapContainer>` wrapped in a client-only guard (SSR safety)
 - [ ] No raw IDs in route props — Hashids-encoded values only
+- [ ] Image URLs come from a backend prop, never hardcoded
+
+### `storage.md`
+- [ ] New uploads use `Storage::disk('public')`, never `public/assets/` directly
+- [ ] Files deleted alongside the record that owned them
 
 ### `git-workflow.md`
 - [ ] No orphan files at project root
@@ -108,3 +113,9 @@ Group findings by rule file, not by file name. Cross-reference the exact rule th
 ```
 
 State explicitly at the end whether the branch is **ready to merge** or **blocked**.
+
+---
+
+## State File
+
+Write the result of the review to `.ai_review_state.md` at the root of the `observatur` project — this lets a later session (or `prepare-pr`) pick up the last review's outcome without re-running it from scratch. This file must be in the project's `.gitignore`.

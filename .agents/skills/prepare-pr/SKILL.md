@@ -66,7 +66,7 @@ Output the following in chat (formatted for copy-paste into GitHub):
 <branch>[branch name]</branch>
 <base>develop</base>
 <scope>[files changed — comma-separated]</scope>
-<rules_checked>backend.md, database.md, frontend.md, security.md, git-workflow.md</rules_checked>
+<rules_checked>backend.md, database.md, frontend.md, security.md, storage.md, git-workflow.md</rules_checked>
 <blockers_at_review>none</blockers_at_review>
 <open_items>[anything left for a follow-up PR or known TODO]</open_items>
 <context>[anything a future AI session needs to know to continue work from this PR]</context>

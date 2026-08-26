@@ -20,7 +20,7 @@ license: project-specific
 
 ## Step 1: Establish the Time Window
 
-If the user provides a timestamp or commit hash, use it. If they say "last session" or "since we last worked on this", use:
+If the user provides a timestamp or commit hash, use it. If they say "last session" or "since we last worked on this", check `.agents_catchup_last_run` at the project root first — if present, use its timestamp as the window start. Otherwise use:
 
 ```
 git log --oneline -20
@@ -65,6 +65,7 @@ After the summary, always check and explicitly comment on:
 | Hashids encoding | Were any new routes added without Hashid encoding? |
 | External sync endpoints | Were sync triggers moved, unprotected, or changed in behavior? |
 | Schema changes | Does `DICIONARIO_DADOS.md` need to be updated? |
+| Storage / upload logic | Any new file paths that bypass `Storage::disk('public')` (see `rules/storage.md`)? |
 | Security-relevant changes | Any new file uploads, new user input paths, new role checks? |
 
 State explicitly for each zone: **changed** (and how), **unchanged**, or **not applicable to this period**.
@@ -80,3 +81,9 @@ git branch -a | grep fix/
 ```
 
 Flag branches that have been open for more than two weeks with a note.
+
+---
+
+## Step 6: Record the Timestamp
+
+Write the current date/time to `.agents_catchup_last_run` at the root of the `observatur` project, so the next catch-up knows where to start. This file must be in the project's `.gitignore`.

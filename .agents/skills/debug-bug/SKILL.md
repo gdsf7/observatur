@@ -54,6 +54,9 @@ Determine which layer the bug lives in before reading the full stack:
 - Check if the unique constraints on `ibges`, `cageds`, or `cadastur_empresas` are causing the error
 - Check `lat`/`lng` type mismatch — they're stored as varchar but may be compared as numbers
 
+**Storage symptoms** (broken image, 404 on a file):
+- Check whether the path is legacy (`public/assets/...`) being treated as a new-style storage path, or vice versa — see `rules/storage.md`.
+
 ---
 
 ## Step 3: Root Cause, Not Symptom
@@ -66,6 +69,7 @@ Trace the execution path from the entry point (route) to the failure point. Stat
 - Unauthenticated route being hit by a non-admin — returns a redirect loop instead of a 403 if middleware is absent
 - Duplicate creation on sync re-run — `create()` instead of `firstOrCreate()` hitting a unique constraint
 - Hashid decoded wrong — `app('hashids')->decode()` returns an array, not a scalar; must use `[0]`
+- Legacy `public/assets/` path handled as if it were a `Storage::disk('public')` path (or vice versa)
 
 ---
 

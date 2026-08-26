@@ -102,6 +102,7 @@ When asked to audit existing pages, score each screen against:
 | Leaflet SSR-guarded | `frontend.md §6` |
 | No hardcoded URL strings | `frontend.md §3` |
 | No inline style objects (except dynamic map values) | `frontend.md §1` |
+| No CNPJ/email from `cadastur_empresas` exposed on a public page | `security.md §9` |
 
 Report: file, check, pass/fail, and the exact line if failing.
 

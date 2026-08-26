@@ -37,6 +37,9 @@ For each category below, make an explicit yes/no decision and state the reason:
 
 **Never** update `DICIONARIO_DADOS.md` to reflect a change that doesn't exist in the migrations.
 
+### `rules/storage.md` — Update if:
+- The storage behavior for a file type changed (new subfolder, new disk, new validation rule)
+
 ### Internal feature doc — Create if:
 - The feature introduces a non-obvious data flow (e.g., a new external sync pipeline)
 - The feature has a multi-step admin workflow that a new contributor would not understand from the code alone

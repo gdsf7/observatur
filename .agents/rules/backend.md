@@ -92,6 +92,7 @@ $spots = Spot::with('city')->get();
 - Never use `Spot::findOrFail($id)` with a raw ID from a route parameter — decode the Hashid first.
 - Mass-assignable fields must be explicitly listed in `$fillable`. No `$guarded = []`.
 - Use Eloquent relationships instead of manual joins wherever the ORM supports it.
+- Models are singular PascalCase (`City`, `CadasturEmpresa`), matching Laravel convention regardless of the plural table name.
 
 ---
 
@@ -102,6 +103,7 @@ Data sync operations (feeding `ibges`, `cageds`, `cadastur_empresas`, and derivi
 - Wrap multi-record inserts in a database transaction — if halfway through fails, don't leave partial state.
 - Use `firstOrCreate` or `updateOrCreate` on syncs that may re-run, never blind `create()` without a uniqueness check.
 - Log what was inserted/updated/skipped — the admin needs feedback beyond a simple success message.
+- A single bad record should not abort the whole batch: wrap the per-record write in its own `try/catch` inside the loop, log the failure with enough context to find the offending record, and keep processing the rest. Reserve the outer transaction for the atomicity of what *does* succeed, not for stopping the whole sync on one bad row.
 
 ---
 
@@ -114,3 +116,11 @@ Data sync operations (feeding `ibges`, `cageds`, `cadastur_empresas`, and derivi
 ## 9. PHP Version
 
 PHP 8.2+ is required. Use named arguments, enum-adjacent patterns, and readonly properties where they improve clarity. Avoid features requiring PHP 8.3+ unless the deployment environment is confirmed.
+
+---
+
+## 10. Naming Conventions
+
+- **Controllers:** grouped by context in subfolders (`Admin/`, `API/`, `NewAuth/`, `Research/`, `Welcome/`).
+- **Route names:** PascalCase for admin pages (`AdminDashboardPage`), kebab-case/dot-notation for public routes (`city.operators`).
+- **Services:** live in `app/Services/` (see Rule 3) — pick one style of naming per service class and stay consistent with existing ones in the folder.

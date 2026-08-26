@@ -49,7 +49,7 @@ import { route } from 'ziggy-js';
 <Link href={route('AllSpotsPage')}>
 ```
 
-Exception: if a route is blocked from Ziggy's export for security reasons, use the literal absolute path — but document why.
+Exception: `/admin/*` routes are blocked from Ziggy's export for security reasons — use the literal absolute path for those (`/admin/spot/create`), and document why if it's a new case.
 
 ---
 
@@ -123,3 +123,17 @@ Several page files are currently 0 bytes or stubs (`IndicatorsPage.jsx`, `Resear
 - **Modals:** Must only be used **strictly** for alerts and confirmation requests (e.g. confirming deletion of a record).
 - **Forms:** Creation and editing of records of any entity (municípios, spots, operators, publications, researchers) **must never** be run inside modals. They must always use dedicated creation/editing pages.
 - **Back-and-Forth Navigation:** All form/edit/detail pages must guarantee a clean navigation flow (ida e volta) by including a clearly visible back button (typically with the `ArrowLeft` icon) pointing to the original list or dashboard.
+
+---
+
+## 11. Images and Files
+
+Never hardcode an image URL in JSX. Always use the prop sent by the backend via Inertia — which must already have gone through `Storage::url()` (see `rules/storage.md`).
+
+```jsx
+// ✓ Correct
+<img src={city.image_url} alt={city.name} />
+
+// ❌ Wrong
+<img src={`/assets/cities/${city.image}`} alt={city.name} />
+```

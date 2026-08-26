@@ -24,6 +24,8 @@ license: project-specific
 
 Copies the current state of `ob-docs/.agents/` into `observatur/.agents/`. This is the standard sync — hub is the source of truth, project is the destination.
 
+**Before copying:** check whether `observatur/.agents/` has local changes that aren't in the hub — if so, that's a workflow slip (see `git-workflow.md` §8). Stop and resolve via Mode 2 (port-in) before overwriting.
+
 ### What gets deployed
 
 Everything under `ob-docs/.agents/rules/`, `ob-docs/.agents/skills/`, and `ob-docs/.agents/context/` gets mirrored into `observatur/.agents/`.
@@ -34,8 +36,8 @@ Everything under `ob-docs/.agents/rules/`, `ob-docs/.agents/skills/`, and `ob-do
 
 1. Verify `ob-docs` is on the latest commit and the content is stable (not mid-edit).
 2. For each file in `ob-docs/.agents/`, copy to the equivalent path in `observatur/.agents/`.
-3. Render `AGENTS.md` from `PROJECT_BRIEF.md` and write it to `observatur/AGENTS.md`.
-4. Add any local state files produced by skills to `observatur/.gitignore` (e.g., `.agents_catchup_last_run`).
+3. Render `AGENTS.md` from `PROJECT_BRIEF.md` and write it to `observatur/AGENTS.md` (and `CLAUDE.md`, kept identical).
+4. Add any local state files produced by skills to `observatur/.gitignore` (`.ai_review_state.md`, `.agents_catchup_last_run`).
 5. Propose a commit in `observatur` with the changes (ask for confirmation before committing — see `git-workflow.md`).
 6. If any rule was also updated in ob-docs during this session, propose a commit there too.
 
@@ -52,9 +54,11 @@ Everything under `ob-docs/.agents/rules/`, `ob-docs/.agents/skills/`, and `ob-do
 When a change is made directly to a governance file inside `observatur/.agents/` (e.g., a rule was updated inline during a session), pull that change back into `ob-docs` so the hub stays as the source of truth.
 
 1. Read the changed file in `observatur/.agents/`.
-2. Apply the same change to the corresponding file in `ob-docs/.agents/`.
-3. Verify the ob-docs version is now the superset of what's in observatur.
-4. Propose commits for both repos.
+2. Compare it against the corresponding file in `ob-docs/.agents/` — don't assume the observatur version is simply "newer"; both sides may have diverged independently.
+3. Merge the substance of both into the hub version — this may mean reconciling genuinely conflicting rules (language, workflow choices), not just picking the longer file. If the conflict is a real operational decision (not just wording), surface it to the user instead of guessing.
+4. Verify the ob-docs version is now the superset of what's in observatur.
+5. Propose commits for both repos.
+6. Re-run Mode 1 to redeploy the merged hub content back to observatur.
 
 ---
 
@@ -72,6 +76,7 @@ When asked to port ObservaTur's governance to a project with a **different stack
 - `backend.md` — entirely Laravel 12 specific
 - `database.md` — MySQL/Eloquent specific
 - `frontend.md` — Inertia/Ziggy specific
+- `storage.md` — Laravel Storage specific
 - `security.md` — partially (the concepts transfer, but `->middleware(['auth'])` is Laravel-specific)
 
 **Tier 1 examples** (copy with light editing):

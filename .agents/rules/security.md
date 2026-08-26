@@ -33,6 +33,7 @@ The `users.role` column exists with values `'admin'`, `'researcher'`, `'user'`. 
 - Do not trust role-based access to the frontend alone — the backend must verify before every state-changing operation.
 - Use Laravel Gates, Policies, or a middleware — pick one approach and apply it consistently. Do not mix inline `if ($user->role !== 'admin') abort(403)` with Gates.
 - The researcher approval flow (user requests researcher status → admin approves/rejects) must validate that the acting user is `admin` server-side, not just in the UI.
+- A `user` must never be able to reach a `researcher`-only endpoint even if they discover the URL — check the role explicitly, don't rely on the route being unlinked from the UI.
 
 ---
 
@@ -75,8 +76,9 @@ The endpoints that trigger IBGE/CADASTUR syncs (`/sincronizar-ibge`, `/sincroniz
 Publications accept PDF, DOC, DOCX uploads. Rules:
 - Validate MIME type server-side with `mimes:pdf,doc,docx` (already present in some places — maintain it on every upload route).
 - Enforce max file size (currently 10240 KB / 10 MB — keep or lower, but never remove the cap).
-- Store in `storage/app/public/publications` via `Storage::disk('public')` — never in `public/` directly.
+- Store in `storage/app/public/publications` via `Storage::disk('public')` — never in `public/` directly. See `rules/storage.md`.
 - Never trust the client-reported filename — use the sanitized storage path.
+- Never execute a file received via upload.
 
 ---
 
@@ -90,5 +92,25 @@ Never interpolate user input into raw SQL strings. See `database.md` — paramet
 
 The project uses a custom auth implementation (`NewAuth/`) alongside Laravel Sanctum. Rules:
 - Passwords are hashed via the `password` cast in the User model — never store plaintext.
-- Google OAuth tokens (`google_token`) are stored in the database — treat them like credentials (never log, never expose to the frontend).
+- Google OAuth tokens (`google_token`) are stored in the database — treat them like credentials: never log them, never expose them to the frontend, and never return them in an Inertia prop even incidentally (pass only the fields the component actually needs to render).
 - The `remember_token` and `google_token` columns are in `$hidden` — verify this stays true if you add new sensitive columns.
+
+---
+
+## 9. External Data Exposure (IBGE, CAGED, CADASTUR)
+
+- Data arriving from public APIs is still untrusted text — sanitize before persisting.
+- CNPJ/CPF fields come from the CADASTUR API — never expose them on public routes without anonymization or explicit authorization.
+- `cadastur_empresas.email` and `.telefone` must never appear on public-facing pages.
+
+---
+
+## 10. CSRF
+
+Inertia.js handles CSRF automatically for requests made through `useForm` and `router`. Do not disable CSRF protection on any POST/PATCH/DELETE route.
+
+---
+
+## 11. Error Exposure
+
+Never expose stack traces or exception messages in production. Set `APP_DEBUG=false` in production environments.
