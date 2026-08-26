@@ -91,3 +91,11 @@ Never mark work done without running both.
 
 3. Merge into BOTH main AND develop
 ```
+
+---
+
+## 7. Committing Frequency (Incremental Commits)
+
+- **Commit early, commit often:** Never stack changes across different logical features or files into one giant commit. Make atomic, incremental commits as soon as a logical unit of work is completed and validated (e.g. database migration created, controller action implemented, frontend page styled).
+- **Propose and confirm:** Each incremental commit still requires explicit user confirmation. Propose the commit message and wait for the user's approval before executing the commit.
+

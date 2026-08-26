@@ -1,9 +1,10 @@
 import AdminLayout from "@/Components/Admin/AdminLayout";
 import { useForm, Link } from "@inertiajs/react";
+import { ArrowLeft, BookOpen } from "lucide-react";
 
 export default function ResearchEditPage({ publication }) {
     const { data, setData, post, processing, errors } = useForm({
-        id: publication.id,
+        id: publication.hashid,
         title: publication.title || '',
         description: publication.description || '',
         file: null,
@@ -16,55 +17,71 @@ export default function ResearchEditPage({ publication }) {
 
     return (
         <AdminLayout title="Editar Pesquisa">
-            <div className="flex items-center gap-4 mb-6">
-                <Link href={route('AllResearchsPage')} className="text-gray-500 hover:text-gray-700">
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+            <div className="max-w-3xl mx-auto">
+                <Link 
+                    href="/admin/research/all?tab=pesquisas" 
+                    className="inline-flex items-center gap-2 text-gray-500 hover:text-[#cf5c2a] transition mb-6 font-medium"
+                >
+                    <ArrowLeft size={20} />
+                    Voltar para Pesquisas
                 </Link>
-                <h1 className="text-3xl font-bold text-gray-800">Editar Pesquisa</h1>
-            </div>
-            
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 max-w-2xl">
-                <form onSubmit={handleSubmit} className="space-y-6">
+
+                <h1 className="text-3xl font-bold text-gray-800 mb-2 flex items-center gap-2">
+                    <BookOpen className="text-[#cf5c2a]" />
+                    Editar Pesquisa
+                </h1>
+                <p className="text-gray-500 mb-8">
+                    Edite as informações da publicação selecionada. Se desejar, faça o upload de um novo arquivo PDF para substituir o atual.
+                </p>
+                
+                <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm border border-gray-100 p-8 space-y-6">
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Título da Pesquisa</label>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Título da Pesquisa</label>
                         <input 
                             type="text" 
-                            className="w-full border-gray-300 focus:border-[#cf5c2a] focus:ring-[#cf5c2a] rounded-lg shadow-sm"
+                            className="w-full px-4 py-2.5 rounded-lg border border-gray-250 focus:outline-none focus:ring-2 focus:ring-[#cf5c2a]"
                             value={data.title}
                             onChange={e => setData('title', e.target.value)}
                             required
                         />
-                        {errors.title && <p className="text-red-500 text-sm mt-1">{errors.title}</p>}
+                        {errors.title && <p className="text-red-500 text-xs mt-1">{errors.title}</p>}
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Descrição</label>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Descrição / Resumo</label>
                         <textarea 
-                            className="w-full border-gray-300 focus:border-[#cf5c2a] focus:ring-[#cf5c2a] rounded-lg shadow-sm"
-                            rows="4"
+                            className="w-full px-4 py-2.5 rounded-lg border border-gray-250 focus:outline-none focus:ring-2 focus:ring-[#cf5c2a]"
+                            rows="5"
                             value={data.description}
                             onChange={e => setData('description', e.target.value)}
                             required
                         ></textarea>
-                        {errors.description && <p className="text-red-500 text-sm mt-1">{errors.description}</p>}
+                        {errors.description && <p className="text-red-500 text-xs mt-1">{errors.description}</p>}
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Novo Arquivo (Opcional)</label>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Novo Arquivo PDF (Opcional)</label>
                         <p className="text-xs text-gray-500 mb-2">Envie um novo arquivo caso queira substituir o PDF/Documento atual.</p>
                         <input 
                             type="file" 
                             className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[#cf5c2a]/10 file:text-[#cf5c2a] hover:file:bg-[#cf5c2a]/20"
                             onChange={e => setData('file', e.target.files[0])}
+                            accept=".pdf"
                         />
-                        {errors.file && <p className="text-red-500 text-sm mt-1">{errors.file}</p>}
+                        {errors.file && <p className="text-red-500 text-xs mt-1">{errors.file}</p>}
                     </div>
 
-                    <div className="pt-4 border-t border-gray-100 flex justify-end">
+                    <div className="flex justify-end gap-4 pt-4 border-t border-gray-100">
+                        <Link
+                            href="/admin/research/all?tab=pesquisas"
+                            className="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition font-medium"
+                        >
+                            Cancelar
+                        </Link>
                         <button 
                             type="submit" 
                             disabled={processing}
-                            className="px-6 py-2.5 bg-[#cf5c2a] hover:bg-[#b34d20] text-white rounded-lg font-medium transition duration-300 shadow-sm disabled:opacity-50"
+                            className="px-6 py-2.5 bg-[#cf5c2a] hover:bg-[#b34d20] text-white rounded-lg transition font-medium disabled:opacity-50"
                         >
                             {processing ? 'Salvando...' : 'Salvar Alterações'}
                         </button>

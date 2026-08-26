@@ -8,6 +8,7 @@ use App\Models\City;
 use App\Models\User;
 use App\Http\Requests\Admin\Research\PublishResearchRequest;
 use App\Http\Requests\Admin\Research\UpdateResearchRequest;
+use App\Http\Requests\Admin\Research\CreateResearcherRequest;
 use App\Services\HashidsService;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
@@ -17,17 +18,7 @@ class ResearchController extends Controller
 {
     public function AllResearchersPage()
     {
-        $researchers = User::whereIn('role', ['researcher', 'pending_researcher'])->get()->map(function ($u) {
-            return [
-                'hashid' => $u->hashid,
-                'first_name' => $u->first_name,
-                'last_name' => $u->last_name,
-                'email' => $u->email,
-                'role' => $u->role,
-            ];
-        });
-
-        return Inertia::render('Admin/AllResearchersPage', ['researchers' => $researchers]);
+        return redirect()->route('AllResearchsPage', ['tab' => 'researchers']);
     }
 
     public function approveResearcher(Request $request)
@@ -58,7 +49,7 @@ class ResearchController extends Controller
         return back()->with('message', 'Solicitação de pesquisador rejeitada com sucesso!');
     }
 
-    public function AllResearchsPage()
+    public function AllResearchsPage(Request $request)
     {
         $publications = Publication::with('city')->orderBy('created_at', 'desc')->get()->map(function ($pub) {
             return [
@@ -77,7 +68,39 @@ class ResearchController extends Controller
             ];
         });
 
-        return Inertia::render('Admin/AllResearchsPage', ['publications' => $publications]);
+        $researchers = User::whereIn('role', ['researcher', 'pending_researcher'])->get()->map(function ($u) {
+            return [
+                'hashid' => $u->hashid,
+                'first_name' => $u->first_name,
+                'last_name' => $u->last_name,
+                'email' => $u->email,
+                'role' => $u->role,
+            ];
+        });
+
+        return Inertia::render('Admin/AllResearchsPage', [
+            'publications' => $publications,
+            'researchers' => $researchers,
+            'defaultTab' => $request->query('tab', 'pesquisas'),
+        ]);
+    }
+
+    public function CreateResearcherPage()
+    {
+        return Inertia::render('Admin/ResearcherCreatePage');
+    }
+
+    public function createResearcher(CreateResearcherRequest $request)
+    {
+        User::create([
+            'first_name' => $request->first_name,
+            'last_name' => $request->last_name,
+            'email' => $request->email,
+            'password' => bcrypt($request->password),
+            'role' => 'researcher',
+        ]);
+
+        return redirect()->route('AllResearchsPage', ['tab' => 'researchers'])->with('message', 'Pesquisador cadastrado com sucesso!');
     }
 
     public function ResearchPublishPage()

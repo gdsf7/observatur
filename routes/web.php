@@ -56,6 +56,8 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/researcher/all', [ResearchController::class, 'AllResearchersPage'])->name('AllResearchersPage');
     Route::post('/admin/researcher/approve', [ResearchController::class, 'approveResearcher'])->name('approveResearcher');
     Route::post('/admin/researcher/reject', [ResearchController::class, 'rejectResearcher'])->name('rejectResearcher');
+    Route::get('/admin/researcher/create', [ResearchController::class, 'CreateResearcherPage'])->name('CreateResearcherPage');
+    Route::post('/admin/researcher/create-post', [ResearchController::class, 'createResearcher'])->name('createResearcher');
 
     Route::get('/admin/research/all', [ResearchController::class, 'AllResearchsPage'])->name('AllResearchsPage');
     Route::get('/admin/research/publish', [ResearchController::class, 'ResearchPublishPage'])->name('ResearchPublishPage');
