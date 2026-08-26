@@ -9,7 +9,17 @@ class DashboardController extends Controller
 {
     public function AdminDashboardPage()
     {
-        return Inertia::render('Admin/DashboardPage');
+        $stats = [
+            'users' => \App\Models\User::count(),
+            'publications' => \App\Models\Publication::count(),
+            'operators' => \App\Models\Operator::count(),
+            'spots' => \App\Models\Spot::count(),
+            'synced_records' => \App\Models\Ibge::count() + \App\Models\CadasturEmpresa::count(),
+        ];
+
+        return Inertia::render('Admin/DashboardPage', [
+            'stats' => $stats
+        ]);
     }
 
     public function AdminDataIBGEPage()

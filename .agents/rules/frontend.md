@@ -115,3 +115,11 @@ The build runs `vite build --ssr`. All page components must be SSR-safe:
 ## 9. Empty Pages
 
 Several page files are currently 0 bytes or stubs (`IndicatorsPage.jsx`, `ResearchesPage.jsx`, etc.). These are valid WIP placeholders. Do not delete them — fill them in when the feature is built.
+
+---
+
+## 10. Modals and Forms Navigation Flows
+
+- **Modals:** Must only be used **strictly** for alerts and confirmation requests (e.g. confirming deletion of a record).
+- **Forms:** Creation and editing of records of any entity (municípios, spots, operators, publications, researchers) **must never** be run inside modals. They must always use dedicated creation/editing pages.
+- **Back-and-Forth Navigation:** All form/edit/detail pages must guarantee a clean navigation flow (ida e volta) by including a clearly visible back button (typically with the `ArrowLeft` icon) pointing to the original list or dashboard.
