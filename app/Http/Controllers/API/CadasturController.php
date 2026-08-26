@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use App\Service\API\CadasturService;
+use App\Services\API\CadasturService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
 

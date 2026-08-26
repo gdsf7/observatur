@@ -3,9 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Concerns\HasHashid;
 
 class City extends Model
 {
+    use HasHashid;
+
+    protected $appends = ['hashid'];
+
     protected $fillable = [
         'name',
         'codigo_ibge',
@@ -32,5 +37,10 @@ class City extends Model
     public function ibge()
     {
         return $this->hasOne(Ibge::class);
+    }
+
+    public function events()
+    {
+        return $this->hasMany(Event::class);
     }
 }

@@ -7,6 +7,8 @@ use App\Models\City;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
+use App\Services\HashidsService;
+
 class Maincontroller extends Controller
 {
     public function LandingPage(){
@@ -18,8 +20,14 @@ class Maincontroller extends Controller
         ]);
     }
 
-    public function CityPage($id){
+    public function MunicipioPage($hashid){
+        $id = HashidsService::decode($hashid);
+        if (!$id) {
+            abort(404);
+        }
+
         $city = City::with(['ibge', 
+            'events',
             'operators' => function($q) {
                 $q->where('is_active', true)->take(5);
             },
@@ -28,7 +36,11 @@ class Maincontroller extends Controller
             }
         ])->find($id);
         
-        if ($city && $city->image) {
+        if (!$city) {
+            abort(404);
+        }
+
+        if ($city->image) {
             $city->image = asset($city->image);
         }
         
@@ -37,18 +49,44 @@ class Maincontroller extends Controller
         ]);
     }
 
-    public function CityOperatorsPage($id){
+    public function MunicipioOperatorsPage($hashid){
+        $id = HashidsService::decode($hashid);
+        if (!$id) {
+            abort(404);
+        }
+
         $city = City::with(['operators' => function($q) {
             $q->where('is_active', true);
         }])->find($id);
         
-        if ($city && $city->image) {
+        if (!$city) {
+            abort(404);
+        }
+
+        if ($city->image) {
             $city->image = asset($city->image);
         }
         
         return Inertia::render('Main/CityOperatorsPage', [
             'city' => $city
         ]);
+    }
+
+    public function ResearchsPage(){
+        $publications = \App\Models\Publication::orderBy('created_at', 'desc')->get();
+        return Inertia::render('Main/ResearchesPage', [
+            'publications' => $publications
+        ]);
+    }
+
+    public function ResearchPage($hashid){
+        $id = HashidsService::decode($hashid);
+        if (!$id) {
+            abort(404);
+        }
+
+        $publication = \App\Models\Publication::findOrFail($id);
+        return redirect('/storage/' . $publication->file_path);
     }
 
     public function MyProfilePage(Request $request)

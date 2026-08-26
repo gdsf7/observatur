@@ -3,9 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Concerns\HasHashid;
 
 class Operator extends Model
 {
+    use HasHashid;
+
+    protected $appends = ['hashid'];
+
     protected $fillable = [
         'city_id',
         'name',

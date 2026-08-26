@@ -146,6 +146,17 @@ class DatabaseSeeder extends Seeder
                 'image' => 'images/restinga_seca.jpg',
             ],
             [
+                'name' => 'Paraíso do Sul',
+                'codigo_ibge' => '4314027',
+                'is_quarta_colonia' => true,
+                'region' => 'Quarta Colônia',
+                'population' => 6519,
+                'populational_growth' => -14.6,
+                'populational_density' => 19.31,
+                'area' => 337.53,
+                'image' => 'images/paraiso_do_sul.jpg',
+            ],
+            [
                 'name' => 'Santa Maria',
                 'codigo_ibge' => '4316907',
                 'is_quarta_colonia' => false,
@@ -182,27 +193,32 @@ class DatabaseSeeder extends Seeder
 
         City::insert($cities);
 
+        $agudo = City::where('name', 'Agudo')->first();
+
         $users = [
             [
                 'first_name' => 'João',
                 'last_name' => 'da Silva',
                 'email' => 'admin@email.com',
                 'password' => bcrypt('12345678'),
-                'role' => 'Admin',
+                'role' => 'admin',
+                'city_id' => null,
             ],
             [
                 'first_name' => 'Maria',
                 'last_name' => 'da Silva',
                 'email' => 'cityadmin@email.com',
                 'password' => bcrypt('password'),
-                'role' => 'CityAdmin',
+                'role' => 'manager',
+                'city_id' => $agudo ? $agudo->id : null,
             ],
             [
                 'first_name' => 'Pedro',
                 'last_name' => 'da Silva',
                 'email' => 'user@email.com',
                 'password' => bcrypt('password'),
-                'role' => 'Usuário',
+                'role' => 'user',
+                'city_id' => null,
             ],
         ];
 

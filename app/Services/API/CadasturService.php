@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Service\API;
+namespace App\Services\API;
 
 use Illuminate\Support\Facades\Http;
 use App\Models\CadasturEmpresa;

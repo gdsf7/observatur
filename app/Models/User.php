@@ -27,6 +27,7 @@ class User extends Authenticatable
         'role',
         'google_id',
         'google_token',
+        'city_id',
     ];
 
     /**
@@ -54,5 +55,10 @@ class User extends Authenticatable
 
     public function subscriber(): HasOne{
         return $this->hasOne(Subscriber::class);
+    }
+
+    public function city()
+    {
+        return $this->belongsTo(City::class);
     }
 }
