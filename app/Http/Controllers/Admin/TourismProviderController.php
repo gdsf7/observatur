@@ -152,4 +152,32 @@ class TourismProviderController extends Controller
 
         return back()->with('message', 'Provedor de turismo rejeitado com sucesso!');
     }
+
+    public function showTourismProvider(Request $request)
+    {
+        $id = HashidsService::decode($request->id);
+        if (!$id) {
+            abort(404);
+        }
+
+        $operator = Operator::findOrFail($id);
+        $operator->show = true;
+        $operator->save();
+
+        return back()->with('message', 'Provedor agora está visível no mapa.');
+    }
+
+    public function hideTourismProvider(Request $request)
+    {
+        $id = HashidsService::decode($request->id);
+        if (!$id) {
+            abort(404);
+        }
+
+        $operator = Operator::findOrFail($id);
+        $operator->show = false;
+        $operator->save();
+
+        return back()->with('message', 'Provedor ocultado do mapa.');
+    }
 }

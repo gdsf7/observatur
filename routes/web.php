@@ -80,6 +80,8 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
     Route::post('/admin/tourism-provider/approve', [TourismProviderController::class, 'approveTourismProvider'])->name('approveTourismProvider');
     Route::post('/admin/tourism-provider/reject', [TourismProviderController::class, 'rejectTourismProvider'])->name('rejectTourismProvider');
+    Route::post('/admin/tourism-provider/show', [TourismProviderController::class, 'showTourismProvider'])->name('showTourismProvider');
+    Route::post('/admin/tourism-provider/hide', [TourismProviderController::class, 'hideTourismProvider'])->name('hideTourismProvider');
     Route::get('/admin/tourism-provider/edit/{hashid}', [TourismProviderController::class, 'EditTourismProviderPage'])->name('EditTourismProviderPage');
     Route::post('/admin/tourism-provider/edit', [TourismProviderController::class, 'editTourismProvider'])->name('editTourismProvider');
     Route::delete('/admin/tourism-provider/delete/{hashid}', [TourismProviderController::class, 'deleteTourismProvider'])->name('deleteTourismProvider');
