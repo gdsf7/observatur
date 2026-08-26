@@ -83,15 +83,16 @@ class IbgeService
      */
   private function fetchPib(string $idIbge): array
     {
-        // Mudamos de -1 para -2 para garantir que pegamos um ano com o VAB já publicado pelo IBGE
-        $endpoint = "{$this->baseUrl}/5938/periodos/-2/variaveis/all?localidades=N6[{$idIbge}]";
+        // -6 períodos: o VAB por setor (ex: 6575) é publicado pelo IBGE com mais atraso
+        // que o PIB total (37), então precisamos de uma janela maior para achar o último ano numérico
+        $endpoint = "{$this->baseUrl}/5938/periodos/-6/variaveis/all?localidades=N6[{$idIbge}]";
         $response = Http::timeout(15)->get($endpoint);
         $data = $response->json();
 
         return [
             'pib_total' => $this->extrairValorEAno($data, '37')['valor'] ?? null,
             // ID atualizado para 6575
-            'vab_servicos' => $this->extrairValorEAno($data, '6575')['valor'] ?? null, 
+            'vab_servicos' => $this->extrairValorEAno($data, '6575')['valor'] ?? null,
         ];
     }
 
@@ -128,17 +129,20 @@ class IbgeService
         }
 
         $serie = $blocoVariavel['resultados'][0]['series'][0]['serie'];
-        $ano = array_key_last($serie);
-        $valor = $serie[$ano];
 
-        // O IBGE retorna "-" ou "..." quando o dado é omitido por sigilo estatístico
-        if (!is_numeric($valor)) {
-            return [];
+        // O IBGE retorna "-" ou "..." quando o dado ainda não foi publicado ou é omitido
+        // por sigilo estatístico. Varremos do ano mais recente para o mais antigo e
+        // usamos o primeiro valor numérico encontrado, já que variáveis diferentes da
+        // mesma tabela podem ter anos de publicação diferentes.
+        foreach (array_reverse($serie, true) as $ano => $valor) {
+            if (is_numeric($valor)) {
+                return [
+                    'ano' => (int) $ano,
+                    'valor' => (float) $valor,
+                ];
+            }
         }
 
-        return [
-            'ano' => (int) $ano,
-            'valor' => (float) $valor,
-        ];
+        return [];
     }
 }

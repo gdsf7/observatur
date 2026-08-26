@@ -46,27 +46,27 @@ export default function CityPage({ city }) {
     }, [city.ibge_history]);
 
     const getValPop = () => {
-        const record = ibgeHistory.find(item => item.ano_referencia === Number(yearPop));
+        const record = ibgeHistory.find(item => Number(item.ano_referencia) === Number(yearPop));
         return record ? formatNumber(record.populacao_total) : '--';
     };
 
     const getValPib = () => {
-        const record = ibgeHistory.find(item => item.ano_referencia === Number(yearPib));
+        const record = ibgeHistory.find(item => Number(item.ano_referencia) === Number(yearPib));
         return record ? `R$ ${formatNumber(record.pib_total)} mil` : '--';
     };
 
     const getValVab = () => {
-        const record = ibgeHistory.find(item => item.ano_referencia === Number(yearVab));
+        const record = ibgeHistory.find(item => Number(item.ano_referencia) === Number(yearVab));
         return record ? `R$ ${formatNumber(record.vab_servicos)} mil` : '--';
     };
 
     const getValEmp = () => {
-        const record = ibgeHistory.find(item => item.ano_referencia === Number(yearEmp));
+        const record = ibgeHistory.find(item => Number(item.ano_referencia) === Number(yearEmp));
         return record ? formatNumber(record.empresas_turismo_ativas) : '--';
     };
 
     const getValOcup = () => {
-        const record = ibgeHistory.find(item => item.ano_referencia === Number(yearOcup));
+        const record = ibgeHistory.find(item => Number(item.ano_referencia) === Number(yearOcup));
         return record ? formatNumber(record.pessoal_ocupado_turismo) : '--';
     };
 
