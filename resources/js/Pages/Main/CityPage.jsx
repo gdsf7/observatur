@@ -7,6 +7,106 @@ import 'leaflet/dist/leaflet.css';
 export default function CityPage({ city }) {
     const [MapComponents, setMapComponents] = useState(null);
 
+    // Filter available years for each metric (where the value is not null)
+    const ibgeHistory = city.ibge_history || [];
+
+    const populationYears = ibgeHistory
+        .filter(item => item.populacao_total !== null && item.populacao_total !== undefined)
+        .map(item => item.ano_referencia);
+
+    const pibYears = ibgeHistory
+        .filter(item => item.pib_total !== null && item.pib_total !== undefined)
+        .map(item => item.ano_referencia);
+
+    const vabYears = ibgeHistory
+        .filter(item => item.vab_servicos !== null && item.vab_servicos !== undefined)
+        .map(item => item.ano_referencia);
+
+    const companiesYears = ibgeHistory
+        .filter(item => item.empresas_turismo_ativas !== null && item.empresas_turismo_ativas !== undefined)
+        .map(item => item.ano_referencia);
+
+    const personnelYears = ibgeHistory
+        .filter(item => item.pessoal_ocupado_turismo !== null && item.pessoal_ocupado_turismo !== undefined)
+        .map(item => item.ano_referencia);
+
+    const [yearPop, setYearPop] = useState("");
+    const [yearPib, setYearPib] = useState("");
+    const [yearVab, setYearVab] = useState("");
+    const [yearEmp, setYearEmp] = useState("");
+    const [yearOcup, setYearOcup] = useState("");
+
+    // Initialize states when historical data is loaded
+    useEffect(() => {
+        if (populationYears.length > 0) setYearPop(populationYears[0]);
+        if (pibYears.length > 0) setYearPib(pibYears[0]);
+        if (vabYears.length > 0) setYearVab(vabYears[0]);
+        if (companiesYears.length > 0) setYearEmp(companiesYears[0]);
+        if (personnelYears.length > 0) setYearOcup(personnelYears[0]);
+    }, [city.ibge_history]);
+
+    const getValPop = () => {
+        const record = ibgeHistory.find(item => item.ano_referencia === Number(yearPop));
+        return record ? formatNumber(record.populacao_total) : '--';
+    };
+
+    const getValPib = () => {
+        const record = ibgeHistory.find(item => item.ano_referencia === Number(yearPib));
+        return record ? `R$ ${formatNumber(record.pib_total)} mil` : '--';
+    };
+
+    const getValVab = () => {
+        const record = ibgeHistory.find(item => item.ano_referencia === Number(yearVab));
+        return record ? `R$ ${formatNumber(record.vab_servicos)} mil` : '--';
+    };
+
+    const getValEmp = () => {
+        const record = ibgeHistory.find(item => item.ano_referencia === Number(yearEmp));
+        return record ? formatNumber(record.empresas_turismo_ativas) : '--';
+    };
+
+    const getValOcup = () => {
+        const record = ibgeHistory.find(item => item.ano_referencia === Number(yearOcup));
+        return record ? formatNumber(record.pessoal_ocupado_turismo) : '--';
+    };
+
+    // CAGED state
+    const cageds = city.cageds || [];
+    const uniqueCompetencias = [...new Set(cageds.map(c => c.competencia))].sort().reverse();
+    const [selectedCompetencia, setSelectedCompetencia] = useState("");
+
+    useEffect(() => {
+        if (uniqueCompetencias.length > 0) {
+            setSelectedCompetencia(uniqueCompetencias[0]);
+        }
+    }, [city.cageds]);
+
+    const formatCompetencia = (comp) => {
+        if (!comp || comp.length !== 6) return comp;
+        const ano = comp.substring(0, 4);
+        const mes = comp.substring(4, 6);
+        const meses = {
+            "01": "Janeiro", "02": "Fevereiro", "03": "Março", "04": "Abril",
+            "05": "Maio", "06": "Junho", "07": "Julho", "08": "Agosto",
+            "09": "Setembro", "10": "Outubro", "11": "Novembro", "12": "Dezembro"
+        };
+        return `${meses[mes] || mes}/${ano}`;
+    };
+
+    const getCagedRecordsForSelected = () => {
+        return cageds.filter(c => c.competencia === selectedCompetencia);
+    };
+
+    const getCnaeLabel = (cnae) => {
+        const labels = {
+            "55108": "Meios de Hospedagem (Hotéis/Pousadas)",
+            "56112": "Restaurantes e Serviços de Alimentação",
+            "79112": "Agências de Viagens",
+            "79121": "Operadores Turísticos"
+        };
+        return labels[cnae] || `CNAE ${cnae}`;
+    };
+
     useEffect(() => {
         // Lazy load Leaflet dynamically on mount (client-side only)
         Promise.all([
@@ -125,48 +225,217 @@ export default function CityPage({ city }) {
                 </a>
             </div>
 
-            {/* Panorama Demográfico */}
-            <section className="max-w-6xl mx-auto mt-20 mb-24 px-6">
-                <div className="flex justify-between items-end mb-8 flex-wrap gap-4">
+            {/* Panorama de Indicadores (Tabelona com Selects) */}
+            <section className="max-w-6xl mx-auto mt-20 mb-16 px-6">
+                <div className="flex justify-between items-end mb-6 flex-wrap gap-4">
                     <div>
-                        <h2 className="text-3xl font-bold text-[#9c4b2a] dark:text-orange-400 mb-2">Panorama Demográfico</h2>
-                        <p className="text-gray-500 dark:text-gray-400 text-sm max-w-md">Dados oficiais atualizados via integração IBGE para suporte ao planejamento turístico.</p>
-                    </div>
-                    <div className="bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-400 text-xs font-bold px-3 py-1 rounded-md">
-                        FONTE: IBGE CENSO 2022
+                        <h2 className="text-3xl font-bold text-[#9c4b2a] dark:text-orange-400 mb-2">Panorama de Indicadores</h2>
+                        <p className="text-gray-500 dark:text-gray-400 text-sm max-w-md">Dados oficiais históricos integrados do IBGE com filtros por ano disponíveis por indicador.</p>
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <div className="bg-[#EAE8E0] dark:bg-gray-800 p-6 rounded-lg relative overflow-hidden">
-                        <p className="text-green-700 dark:text-green-400 text-xs font-bold tracking-widest uppercase mb-2">População Residente</p>
-                        <h3 className="text-4xl font-extrabold text-gray-800 dark:text-white">{formatNumber(city.population)}</h3>
-                        <p className="text-green-700 dark:text-green-400 text-sm font-medium mt-6 flex items-center gap-1">
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
-                            {formatGrowth(city.populational_growth)} desde o último censo
-                        </p>
-                    </div>
+                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-150 dark:border-gray-700 overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                            <thead>
+                                <tr className="bg-[#EAE8E0] dark:bg-gray-900 text-gray-700 dark:text-gray-300 text-xs font-bold uppercase tracking-wider">
+                                    <th className="px-6 py-4">Indicador</th>
+                                    <th className="px-6 py-4 w-48 font-semibold">Ano de Referência</th>
+                                    <th className="px-6 py-4 font-semibold">Valor Registrado</th>
+                                    <th className="px-6 py-4 font-semibold">Órgão / Fonte</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100 dark:divide-gray-700 text-sm">
+                                {/* População Residente */}
+                                <tr className="hover:bg-gray-50 dark:hover:bg-gray-750/30 transition-colors">
+                                    <td className="px-6 py-4 font-semibold text-gray-900 dark:text-white">População Residente</td>
+                                    <td className="px-6 py-4">
+                                        {populationYears.length > 0 ? (
+                                            <select 
+                                                value={yearPop} 
+                                                onChange={(e) => setYearPop(e.target.value)}
+                                                className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded px-2.5 py-1 text-xs outline-none focus:ring-1 focus:ring-orange-500 dark:text-white"
+                                            >
+                                                {populationYears.map(year => (
+                                                    <option key={`pop-${year}`} value={year}>{year}</option>
+                                                ))}
+                                            </select>
+                                        ) : (
+                                            <span className="text-xs text-gray-450 italic">Sem anos disponíveis</span>
+                                        )}
+                                    </td>
+                                    <td className="px-6 py-4 font-bold text-lg text-gray-850 dark:text-gray-200">
+                                        {getValPop()}
+                                    </td>
+                                    <td className="px-6 py-4 text-xs text-gray-500 dark:text-gray-400">IBGE (Censo Demográfico)</td>
+                                </tr>
 
-                    <div className="bg-[#EAE8E0] dark:bg-gray-800 p-6 rounded-lg relative overflow-hidden">
-                        <p className="text-green-700 dark:text-green-400 text-xs font-bold tracking-widest uppercase mb-2">Área Territorial</p>
-                        <h3 className="text-4xl font-extrabold text-gray-800 dark:text-white flex items-baseline gap-1">
-                            {formatNumber(city.area)} <span className="text-xl font-medium">km²</span>
-                        </h3>
-                        <p className="text-gray-500 dark:text-gray-400 text-sm font-medium mt-6">Extensão oficial territorial</p>
-                    </div>
+                                {/* PIB Municipal */}
+                                <tr className="hover:bg-gray-50 dark:hover:bg-gray-750/30 transition-colors">
+                                    <td className="px-6 py-4 font-semibold text-gray-900 dark:text-white">PIB Municipal</td>
+                                    <td className="px-6 py-4">
+                                        {pibYears.length > 0 ? (
+                                            <select 
+                                                value={yearPib} 
+                                                onChange={(e) => setYearPib(e.target.value)}
+                                                className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded px-2.5 py-1 text-xs outline-none focus:ring-1 focus:ring-orange-500 dark:text-white"
+                                            >
+                                                {pibYears.map(year => (
+                                                    <option key={`pib-${year}`} value={year}>{year}</option>
+                                                ))}
+                                            </select>
+                                        ) : (
+                                            <span className="text-xs text-gray-450 italic">Sem anos disponíveis</span>
+                                        )}
+                                    </td>
+                                    <td className="px-6 py-4 font-bold text-lg text-gray-850 dark:text-gray-200">
+                                        {getValPib()}
+                                    </td>
+                                    <td className="px-6 py-4 text-xs text-gray-500 dark:text-gray-400">IBGE (PIB dos Municípios)</td>
+                                </tr>
 
-                    <div className="bg-[#EAE8E0] dark:bg-gray-800 p-6 rounded-lg relative overflow-hidden">
-                        <p className="text-green-700 dark:text-green-400 text-xs font-bold tracking-widest uppercase mb-2">Densidade Demográfica</p>
-                        <h3 className="text-4xl font-extrabold text-gray-800 dark:text-white">{formatNumber(city.populational_density)}</h3>
-                        <p className="text-gray-500 dark:text-gray-400 text-sm font-medium mt-6">Habitantes por km²</p>
-                    </div>
+                                {/* VAB de Serviços */}
+                                <tr className="hover:bg-gray-50 dark:hover:bg-gray-750/30 transition-colors">
+                                    <td className="px-6 py-4 font-semibold text-gray-900 dark:text-white">VAB de Serviços</td>
+                                    <td className="px-6 py-4">
+                                        {vabYears.length > 0 ? (
+                                            <select 
+                                                value={yearVab} 
+                                                onChange={(e) => setYearVab(e.target.value)}
+                                                className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded px-2.5 py-1 text-xs outline-none focus:ring-1 focus:ring-orange-500 dark:text-white"
+                                            >
+                                                {vabYears.map(year => (
+                                                    <option key={`vab-${year}`} value={year}>{year}</option>
+                                                ))}
+                                            </select>
+                                        ) : (
+                                            <span className="text-xs text-gray-450 italic">Sem anos disponíveis</span>
+                                        )}
+                                    </td>
+                                    <td className="px-6 py-4 font-bold text-lg text-gray-850 dark:text-gray-200">
+                                        {getValVab()}
+                                    </td>
+                                    <td className="px-6 py-4 text-xs text-gray-500 dark:text-gray-400">IBGE (Valor Adicionado Bruto)</td>
+                                </tr>
 
-                    <div className="bg-[#EAE8E0] dark:bg-gray-800 p-6 rounded-lg relative overflow-hidden">
-                        <p className="text-green-700 dark:text-green-400 text-xs font-bold tracking-widest uppercase mb-2">Empresas (Turismo)</p>
-                        <h3 className="text-4xl font-extrabold text-gray-800 dark:text-white">{formatNumber(city.ibge?.empresas_turismo_ativas)}</h3>
-                        <p className="text-gray-500 dark:text-gray-400 text-sm font-medium mt-6">Cadastradas e ativas no município</p>
+                                {/* Empresas de Turismo Ativas */}
+                                <tr className="hover:bg-gray-50 dark:hover:bg-gray-750/30 transition-colors">
+                                    <td className="px-6 py-4 font-semibold text-gray-900 dark:text-white">Empresas (Turismo)</td>
+                                    <td className="px-6 py-4">
+                                        {companiesYears.length > 0 ? (
+                                            <select 
+                                                value={yearEmp} 
+                                                onChange={(e) => setYearEmp(e.target.value)}
+                                                className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded px-2.5 py-1 text-xs outline-none focus:ring-1 focus:ring-orange-500 dark:text-white"
+                                            >
+                                                {companiesYears.map(year => (
+                                                    <option key={`emp-${year}`} value={year}>{year}</option>
+                                                ))}
+                                            </select>
+                                        ) : (
+                                            <span className="text-xs text-gray-450 italic">Sem anos disponíveis</span>
+                                        )}
+                                    </td>
+                                    <td className="px-6 py-4 font-bold text-lg text-gray-850 dark:text-gray-200">
+                                        {getValEmp()}
+                                    </td>
+                                    <td className="px-6 py-4 text-xs text-gray-500 dark:text-gray-400">IBGE (CEMPRE)</td>
+                                </tr>
+
+                                {/* Pessoal Ocupado no Turismo */}
+                                <tr className="hover:bg-gray-50 dark:hover:bg-gray-750/30 transition-colors">
+                                    <td className="px-6 py-4 font-semibold text-gray-900 dark:text-white">Pessoal Ocupado no Turismo</td>
+                                    <td className="px-6 py-4">
+                                        {personnelYears.length > 0 ? (
+                                            <select 
+                                                value={yearOcup} 
+                                                onChange={(e) => setYearOcup(e.target.value)}
+                                                className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded px-2.5 py-1 text-xs outline-none focus:ring-1 focus:ring-orange-500 dark:text-white"
+                                            >
+                                                {personnelYears.map(year => (
+                                                    <option key={`ocup-${year}`} value={year}>{year}</option>
+                                                ))}
+                                            </select>
+                                        ) : (
+                                            <span className="text-xs text-gray-450 italic">Sem anos disponíveis</span>
+                                        )}
+                                    </td>
+                                    <td className="px-6 py-4 font-bold text-lg text-gray-850 dark:text-gray-200">
+                                        {getValOcup()}
+                                    </td>
+                                    <td className="px-6 py-4 text-xs text-gray-500 dark:text-gray-400">IBGE (CEMPRE)</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
+            </section>
+
+            {/* Mercado de Trabalho Formal (CAGED) */}
+            <section className="max-w-6xl mx-auto mb-24 px-6">
+                <div className="flex justify-between items-end mb-6 flex-wrap gap-4">
+                    <div>
+                        <h2 className="text-3xl font-bold text-[#9c4b2a] dark:text-orange-400 mb-2">Mercado de Trabalho Formal</h2>
+                        <p className="text-gray-500 dark:text-gray-400 text-sm max-w-md">Estatísticas de emprego formal consolidadas do Ministério do Trabalho (CAGED).</p>
+                    </div>
+                    {uniqueCompetencias.length > 0 && (
+                        <div className="flex items-center gap-2">
+                            <span className="text-sm font-bold text-gray-650 dark:text-gray-350">Competência:</span>
+                            <select 
+                                value={selectedCompetencia}
+                                onChange={(e) => setSelectedCompetencia(e.target.value)}
+                                className="bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-750 text-sm rounded-lg px-3 py-1.5 font-semibold text-gray-750 dark:text-white outline-none focus:ring-2 focus:ring-orange-500"
+                            >
+                                {uniqueCompetencias.map(comp => (
+                                    <option key={`comp-${comp}`} value={comp}>{formatCompetencia(comp)}</option>
+                                ))}
+                            </select>
+                        </div>
+                    )}
+                </div>
+
+                {uniqueCompetencias.length > 0 ? (
+                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-150 dark:border-gray-700 overflow-hidden">
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left border-collapse">
+                                <thead>
+                                    <tr className="bg-[#EAE8E0] dark:bg-gray-900 text-gray-700 dark:text-gray-300 text-xs font-bold uppercase tracking-wider">
+                                        <th className="px-6 py-4">Setor CNAE</th>
+                                        <th className="px-6 py-4 text-center">Admissões</th>
+                                        <th className="px-6 py-4 text-center">Desligamentos</th>
+                                        <th className="px-6 py-4 text-center">Saldo Líquido</th>
+                                        <th className="px-6 py-4 text-center">Estoque Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100 dark:divide-gray-700 text-sm">
+                                    {getCagedRecordsForSelected().map(rec => (
+                                        <tr key={rec.id} className="hover:bg-gray-50 dark:hover:bg-gray-750/30 transition-colors">
+                                            <td className="px-6 py-4 font-semibold text-gray-900 dark:text-white">
+                                                {getCnaeLabel(rec.cnae_codigo)}
+                                            </td>
+                                            <td className="px-6 py-4 text-center font-medium text-green-700 dark:text-green-400">
+                                                {formatNumber(rec.admissoes)}
+                                            </td>
+                                            <td className="px-6 py-4 text-center font-medium text-red-600 dark:text-red-400">
+                                                {formatNumber(rec.desligamentos)}
+                                            </td>
+                                            <td className={`px-6 py-4 text-center font-bold ${rec.saldo >= 0 ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                                                {rec.saldo >= 0 ? `+${formatNumber(rec.saldo)}` : formatNumber(rec.saldo)}
+                                            </td>
+                                            <td className="px-6 py-4 text-center font-bold text-gray-800 dark:text-gray-200">
+                                                {formatNumber(rec.estoque)}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                ) : (
+                    <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-10 text-center shadow-sm">
+                        <p className="text-gray-500 dark:text-gray-400 font-medium">Nenhum registro de emprego formal (CAGED) disponível para esta localidade.</p>
+                    </div>
+                )}
             </section>
 
             {/* Explore o Território */}

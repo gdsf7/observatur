@@ -26,7 +26,7 @@ class Maincontroller extends Controller
             abort(404);
         }
 
-        $city = City::with(['ibge', 
+        $city = City::with(['ibge', 'ibgeHistory', 'cageds', 
             'events',
             'operators' => function($q) {
                 $q->where('is_active', true)->take(5);

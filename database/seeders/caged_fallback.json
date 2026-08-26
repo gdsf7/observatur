@@ -1,0 +1,290 @@
+[
+  {
+    "Município": "SANTA MARIA",
+    "competencia": "202401",
+    "cnae_codigo": "55108",
+    "admissoes": 15,
+    "desligamentos": 10,
+    "saldo": 5,
+    "estoque": 350
+  },
+  {
+    "Município": "SANTA MARIA",
+    "competencia": "202401",
+    "cnae_codigo": "56112",
+    "admissoes": 45,
+    "desligamentos": 38,
+    "saldo": 7,
+    "estoque": 1200
+  },
+  {
+    "Município": "SANTA MARIA",
+    "competencia": "202406",
+    "cnae_codigo": "55108",
+    "admissoes": 12,
+    "desligamentos": 15,
+    "saldo": -3,
+    "estoque": 347
+  },
+  {
+    "Município": "SANTA MARIA",
+    "competencia": "202406",
+    "cnae_codigo": "56112",
+    "admissoes": 38,
+    "desligamentos": 30,
+    "saldo": 8,
+    "estoque": 1208
+  },
+  {
+    "Município": "SANTA MARIA",
+    "competencia": "202501",
+    "cnae_codigo": "55108",
+    "admissoes": 18,
+    "desligamentos": 8,
+    "saldo": 10,
+    "estoque": 362
+  },
+  {
+    "Município": "SANTA MARIA",
+    "competencia": "202501",
+    "cnae_codigo": "56112",
+    "admissoes": 50,
+    "desligamentos": 42,
+    "saldo": 8,
+    "estoque": 1225
+  },
+  {
+    "Município": "AGUDO",
+    "competencia": "202401",
+    "cnae_codigo": "55108",
+    "admissoes": 2,
+    "desligamentos": 1,
+    "saldo": 1,
+    "estoque": 24
+  },
+  {
+    "Município": "AGUDO",
+    "competencia": "202401",
+    "cnae_codigo": "56112",
+    "admissoes": 5,
+    "desligamentos": 4,
+    "saldo": 1,
+    "estoque": 80
+  },
+  {
+    "Município": "AGUDO",
+    "competencia": "202406",
+    "cnae_codigo": "55108",
+    "admissoes": 1,
+    "desligamentos": 2,
+    "saldo": -1,
+    "estoque": 23
+  },
+  {
+    "Município": "AGUDO",
+    "competencia": "202406",
+    "cnae_codigo": "56112",
+    "admissoes": 6,
+    "desligamentos": 3,
+    "saldo": 3,
+    "estoque": 83
+  },
+  {
+    "Município": "AGUDO",
+    "competencia": "202501",
+    "cnae_codigo": "55108",
+    "admissoes": 4,
+    "desligamentos": 1,
+    "saldo": 3,
+    "estoque": 28
+  },
+  {
+    "Município": "AGUDO",
+    "competencia": "202501",
+    "cnae_codigo": "56112",
+    "admissoes": 8,
+    "desligamentos": 5,
+    "saldo": 3,
+    "estoque": 90
+  },
+  {
+    "Município": "RESTINGA SECA",
+    "competencia": "202401",
+    "cnae_codigo": "55108",
+    "admissoes": 8,
+    "desligamentos": 5,
+    "saldo": 3,
+    "estoque": 85
+  },
+  {
+    "Município": "RESTINGA SECA",
+    "competencia": "202406",
+    "cnae_codigo": "55108",
+    "admissoes": 5,
+    "desligamentos": 6,
+    "saldo": -1,
+    "estoque": 84
+  },
+  {
+    "Município": "RESTINGA SECA",
+    "competencia": "202501",
+    "cnae_codigo": "55108",
+    "admissoes": 12,
+    "desligamentos": 4,
+    "saldo": 8,
+    "estoque": 95
+  },
+  {
+    "Município": "FAXINAL DO SOTURNO",
+    "competencia": "202401",
+    "cnae_codigo": "55108",
+    "admissoes": 1,
+    "desligamentos": 1,
+    "saldo": 0,
+    "estoque": 12
+  },
+  {
+    "Município": "FAXINAL DO SOTURNO",
+    "competencia": "202406",
+    "cnae_codigo": "55108",
+    "admissoes": 2,
+    "desligamentos": 1,
+    "saldo": 1,
+    "estoque": 13
+  },
+  {
+    "Município": "FAXINAL DO SOTURNO",
+    "competencia": "202501",
+    "cnae_codigo": "55108",
+    "admissoes": 3,
+    "desligamentos": 0,
+    "saldo": 3,
+    "estoque": 16
+  },
+  {
+    "Município": "DONA FRANCISCA",
+    "competencia": "202401",
+    "cnae_codigo": "56112",
+    "admissoes": 0,
+    "desligamentos": 1,
+    "saldo": -1,
+    "estoque": 6
+  },
+  {
+    "Município": "DONA FRANCISCA",
+    "competencia": "202501",
+    "cnae_codigo": "56112",
+    "admissoes": 2,
+    "desligamentos": 0,
+    "saldo": 2,
+    "estoque": 8
+  },
+  {
+    "Município": "PINHAL GRANDE",
+    "competencia": "202401",
+    "cnae_codigo": "55108",
+    "admissoes": 1,
+    "desligamentos": 0,
+    "saldo": 1,
+    "estoque": 4
+  },
+  {
+    "Município": "PINHAL GRANDE",
+    "competencia": "202501",
+    "cnae_codigo": "55108",
+    "admissoes": 0,
+    "desligamentos": 1,
+    "saldo": -1,
+    "estoque": 3
+  },
+  {
+    "Município": "NOVA PALMA",
+    "competencia": "202401",
+    "cnae_codigo": "55108",
+    "admissoes": 2,
+    "desligamentos": 1,
+    "saldo": 1,
+    "estoque": 9
+  },
+  {
+    "Município": "NOVA PALMA",
+    "competencia": "202501",
+    "cnae_codigo": "55108",
+    "admissoes": 1,
+    "desligamentos": 1,
+    "saldo": 0,
+    "estoque": 9
+  },
+  {
+    "Município": "IVORA",
+    "competencia": "202401",
+    "cnae_codigo": "79112",
+    "admissoes": 0,
+    "desligamentos": 0,
+    "saldo": 0,
+    "estoque": 2
+  },
+  {
+    "Município": "IVORA",
+    "competencia": "202501",
+    "cnae_codigo": "79112",
+    "admissoes": 1,
+    "desligamentos": 0,
+    "saldo": 1,
+    "estoque": 3
+  },
+  {
+    "Município": "SAO JOAO DO POLESINE",
+    "competencia": "202401",
+    "cnae_codigo": "56112",
+    "admissoes": 2,
+    "desligamentos": 1,
+    "saldo": 1,
+    "estoque": 14
+  },
+  {
+    "Município": "SAO JOAO DO POLESINE",
+    "competencia": "202501",
+    "cnae_codigo": "56112",
+    "admissoes": 4,
+    "desligamentos": 2,
+    "saldo": 2,
+    "estoque": 16
+  },
+  {
+    "Município": "SILVEIRA MARTINS",
+    "competencia": "202401",
+    "cnae_codigo": "56112",
+    "admissoes": 1,
+    "desligamentos": 1,
+    "saldo": 0,
+    "estoque": 15
+  },
+  {
+    "Município": "SILVEIRA MARTINS",
+    "competencia": "202501",
+    "cnae_codigo": "56112",
+    "admissoes": 3,
+    "desligamentos": 1,
+    "saldo": 2,
+    "estoque": 19
+  },
+  {
+    "Município": "PARAISO DO SUL",
+    "competencia": "202401",
+    "cnae_codigo": "55108",
+    "admissoes": 1,
+    "desligamentos": 0,
+    "saldo": 1,
+    "estoque": 7
+  },
+  {
+    "Município": "PARAISO DO SUL",
+    "competencia": "202501",
+    "cnae_codigo": "55108",
+    "admissoes": 2,
+    "desligamentos": 1,
+    "saldo": 1,
+    "estoque": 9
+  }
+]

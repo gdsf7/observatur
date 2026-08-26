@@ -39,8 +39,18 @@ class City extends Model
         return $this->hasOne(Ibge::class);
     }
 
+    public function ibgeHistory()
+    {
+        return $this->hasMany(Ibge::class)->orderBy('ano_referencia', 'desc');
+    }
+
     public function events()
     {
         return $this->hasMany(Event::class);
+    }
+
+    public function cageds()
+    {
+        return $this->hasMany(Caged::class)->orderBy('competencia', 'desc');
     }
 }

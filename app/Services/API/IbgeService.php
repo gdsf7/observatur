@@ -100,17 +100,14 @@ class IbgeService
      */
     private function fetchCempre(string $idIbge): array
     {
-        // A tabela 9582 traz o número de empresas
-        $endpoint = "{$this->baseUrl}/9582/periodos/-1/variaveis/all?localidades=N6[{$idIbge}]";
+        // A tabela 9509 traz o número de empresas e pessoal ocupado
+        $endpoint = "{$this->baseUrl}/9509/periodos/-1/variaveis/all?localidades=N6[{$idIbge}]";
         $response = Http::timeout(15)->get($endpoint);
         $data = $response->json();
 
         return [
-            // ID atualizado para 2585
-            'empresas' => $this->extrairValorEAno($data, '2585')['valor'] ?? null,
-            
-            // Como a tabela 9582 não tem pessoal ocupado, deixamos null por enquanto
-            'pessoal' => null, 
+            'empresas' => $this->extrairValorEAno($data, '367')['valor'] ?? null,
+            'pessoal' => $this->extrairValorEAno($data, '707')['valor'] ?? null, 
         ];
     }
 
@@ -130,9 +127,8 @@ class IbgeService
             return [];
         }
 
-        // A série vem no formato {"2022": "271633"}
         $serie = $blocoVariavel['resultados'][0]['series'][0]['serie'];
-        $ano = array_key_first($serie);
+        $ano = array_key_last($serie);
         $valor = $serie[$ano];
 
         // O IBGE retorna "-" ou "..." quando o dado é omitido por sigilo estatístico

@@ -89,6 +89,8 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
     Route::post('/sincronizar-cadastur', [CadasturController::class, 'sync'])->name('sincronizarCadastur');
     Route::post('/admin/data/feed-cadastur', [DataSyncController::class, 'feedCitiesFromCadastur'])->name('feedCitiesFromCadastur');
+
+    Route::post('/sincronizar-caged', [\App\Http\Controllers\API\CagedController::class, 'sync'])->name('sincronizarCaged');
 });
 
 // Route::get('/dashboard', function () {

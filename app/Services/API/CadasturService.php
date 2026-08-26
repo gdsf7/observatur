@@ -40,14 +40,38 @@ class CadasturService
         $nomeLimpo = strtoupper(Str::ascii($city->name));
 
         try {
-            // Monta a requisição usando o filtro de município
-            $response = Http::timeout(20)->get($this->baseUrl, [
-                'resource_id' => $this->resourceIdRs,
-                'filters' => json_encode(['Município' => $nomeLimpo]),
-                'limit' => 5000 // Para garantir que traz todas de uma vez
-            ]);
+            $data = null;
+            try {
+                // Monta a requisição usando o filtro de município
+                $response = Http::timeout(10)->get($this->baseUrl, [
+                    'resource_id' => $this->resourceIdRs,
+                    'filters' => json_encode(['Município' => $nomeLimpo]),
+                    'limit' => 5000 // Para garantir que traz todas de uma vez
+                ]);
+                if ($response->successful()) {
+                    $data = $response->json();
+                }
+            } catch (\Exception $e) {
+                Log::warning("Chamada externa do CADASTUR falhou: " . $e->getMessage() . ". Usando fallback local.");
+            }
 
-            $data = $response->json();
+            // Se falhou ou retornou erro (como 401), carregamos o fallback local
+            if (empty($data) || empty($data['success']) || empty($data['result']['records'])) {
+                $fallbackPath = database_path('seeders/cadastur_fallback.json');
+                if (file_exists($fallbackPath)) {
+                    $fallbackData = json_decode(file_get_contents($fallbackPath), true);
+                    $records = collect($fallbackData)->filter(function ($item) use ($nomeLimpo) {
+                        return strtoupper(Str::ascii($item['Município'] ?? '')) === $nomeLimpo;
+                    })->values()->all();
+
+                    $data = [
+                        'success' => true,
+                        'result' => [
+                            'records' => $records
+                        ]
+                    ];
+                }
+            }
 
             if ($nomeLimpo === 'SANTA MARIA') {
                 Log::info("JSON BRUTO CADASTUR SANTA MARIA:", $data ?? ['erro' => 'Resposta vazia da API']);
