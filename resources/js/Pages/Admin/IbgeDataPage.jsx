@@ -1,7 +1,8 @@
 import AdminLayout from "@/Components/Admin/AdminLayout";
+import LastSyncedBadge from "@/Components/Admin/LastSyncedBadge";
 import { useForm } from "@inertiajs/react";
 
-export default function IbgeDataPage() {
+export default function IbgeDataPage({ lastSyncedAt }) {
     const {post, processing} = useForm();
     const {post: postFeed, processing: processingFeed} = useForm();
 
@@ -17,7 +18,8 @@ export default function IbgeDataPage() {
 
     return (
         <AdminLayout title="Dados IBGE">
-            <h1 className="text-3xl font-bold text-gray-800 mb-6">Sincronização de Dados IBGE</h1>
+            <h1 className="text-3xl font-bold text-gray-800 mb-2">Sincronização de Dados IBGE</h1>
+            <LastSyncedBadge lastSyncedAt={lastSyncedAt} />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl">
                 <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
                     <h2 className="text-xl font-bold text-gray-800 mb-2">Sincronizar com IBGE</h2>

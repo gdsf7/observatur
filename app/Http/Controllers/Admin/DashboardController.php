@@ -24,16 +24,22 @@ class DashboardController extends Controller
 
     public function AdminDataIBGEPage()
     {
-        return Inertia::render('Admin/IbgeDataPage');
+        return Inertia::render('Admin/IbgeDataPage', [
+            'lastSyncedAt' => \App\Models\Ibge::max('updated_at'),
+        ]);
     }
 
     public function AdminDataCadasturPage()
     {
-        return Inertia::render('Admin/CadasturDataPage');
+        return Inertia::render('Admin/CadasturDataPage', [
+            'lastSyncedAt' => \App\Models\CadasturEmpresa::max('updated_at'),
+        ]);
     }
 
     public function AdminDataCAGEDPage()
     {
-        return Inertia::render('Admin/CagedDataPage');
+        return Inertia::render('Admin/CagedDataPage', [
+            'lastSyncedAt' => \App\Models\Caged::max('updated_at'),
+        ]);
     }
 }
