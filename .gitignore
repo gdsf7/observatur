@@ -27,3 +27,9 @@ Thumbs.db
 # Governance skill state files (working state — not for commit)
 .agents_catchup_last_run
 .ai_review_state.md
+
+# Agent governance (deployed from hub-governance, not product history)
+.claude/
+.agents/
+/CLAUDE.md
+/AGENTS.md
