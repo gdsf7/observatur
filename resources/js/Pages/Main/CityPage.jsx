@@ -131,7 +131,7 @@ export default function CityPage({ city }) {
     }, []);
 
     const spotsWithCoords = (city.spots || []).filter(s => s.lat && s.lng && s.show).map(s => ({ ...s, key: `s-${s.id}` }));
-    const opsWithCoords = (city.operators || []).filter(o => o.lat && o.lng && o.show).map(o => ({ ...o, key: `o-${o.id}` }));
+    const opsWithCoords = (city.operators || []).filter(o => o.lat && o.lng && o.show).map(o => ({ ...o, key: `o-${o.hashid}` }));
     const mapItems = [...spotsWithCoords, ...opsWithCoords];
     const mapCenter = mapItems.length > 0 ? [parseFloat(mapItems[0].lat), parseFloat(mapItems[0].lng)] : [-29.684, -53.806];
 
@@ -565,7 +565,6 @@ export default function CityPage({ city }) {
                                 <p className="text-sm text-green-700 dark:text-green-400 font-semibold mb-3">{op.type}</p>
                                 {op.show && <p className="text-sm text-gray-600 dark:text-gray-300 mb-1"><strong>Endereço:</strong> {op.address}</p>}
                                 {!op.show && <p className="text-sm text-gray-400 dark:text-gray-500 italic mb-1">Endereço não público</p>}
-                                {op.cnpj && <p className="text-sm text-gray-600 dark:text-gray-300"><strong>CNPJ:</strong> {op.cnpj}</p>}
                             </div>
                         ))}
                     </div>

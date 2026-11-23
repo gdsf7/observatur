@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Welcome;
 
 use App\Http\Controllers\Controller;
 use App\Models\City;
+use App\Models\Operator;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -45,7 +46,7 @@ class Maincontroller extends Controller
         }
         
         return Inertia::render('Main/CityPage', [
-            'city' => $city
+            'city' => $this->withPublicOperators($city),
         ]);
     }
 
@@ -68,8 +69,34 @@ class Maincontroller extends Controller
         }
         
         return Inertia::render('Main/CityOperatorsPage', [
-            'city' => $city
+            'city' => $this->withPublicOperators($city),
         ]);
+    }
+
+    /**
+     * Na página pública o prestador vai sem CNPJ, e com `show` desligado vai também sem endereço e
+     * sem coordenadas: o que a tela não mostra não pode sair do servidor, porque a prop do Inertia é
+     * lida por qualquer um no código-fonte da página.
+     *
+     * @return array<string, mixed>
+     */
+    private function withPublicOperators(City $city): array
+    {
+        $data = $city->toArray();
+        $data['operators'] = $city->operators
+            ->map(fn (Operator $operator): array => [
+                'hashid' => $operator->hashid,
+                'name' => $operator->name,
+                'type' => $operator->type,
+                'show' => (bool) $operator->show,
+                'address' => $operator->show ? $operator->address : null,
+                'lat' => $operator->show ? $operator->lat : null,
+                'lng' => $operator->show ? $operator->lng : null,
+            ])
+            ->values()
+            ->all();
+
+        return $data;
     }
 
     public function ResearchsPage(){
