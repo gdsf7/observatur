@@ -5,7 +5,9 @@ use App\Models\City;
 use App\Models\Ibge;
 use App\Models\CadasturEmpresa;
 use App\Models\Caged;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 beforeEach(function () {
     // Seed a city
@@ -129,6 +131,74 @@ it('allows admin to sync CADASTUR using fallback if api fails', function () {
         'cnpj_cpf' => '22.333.444/0001-55',
         'razao_social' => 'Hotel Colonial Agudo Eireli',
     ]);
+});
+
+/**
+ * Captures every log entry written during the test as "message + JSON context".
+ *
+ * @param  array<int, string>  $logged
+ */
+function captureCadasturLogs(array &$logged): void
+{
+    Log::listen(function (MessageLogged $event) use (&$logged) {
+        $logged[] = $event->message.' '.json_encode($event->context, JSON_UNESCAPED_UNICODE);
+    });
+}
+
+function cadasturApiRecord(array $overrides = []): array
+{
+    return array_merge([
+        'Município' => 'SANTA MARIA',
+        'CNPJ' => '11.222.333/0001-44',
+        'Razão Social' => 'Pousada Teste Ltda',
+        'Nome Fantasia' => 'Pousada Teste',
+        'Prestador' => 'Meio de Hospedagem',
+        'Situação' => 'REGULAR',
+        'Telefone' => '(55) 99999-1234',
+        'E-mail' => 'pessoa.privada@example.com',
+        'Bairro' => 'Centro',
+        'Lat' => '-29.68',
+        'Long' => '-53.80',
+    ], $overrides);
+}
+
+it('never writes CADASTUR contact data to the log and logs only counts', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    City::create([
+        'name' => 'Santa Maria',
+        'codigo_ibge' => '4316907',
+        'is_quarta_colonia' => false,
+        'population' => 270000,
+        'region' => 'Central',
+        'populational_growth' => 0,
+        'populational_density' => 150.00,
+        'area' => 1780.00,
+    ]);
+
+    Http::fake([
+        'dados.gov.br/*' => Http::response([
+            'success' => true,
+            'result' => ['records' => [
+                cadasturApiRecord(),
+                cadasturApiRecord(['CNPJ' => '', 'Telefone' => '(55) 98888-0000', 'E-mail' => 'sem.cnpj@example.com']),
+            ]],
+        ], 200),
+    ]);
+
+    $logged = [];
+    captureCadasturLogs($logged);
+    $this->actingAs($admin)->post(route('sincronizarCadastur'))->assertRedirect();
+
+    $everything = implode("\n", $logged);
+    expect($everything)
+        ->not->toContain('pessoa.privada@example.com')
+        ->not->toContain('99999-1234')
+        ->not->toContain('sem.cnpj@example.com')
+        ->not->toContain('98888-0000');
+
+    expect($logged)->toContain(
+        'CADASTUR Santa Maria: 2 recebidos, 1 gravados, 1 pulados (sem CNPJ) []'
+    );
 });
 
 it('allows admin to sync CAGED from local json', function () {

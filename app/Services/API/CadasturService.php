@@ -73,18 +73,20 @@ class CadasturService
                 }
             }
 
-            if ($nomeLimpo === 'SANTA MARIA') {
-                Log::info("JSON BRUTO CADASTUR SANTA MARIA:", $data ?? ['erro' => 'Resposta vazia da API']);
-            }
+
+            $recebidos = 0;
+            $pulados = 0;
 
             // Verifica se a API do Governo respondeu com sucesso e se há registros
             if (isset($data['success']) && $data['success'] === true && !empty($data['result']['records'])) {
                 
                 $empresas = $data['result']['records'];
+                $recebidos = count($empresas);
 
                 foreach ($empresas as $empresa) {
                     // O Governo às vezes retorna "-" ou vazio nos CNPJs. Pulamos se não tiver.
                     if (empty($empresa['CNPJ'])) {
+                        $pulados++;
                         continue;
                     }
 
@@ -109,6 +111,9 @@ class CadasturService
                     $contador++;
                 }
             }
+
+            // Só contagens: os registros trazem telefone e e-mail dos prestadores, que não vão para o log.
+            Log::info("CADASTUR {$city->name}: {$recebidos} recebidos, {$contador} gravados, {$pulados} pulados (sem CNPJ)");
 
             return $contador;
 
