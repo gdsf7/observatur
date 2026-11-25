@@ -7,6 +7,7 @@ use App\Models\City;
 use App\Models\Operator;
 use App\Models\Publication;
 use App\Services\HashidsService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -131,8 +132,9 @@ class Maincontroller extends Controller
     /**
      * Public, paginated list of the research publications, newest first.
      * Publications are not scoped by is_quarta_colonia: every published study is listed.
+     * A page past the last one redirects to the last page instead of an empty list.
      */
-    public function ResearchsPage(): Response
+    public function ResearchsPage(): Response|RedirectResponse
     {
         $publications = Publication::with('city:id,name')
             ->latest()
@@ -145,6 +147,10 @@ class Maincontroller extends Controller
                 'created_at' => $publication->created_at?->toIso8601String(),
                 'has_file' => (bool) $publication->file_path,
             ]);
+
+        if ($publications->currentPage() > $publications->lastPage()) {
+            return redirect()->route('researchs', ['page' => $publications->lastPage()]);
+        }
 
         return Inertia::render('Main/ResearchesPage', [
             'publications' => $publications,

@@ -91,6 +91,20 @@ it('paginates the publications, newest first', function () {
     expect($second['data'][0]['title'])->toBe('Publicação 1');
 });
 
+it('sends a page past the last one back to the last page', function () {
+    foreach (range(1, 13) as $n) {
+        createPublication(['title' => "Publicação {$n}"]);
+    }
+
+    $this->get(route('researchs', ['page' => 3]))
+        ->assertRedirect(route('researchs', ['page' => 2]));
+});
+
+it('sends a page past the first one back to page 1 when there is no publication', function () {
+    $this->get(route('researchs', ['page' => 3]))
+        ->assertRedirect(route('researchs', ['page' => 1]));
+});
+
 it('opens the publications page for a guest', function () {
     $this->assertGuest();
 
