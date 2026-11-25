@@ -112,4 +112,34 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Admin created by the DatabaseSeeder
+    |--------------------------------------------------------------------------
+    |
+    | No credential lives in the repository. Without ADMIN_EMAIL and ADMIN_PASSWORD the seeder
+    | creates no admin at all. Read through config() so it also works after config:cache.
+    |
+    */
+
+    'admin' => [
+        'email' => env('ADMIN_EMAIL'),
+        'password' => env('ADMIN_PASSWORD'),
+        'name' => env('ADMIN_NAME'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Password of the TestSeeder users
+    |--------------------------------------------------------------------------
+    |
+    | The TestSeeder never runs in production. Without TEST_USERS_PASSWORD the password is random
+    | and nobody can log in to those accounts.
+    |
+    */
+
+    'test_users' => [
+        'password' => env('TEST_USERS_PASSWORD'),
+    ],
+
 ];
