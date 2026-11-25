@@ -232,6 +232,35 @@ it('does not log the SQL bindings when a CADASTUR record fails to save', functio
         ->toContain('Erro no CADASTUR para Agudo');
 });
 
+it('returns 403 when a non-admin triggers the CADASTUR sync', function () {
+    $user = User::factory()->create(['role' => 'user']);
+    Http::fake();
+
+    $this->actingAs($user)->post(route('sincronizarCadastur'))->assertStatus(403);
+
+    Http::assertNothingSent();
+    expect(CadasturEmpresa::count())->toBe(0);
+});
+
+it('does not duplicate CADASTUR records when the sync runs twice', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+
+    Http::fake([
+        'dados.gov.br/*' => Http::response([
+            'success' => true,
+            'result' => ['records' => [
+                cadasturApiRecord(['Município' => 'AGUDO']),
+                cadasturApiRecord(['Município' => 'AGUDO', 'CNPJ' => '55.666.777/0001-88']),
+            ]],
+        ], 200),
+    ]);
+
+    $this->actingAs($admin)->post(route('sincronizarCadastur'))->assertRedirect();
+    $this->actingAs($admin)->post(route('sincronizarCadastur'))->assertRedirect();
+
+    expect(CadasturEmpresa::count())->toBe(2);
+});
+
 it('allows admin to sync CAGED from local json', function () {
     $admin = User::factory()->create(['role' => 'admin']);
 
