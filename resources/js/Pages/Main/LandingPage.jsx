@@ -2,9 +2,9 @@ import TopBar from "@/Components/Main/TopBar";
 import { Link, usePage } from "@inertiajs/react";
 import { useState, useEffect } from "react";
 import {
-    ArrowDown, CheckCircle2, MapPin, Users, User, TrendingUp,
+    ArrowDown, CheckCircle2, MapPin, Users, User,
     Calendar, FileText, Facebook, Instagram, Youtube,
-    Phone, Mail, Map, Search, BarChart2, BookOpen
+    Phone, Mail, Map, Search, BookOpen
 } from "lucide-react";
 import fundo from "../../../../public/images/fundo.png";
 import observatorio from "../../../../public/images/observatorio.png";
@@ -13,11 +13,13 @@ import agudo from "../../../../public/images/agudo.jpg";
 import faxinal from "../../../../public/images/faxinal_do_soturno.jpg";
 import restinga from "../../../../public/images/restinga_seca.jpg";
 
-const indicators = [
-    { title: "Visitantes Anuais", value: "2.5M+", icon: Users },
-    { title: "Crescimento Anual", value: "+18%", icon: TrendingUp },
-    { title: "Pesquisas Realizadas", value: "150+", icon: Calendar },
-    { title: "Dados Monitorados", value: "500+", icon: BarChart2 },
+// `stats` comes from Maincontroller::homeStats(): { cities, spots, operators, publications },
+// each one a count from the database (the controller says which scope each count uses).
+const buildIndicators = (stats = {}) => [
+    { title: "Municípios da Quarta Colônia", value: stats.cities, icon: MapPin },
+    { title: "Pontos Turísticos", value: stats.spots, icon: Map },
+    { title: "Prestadores Turísticos", value: stats.operators, icon: Users },
+    { title: "Publicações", value: stats.publications, icon: FileText },
 ];
 
 const Silhouette = ({ name }) => {
@@ -43,8 +45,9 @@ const Silhouette = ({ name }) => {
     );
 };
 
-export default function LandingPage({ cities, publications, researchers }) {
+export default function LandingPage({ cities, publications, researchers, stats }) {
     const { user } = usePage().props.auth;
+    const indicators = buildIndicators(stats);
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
     const bannerSlides = [
@@ -231,7 +234,7 @@ export default function LandingPage({ cities, publications, researchers }) {
                                 <ind.icon className="w-5 h-5 text-[#cf5c2a] dark:text-orange-400" />
                             </div>
                             <div className="text-gray-500 dark:text-gray-400 text-sm font-medium mb-1">{ind.title}</div>
-                            <div className="text-3xl font-bold text-gray-900 dark:text-white">{ind.value}</div>
+                            <div className="text-3xl font-bold text-gray-900 dark:text-white">{(ind.value ?? 0).toLocaleString('pt-BR')}</div>
                         </div>
                     ))}
                 </div>

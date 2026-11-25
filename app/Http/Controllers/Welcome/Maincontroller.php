@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\City;
 use App\Models\Operator;
 use App\Models\Publication;
+use App\Models\Spot;
 use App\Services\HashidsService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -37,7 +39,31 @@ class Maincontroller extends Controller
             'cities' => $cities,
             'publications' => $publications,
             'researchers' => $researchers,
+            'stats' => $this->homeStats(),
         ]);
+    }
+
+    /**
+     * The numbers of the home's indicator block, every one counted from the database:
+     * - cities: only the Quarta Colônia ones (`is_quarta_colonia = true`);
+     * - spots: those of a Quarta Colônia city, hidden or not, as the public city page lists them
+     *   all (`show` hides only the address there);
+     * - operators: the active ones of a Quarta Colônia city, the same set the public city page lists;
+     * - publications: all of them, not scoped by `is_quarta_colonia`, as the public publications
+     *   page lists every published study.
+     *
+     * @return array{cities: int, spots: int, operators: int, publications: int}
+     */
+    private function homeStats(): array
+    {
+        $inQuartaColonia = fn (Builder $query): Builder => $query->where('is_quarta_colonia', true);
+
+        return [
+            'cities' => City::where('is_quarta_colonia', true)->count(),
+            'spots' => Spot::whereHas('city', $inQuartaColonia)->count(),
+            'operators' => Operator::where('is_active', true)->whereHas('city', $inQuartaColonia)->count(),
+            'publications' => Publication::count(),
+        ];
     }
 
     public function MunicipioPage($hashid)
