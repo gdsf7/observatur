@@ -18,7 +18,9 @@ falhas=0
 
 # rodar <ambiente> <deploy novo: passa|falha> <deploy anterior: passa|falha>
 #       <anterior igual ao novo: sim|nao> <contagens, uma por chamada; x = ilegível>
-# Deixa em $log as chamadas, em $saida o que o script imprimiu e em $codigo a saída dele.
+# Deixa em $log as chamadas, em $saida o que o script imprimiu, em $codigo a saída dele, em $trava se
+# storage/framework/deploy.lock continua existindo (existe|ausente) e em $fase o commit em que o repo
+# falso ficou (novo = não voltou; anterior = o git checkout rodou).
 rodar() {
     local ambiente=$1 novo=$2 anterior=$3 igual=$4 contagens=$5 dir prev
     dir=$(mktemp -d)
@@ -73,16 +75,24 @@ FALSO
         FALSO_NOVO="$novo" FALSO_ANTERIOR="$anterior" bash "$alvo" "$ambiente" "$prev" 2>/dev/null)
     codigo=$?
     log=$(cat "$dir/log" 2>/dev/null)
+    if [ -e "$dir/storage/framework/deploy.lock" ]; then trava=existe; else trava=ausente; fi
+    fase=$(cat "$dir/fase")
     rm -rf "$dir"
 }
 
-# conferir <nome> <log esperado, linhas separadas por |> <linha esperada> <saída: 0|erro>
+# conferir <nome> <log esperado, linhas separadas por |> <linha esperada> <saída: 0|erro> [sem-volta]
+# Com `sem-volta` (produção que fica em manutenção), confere também que a trava continua existindo e que
+# o commit não mudou: um `rm -f` da trava no script, ou um checkout, passaria despercebido sem isso.
 conferir() {
-    local nome=$1 log_esperado saida_esperada=$3 codigo_esperado=$4 ok=true
+    local nome=$1 log_esperado saida_esperada=$3 codigo_esperado=$4 sem_volta=${5:-} ok=true
     log_esperado=$(tr '|' '\n' <<<"$2")
     [ "$log" = "$log_esperado" ] || ok=false
     [ "$saida" = "$saida_esperada" ] || ok=false
     if [ "$codigo_esperado" = 0 ]; then [ "$codigo" -eq 0 ] || ok=false; else [ "$codigo" -ne 0 ] || ok=false; fi
+    if [ "$sem_volta" = sem-volta ]; then
+        [ "$trava" = existe ] || ok=false
+        [ "$fase" = novo ] || ok=false
+    fi
     if $ok; then
         echo "ok   $nome"
     else
@@ -93,6 +103,7 @@ conferir() {
         echo "  saída esperada: $saida_esperada"
         echo "  saída obtida:   $saida"
         echo "  código: $codigo (esperado: $codigo_esperado)"
+        [ "$sem_volta" = sem-volta ] && echo "  trava: $trava (esperado: existe); commit: $fase (esperado: novo)"
     fi
 }
 
@@ -104,7 +115,7 @@ conferir "1b staging, deploy passa" "deploy novo" "Deploy concluído." 0
 
 rodar producao falha - sim "102"
 conferir "3  produção, anterior igual ao novo" "contagem|deploy novo" \
-    "SEM ROLLBACK: commit anterior igual ao novo." erro
+    "SEM ROLLBACK: commit anterior igual ao novo." erro sem-volta
 
 rodar staging falha - sim ""
 conferir "3b staging, anterior igual ao novo" "deploy novo" \
@@ -112,15 +123,15 @@ conferir "3b staging, anterior igual ao novo" "deploy novo" \
 
 rodar producao falha - nao "x"
 conferir "4  produção, contagem de antes ilegível" "contagem|deploy novo" \
-    "SEM ROLLBACK: contagem de migrations ilegível; a produção fica em manutenção." erro
+    "SEM ROLLBACK: contagem de migrations ilegível; a produção fica em manutenção." erro sem-volta
 
 rodar producao falha - nao "102 x"
 conferir "5  produção, contagem de depois ilegível" "contagem|deploy novo|contagem" \
-    "SEM ROLLBACK: contagem de migrations ilegível; a produção fica em manutenção." erro
+    "SEM ROLLBACK: contagem de migrations ilegível; a produção fica em manutenção." erro sem-volta
 
 rodar producao falha - nao "102 103"
 conferir "6  produção, migration nova aplicada" "contagem|deploy novo|contagem" \
-    "SEM ROLLBACK: migration nova aplicada; a produção fica em manutenção." erro
+    "SEM ROLLBACK: migration nova aplicada; a produção fica em manutenção." erro sem-volta
 
 rodar producao falha passa nao "102 102"
 conferir "7  produção, rollback" "contagem|deploy novo|contagem|git checkout -f -B main $ANTERIOR|deploy anterior" \

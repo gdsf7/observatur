@@ -25,8 +25,6 @@ case "$ambiente" in
     *) echo "Ambiente desconhecido: $ambiente" >&2; exit 2 ;;
 esac
 
-LOCK=storage/framework/deploy.lock
-
 # Lida no container do MySQL, com as credenciais dele: não depende do app novo subir. Imprime só o
 # número, ou nada quando a leitura falha.
 contar_migrations() {
