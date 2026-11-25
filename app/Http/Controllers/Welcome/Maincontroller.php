@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Welcome;
 use App\Http\Controllers\Controller;
 use App\Models\City;
 use App\Models\Operator;
+use App\Models\Publication;
 use App\Services\HashidsService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -127,9 +128,23 @@ class Maincontroller extends Controller
         return Inertia::render('Main/IndicatorsPage');
     }
 
-    public function ResearchsPage()
+    /**
+     * Public, paginated list of the research publications, newest first.
+     * Publications are not scoped by is_quarta_colonia: every published study is listed.
+     */
+    public function ResearchsPage(): Response
     {
-        $publications = \App\Models\Publication::orderBy('created_at', 'desc')->get();
+        $publications = Publication::with('city:id,name')
+            ->latest()
+            ->paginate(12)
+            ->through(fn (Publication $publication) => [
+                'hashid' => $publication->hashid,
+                'title' => $publication->title,
+                'type' => $publication->type,
+                'city' => $publication->city?->name,
+                'created_at' => $publication->created_at?->toIso8601String(),
+                'has_file' => (bool) $publication->file_path,
+            ]);
 
         return Inertia::render('Main/ResearchesPage', [
             'publications' => $publications,
