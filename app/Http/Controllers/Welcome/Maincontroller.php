@@ -8,6 +8,7 @@ use App\Models\Operator;
 use App\Services\HashidsService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class Maincontroller extends Controller
 {
@@ -115,6 +116,15 @@ class Maincontroller extends Controller
             ->all();
 
         return $data;
+    }
+
+    /**
+     * Public page for the region's indicators. Until the indicators are built,
+     * it only tells the visitor the section is under construction.
+     */
+    public function IndicatorsPage(): Response
+    {
+        return Inertia::render('Main/IndicatorsPage');
     }
 
     public function ResearchsPage()
