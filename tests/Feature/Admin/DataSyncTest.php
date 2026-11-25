@@ -256,9 +256,14 @@ it('does not duplicate CADASTUR records when the sync runs twice', function () {
     ]);
 
     $this->actingAs($admin)->post(route('sincronizarCadastur'))->assertRedirect();
+
+    $logged = [];
+    captureCadasturLogs($logged);
     $this->actingAs($admin)->post(route('sincronizarCadastur'))->assertRedirect();
 
     expect(CadasturEmpresa::count())->toBe(2);
+    expect($logged)->toContain('CADASTUR Agudo: 2 recebidos, 2 gravados, 0 pulados (sem CNPJ) []');
+    expect(implode("\n", $logged))->not->toContain('Erro no CADASTUR');
 });
 
 it('allows admin to sync CAGED from local json', function () {
