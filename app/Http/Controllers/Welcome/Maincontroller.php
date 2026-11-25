@@ -15,9 +15,26 @@ class Maincontroller extends Controller
     public function LandingPage(){
         $cities = City::all();
         $publications = \App\Models\Publication::orderBy('created_at', 'desc')->take(3)->get();
+        $researchers = \App\Models\User::where('role', 'researcher')
+            ->where('show_on_homepage', true)
+            ->get()
+            ->map(function ($r) {
+                return [
+                    'hashid' => $r->hashid,
+                    'first_name' => $r->first_name,
+                    'last_name' => $r->last_name,
+                    'email' => $r->email,
+                    'profile_photo_url' => $r->profile_photo_url,
+                    'bio' => $r->bio,
+                    'lattes_link' => $r->lattes_link,
+                    'institution' => $r->institution,
+                ];
+            });
+
         return Inertia::render('Main/LandingPage', [
             'cities' => $cities,
-            'publications' => $publications
+            'publications' => $publications,
+            'researchers' => $researchers,
         ]);
     }
 
@@ -132,5 +149,40 @@ class Maincontroller extends Controller
         }
 
         return redirect()->back()->with('message', 'Solicitação enviada com sucesso!');
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'first_name' => ['required', 'string', 'max:255'],
+            'last_name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
+            'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'bio' => ['nullable', 'string'],
+            'lattes_link' => ['nullable', 'string', 'max:255'],
+            'institution' => ['nullable', 'string', 'max:255'],
+            'show_on_homepage' => ['nullable', 'boolean'],
+        ]);
+
+        if ($request->hasFile('profile_photo')) {
+            if ($user->profile_photo) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($user->profile_photo);
+            }
+            $validated['profile_photo'] = $request->file('profile_photo')->store('users', 'public');
+        } else {
+            unset($validated['profile_photo']);
+        }
+
+        if ($user->role === 'researcher' || $user->role === 'admin') {
+            $validated['show_on_homepage'] = $request->boolean('show_on_homepage');
+        } else {
+            $validated['show_on_homepage'] = false;
+        }
+
+        $user->update($validated);
+
+        return redirect()->back()->with('message', 'Perfil atualizado com sucesso!');
     }
 }

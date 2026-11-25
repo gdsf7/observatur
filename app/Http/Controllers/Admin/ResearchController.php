@@ -75,6 +75,11 @@ class ResearchController extends Controller
                 'last_name' => $u->last_name,
                 'email' => $u->email,
                 'role' => $u->role,
+                'profile_photo_url' => $u->profile_photo_url,
+                'bio' => $u->bio,
+                'lattes_link' => $u->lattes_link,
+                'institution' => $u->institution,
+                'show_on_homepage' => $u->show_on_homepage,
             ];
         });
 

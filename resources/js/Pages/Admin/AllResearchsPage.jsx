@@ -159,22 +159,66 @@ export default function AllResearchsPage({ publications, researchers, defaultTab
                                         {researchers.map((res) => (
                                             <tr key={res.hashid}>
                                                 <td className="px-6 py-4 whitespace-nowrap">
-                                                    <div className="text-sm font-medium text-gray-900">{res.first_name} {res.last_name}</div>
+                                                    <div className="flex items-center gap-3">
+                                                        {res.profile_photo_url ? (
+                                                            <img 
+                                                                src={res.profile_photo_url} 
+                                                                alt="" 
+                                                                className="w-10 h-10 rounded-full object-cover border border-gray-250" 
+                                                            />
+                                                        ) : (
+                                                            <div className="w-10 h-10 rounded-full bg-orange-100 text-[#cf5c2a] flex items-center justify-center border border-orange-200">
+                                                                <span className="text-xs font-bold">{(res.first_name[0] || "") + (res.last_name[0] || "")}</span>
+                                                            </div>
+                                                        )}
+                                                        <div>
+                                                            <div className="text-sm font-medium text-gray-900">{res.first_name} {res.last_name}</div>
+                                                            {res.institution && (
+                                                                <div className="text-xs text-gray-500 font-semibold">{res.institution}</div>
+                                                            )}
+                                                        </div>
+                                                    </div>
                                                 </td>
                                                 <td className="px-6 py-4 whitespace-nowrap">
                                                     <div className="text-sm text-gray-500">{res.email}</div>
-                                                </td>
-                                                <td className="px-6 py-4 whitespace-nowrap">
-                                                    {res.role === 'pending_researcher' ? (
-                                                        <span className="px-2.5 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs font-bold uppercase tracking-wider">
-                                                            Aprovação Pendente
-                                                        </span>
-                                                    ) : (
-                                                        <span className="px-2.5 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1">
-                                                            <Award size={14} />
-                                                            Pesquisador
-                                                        </span>
+                                                    {res.lattes_link && (
+                                                        <a 
+                                                            href={res.lattes_link.startsWith('http') ? res.lattes_link : `http://${res.lattes_link}`} 
+                                                            target="_blank" 
+                                                            rel="noreferrer" 
+                                                            className="text-xs text-green-700 hover:text-green-950 hover:underline block mt-0.5 font-semibold"
+                                                        >
+                                                            Currículo Lattes &rarr;
+                                                        </a>
                                                     )}
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <div className="flex flex-col gap-1.5">
+                                                        <div>
+                                                            {res.role === 'pending_researcher' ? (
+                                                                <span className="px-2.5 py-0.5 bg-yellow-100 text-yellow-800 rounded-full text-xs font-bold uppercase tracking-wider inline-block">
+                                                                    Aprovação Pendente
+                                                                </span>
+                                                            ) : (
+                                                                <span className="px-2.5 py-0.5 bg-green-100 text-green-800 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1">
+                                                                    <Award size={12} />
+                                                                    Pesquisador
+                                                                </span>
+                                                            )}
+                                                            {res.role === 'researcher' && (
+                                                                <span className={`ml-2 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider inline-block ${
+                                                                    res.show_on_homepage ? 'bg-orange-100 text-orange-800' : 'bg-gray-100 text-gray-500'
+                                                                }`}>
+                                                                    {res.show_on_homepage ? 'Na Home' : 'Oculto na Home'}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        {res.bio && (
+                                                            <div className="text-xs text-gray-500 line-clamp-2 max-w-xs" title={res.bio}>
+                                                                {res.bio}
+                                                            </div>
+                                                        )}
+                                                    </div>
                                                 </td>
                                                 <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                                     {res.role === 'pending_researcher' ? (
