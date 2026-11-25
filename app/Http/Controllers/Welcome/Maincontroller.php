@@ -5,14 +5,14 @@ namespace App\Http\Controllers\Welcome;
 use App\Http\Controllers\Controller;
 use App\Models\City;
 use App\Models\Operator;
+use App\Services\HashidsService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
-use App\Services\HashidsService;
-
 class Maincontroller extends Controller
 {
-    public function LandingPage(){
+    public function LandingPage()
+    {
         $cities = City::all();
         $publications = \App\Models\Publication::orderBy('created_at', 'desc')->take(3)->get();
         $researchers = \App\Models\User::where('role', 'researcher')
@@ -37,53 +37,55 @@ class Maincontroller extends Controller
         ]);
     }
 
-    public function MunicipioPage($hashid){
+    public function MunicipioPage($hashid)
+    {
         $id = HashidsService::decode($hashid);
-        if (!$id) {
+        if (! $id) {
             abort(404);
         }
 
-        $city = City::with(['ibge', 'ibgeHistory', 'cageds', 
+        $city = City::with(['ibge', 'ibgeHistory', 'cageds',
             'events',
-            'operators' => function($q) {
+            'operators' => function ($q) {
                 $q->where('is_active', true)->take(5);
             },
-            'spots' => function($q) {
+            'spots' => function ($q) {
                 $q->take(10);
-            }
+            },
         ])->find($id);
-        
-        if (!$city) {
+
+        if (! $city) {
             abort(404);
         }
 
         if ($city->image) {
             $city->image = asset($city->image);
         }
-        
+
         return Inertia::render('Main/CityPage', [
             'city' => $this->withPublicOperators($city),
         ]);
     }
 
-    public function MunicipioOperatorsPage($hashid){
+    public function MunicipioOperatorsPage($hashid)
+    {
         $id = HashidsService::decode($hashid);
-        if (!$id) {
+        if (! $id) {
             abort(404);
         }
 
-        $city = City::with(['operators' => function($q) {
+        $city = City::with(['operators' => function ($q) {
             $q->where('is_active', true);
         }])->find($id);
-        
-        if (!$city) {
+
+        if (! $city) {
             abort(404);
         }
 
         if ($city->image) {
             $city->image = asset($city->image);
         }
-        
+
         return Inertia::render('Main/CityOperatorsPage', [
             'city' => $this->withPublicOperators($city),
         ]);
@@ -115,21 +117,25 @@ class Maincontroller extends Controller
         return $data;
     }
 
-    public function ResearchsPage(){
+    public function ResearchsPage()
+    {
         $publications = \App\Models\Publication::orderBy('created_at', 'desc')->get();
+
         return Inertia::render('Main/ResearchesPage', [
-            'publications' => $publications
+            'publications' => $publications,
         ]);
     }
 
-    public function ResearchPage($hashid){
+    public function ResearchPage($hashid)
+    {
         $id = HashidsService::decode($hashid);
-        if (!$id) {
+        if (! $id) {
             abort(404);
         }
 
         $publication = \App\Models\Publication::findOrFail($id);
-        return redirect('/storage/' . $publication->file_path);
+
+        return redirect('/storage/'.$publication->file_path);
     }
 
     public function MyProfilePage(Request $request)
@@ -157,7 +163,7 @@ class Maincontroller extends Controller
         $validated = $request->validate([
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,'.$user->id],
             'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'bio' => ['nullable', 'string'],
             'lattes_link' => ['nullable', 'string', 'max:255'],
