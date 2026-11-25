@@ -27,7 +27,7 @@ it('allows admin to register researcher', function () {
     ]);
 });
 
-it('lists the publications for the admin, loading each publication city', function () {
+it('opens the admin publications list when a publication exists', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     Publication::create([
         'title' => 'Boletim do turismo',
