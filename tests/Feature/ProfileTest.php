@@ -58,6 +58,7 @@ test('approved researchers with show_on_homepage=true are displayed on landing p
         'show_on_homepage' => true,
         'first_name' => 'Raquel',
         'last_name' => 'Lunardi',
+        'email' => 'raquel.private@example.com',
     ]);
 
     $hiddenResearcher = User::factory()->create([
@@ -79,6 +80,7 @@ test('approved researchers with show_on_homepage=true are displayed on landing p
     $response->assertOk();
     $response->assertSee('Raquel');
     $response->assertSee('Lunardi');
+    $response->assertDontSee('raquel.private@example.com');
     $response->assertDontSee('SecretName');
     $response->assertDontSee('RegularName');
 });

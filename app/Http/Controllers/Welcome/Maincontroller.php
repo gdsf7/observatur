@@ -23,7 +23,6 @@ class Maincontroller extends Controller
                     'hashid' => $r->hashid,
                     'first_name' => $r->first_name,
                     'last_name' => $r->last_name,
-                    'email' => $r->email,
                     'profile_photo_url' => $r->profile_photo_url,
                     'bio' => $r->bio,
                     'lattes_link' => $r->lattes_link,
