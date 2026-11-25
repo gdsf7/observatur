@@ -5,6 +5,7 @@ namespace App\Services\API;
 use Illuminate\Support\Facades\Http;
 use App\Models\CadasturEmpresa;
 use App\Models\City;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -117,6 +118,14 @@ class CadasturService
 
             return $contador;
 
+        } catch (QueryException $e) {
+            // A mensagem de uma QueryException traz os valores gravados (telefone, e-mail): só o SQL com os "?".
+            Log::error("Erro no CADASTUR para {$city->name}", [
+                'sql' => $e->getSql(),
+                'codigo' => $e->getCode(),
+            ]);
+
+            return 0; // Se falhar uma cidade, não quebra o loop inteiro
         } catch (\Exception $e) {
             Log::error("Erro no CADASTUR para {$city->name}: " . $e->getMessage());
             return 0; // Se falhar uma cidade, não quebra o loop inteiro

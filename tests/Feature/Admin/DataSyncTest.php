@@ -5,6 +5,7 @@ use App\Models\City;
 use App\Models\Ibge;
 use App\Models\CadasturEmpresa;
 use App\Models\Caged;
+use Illuminate\Database\QueryException;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -199,6 +200,36 @@ it('never writes CADASTUR contact data to the log and logs only counts', functio
     expect($logged)->toContain(
         'CADASTUR Santa Maria: 2 recebidos, 1 gravados, 1 pulados (sem CNPJ) []'
     );
+});
+
+it('does not log the SQL bindings when a CADASTUR record fails to save', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+
+    Http::fake([
+        'dados.gov.br/*' => Http::response([
+            'success' => true,
+            'result' => ['records' => [cadasturApiRecord(['Município' => 'AGUDO'])]],
+        ], 200),
+    ]);
+
+    CadasturEmpresa::saving(function () {
+        throw new QueryException(
+            'sqlite',
+            'insert into "cadastur_empresas" ("telefone", "email") values (?, ?)',
+            ['(55) 99999-1234', 'pessoa.privada@example.com'],
+            new PDOException('SQLSTATE[HY000]: General error')
+        );
+    });
+
+    $logged = [];
+    captureCadasturLogs($logged);
+    $this->actingAs($admin)->post(route('sincronizarCadastur'))->assertRedirect();
+
+    $everything = implode("\n", $logged);
+    expect($everything)
+        ->not->toContain('pessoa.privada@example.com')
+        ->not->toContain('99999-1234')
+        ->toContain('Erro no CADASTUR para Agudo');
 });
 
 it('allows admin to sync CAGED from local json', function () {
