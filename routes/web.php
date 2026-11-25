@@ -45,6 +45,7 @@ Route::get('/researchs/{hashid}', [Maincontroller::class, 'ResearchPage'])->name
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [Maincontroller::class, 'MyProfilePage'])->name('my-profile');
     Route::post('/profile/request-researcher', [Maincontroller::class, 'requestResearcherStatus'])->name('request-researcher');
+    Route::post('/profile/update', [Maincontroller::class, 'updateProfile'])->name('profile.update');
 });
 
 Route::middleware(['auth', 'admin'])->group(function () {

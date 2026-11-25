@@ -2,7 +2,7 @@ import TopBar from "@/Components/Main/TopBar";
 import { Link, usePage } from "@inertiajs/react";
 import { useState, useEffect } from "react";
 import {
-    ArrowDown, CheckCircle2, MapPin, Users, TrendingUp,
+    ArrowDown, CheckCircle2, MapPin, Users, User, TrendingUp,
     Calendar, FileText, Facebook, Instagram, Youtube,
     Phone, Mail, Map, Search, BarChart2, BookOpen
 } from "lucide-react";
@@ -43,7 +43,7 @@ const Silhouette = ({ name }) => {
     );
 };
 
-export default function LandingPage({ cities, publications }) {
+export default function LandingPage({ cities, publications, researchers }) {
     const { user } = usePage().props.auth;
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
@@ -146,40 +146,45 @@ export default function LandingPage({ cities, publications }) {
                     <h2 className="text-4xl font-bold text-[#cf5c2a] mb-4">Nossa Equipe</h2>
                     <p className="text-gray-500 dark:text-gray-400 text-lg">Pesquisadores e coordenadores do Observatório Caminhos do Sul</p>
                 </div>
-                <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
-                    {[
-                        {
-                            name: "Profª Drª Raquel Lunardi",
-                            role: "Coordenação Geral (IFFar)",
-                            education: "Doutorado em Desenvolvimento Regional",
-                            lattes: "http://lattes.cnpq.br/4312674390161474",
-                            photo: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80"
-                        },
-                        {
-                            name: "Prof. Dr. João Silva",
-                            role: "Pesquisador de Geoparques (UFSM)",
-                            education: "Doutorado em Geografia",
-                            lattes: "#",
-                            photo: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&auto=format&fit=crop&q=80"
-                        },
-                        {
-                            name: "Profª Msc. Maria Santos",
-                            role: "Pesquisadora de Economia do Turismo (IFFar)",
-                            education: "Mestrado em Administração",
-                            lattes: "#",
-                            photo: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80"
-                        }
-                    ].map((member, i) => (
-                        <div key={i} className="bg-[#f9f8f4] dark:bg-gray-800 rounded-xl p-6 text-center shadow-sm border border-gray-100 dark:border-gray-700">
-                            <img src={member.photo} alt={member.name} className="w-24 h-24 rounded-full mx-auto mb-4 object-cover border-2 border-[#cf5c2a]" />
-                            <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-1">{member.name}</h3>
-                            <div className="text-[#cf5c2a] dark:text-orange-400 text-sm font-semibold mb-2">{member.role}</div>
-                            <div className="text-gray-500 dark:text-gray-300 text-xs mb-4">{member.education}</div>
-                            <a href={member.lattes} target="_blank" rel="noreferrer" className="inline-flex items-center text-xs font-bold text-green-700 dark:text-green-400 hover:underline">
-                                Currículo Lattes &rarr;
-                            </a>
+                <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                    {researchers && researchers.length > 0 ? (
+                        researchers.map((member, i) => (
+                            <div key={member.hashid || i} className="bg-[#f9f8f4] dark:bg-gray-800 rounded-xl p-6 text-center shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col items-center">
+                                {member.profile_photo_url ? (
+                                    <img 
+                                        src={member.profile_photo_url} 
+                                        alt={`${member.first_name} ${member.last_name}`} 
+                                        className="w-24 h-24 rounded-full mb-4 object-cover border-2 border-[#cf5c2a]" 
+                                    />
+                                ) : (
+                                    <div className="w-24 h-24 rounded-full bg-orange-100 dark:bg-orange-950 flex items-center justify-center text-[#cf5c2a] dark:text-orange-400 mb-4 border-2 border-[#cf5c2a]">
+                                        <User size={40} />
+                                    </div>
+                                )}
+                                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-1">{member.first_name} {member.last_name}</h3>
+                                <div className="text-[#cf5c2a] dark:text-orange-400 text-sm font-semibold mb-2">{member.institution || 'Pesquisador'}</div>
+                                <p className="text-gray-500 dark:text-gray-300 text-xs mb-4 flex-grow line-clamp-3 overflow-hidden text-ellipsis px-2 max-w-full">
+                                    {member.bio || 'Sem resumo biográfico cadastrado.'}
+                                </p>
+                                {member.lattes_link ? (
+                                    <a 
+                                        href={member.lattes_link.startsWith('http') ? member.lattes_link : `http://${member.lattes_link}`} 
+                                        target="_blank" 
+                                        rel="noreferrer" 
+                                        className="inline-flex items-center text-xs font-bold text-green-700 dark:text-green-400 hover:underline mt-auto"
+                                    >
+                                        Currículo Lattes &rarr;
+                                    </a>
+                                ) : (
+                                    <span className="text-gray-400 text-xs mt-auto">Lattes indisponível</span>
+                                )}
+                            </div>
+                        ))
+                    ) : (
+                        <div className="col-span-full text-center text-gray-500 dark:text-gray-400 py-8">
+                            Nenhum pesquisador em destaque no momento.
                         </div>
-                    ))}
+                    )}
                 </div>
             </section>
 
