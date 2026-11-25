@@ -74,7 +74,6 @@ class CadasturService
                 }
             }
 
-
             $recebidos = 0;
             $pulados = 0;
 
