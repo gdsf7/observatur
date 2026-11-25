@@ -1,0 +1,208 @@
+name: CI/CD Pipeline
+
+# Só sobe o que passou nos testes e nas migrations num MySQL de verdade:
+#   push na `develop` -> staging (porta 8080, banco recriado a cada deploy)
+#   push na `main`    -> produção (só migrations novas, com volta automática ao commit anterior)
+# Pull requests para essas branches rodam só os três jobs de verificação.
+on:
+  push:
+    branches: [ "main", "develop" ]
+  pull_request:
+    branches: [ "main", "develop" ]
+
+jobs:
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.3'
+        extensions: mbstring, pdo_sqlite, gd, bcmath, exif, pcntl
+        coverage: none
+
+    - name: Setup Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: npm
+
+    # O GitHub e o registro do npm às vezes dão 404 ou timeout passageiro: até três tentativas.
+    - name: Dependências PHP
+      run: |
+        for attempt in 1 2 3; do
+          composer install --no-interaction --prefer-dist --no-progress && break
+          echo "composer install falhou (tentativa $attempt de 3)."
+          [ "$attempt" -lt 3 ] || exit 1
+          sleep 15
+        done
+
+    # O .env e a chave vêm antes dos testes: o phpunit.xml não define o APP_KEY.
+    - name: Prepara o .env e a chave
+      run: |
+        php -r "file_exists('.env') || copy('.env.example', '.env');"
+        php artisan key:generate
+
+    - name: Dependências JS
+      run: |
+        for attempt in 1 2 3; do
+          npm ci && break
+          echo "npm ci falhou (tentativa $attempt de 3)."
+          [ "$attempt" -lt 3 ] || exit 1
+          sleep 15
+        done
+
+    # O build vem antes da suíte: os testes que renderizam página precisam do manifest do Vite.
+    - name: Build (client e SSR)
+      run: npm run build
+
+    - name: Run Tests
+      run: php artisan test
+
+  # Todas as migrations, do zero, num MySQL 8 (o da produção). Os testes rodam em SQLite, que aceita o
+  # que o MySQL recusa: uma migration assim passaria no `test` e pararia o deploy com o site em manutenção.
+  migrations-mysql:
+    name: Migrations no MySQL
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: observatur
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.3'
+        extensions: mbstring, pdo_mysql, gd, bcmath, exif, pcntl
+        coverage: none
+
+    - name: Dependências PHP
+      run: |
+        for attempt in 1 2 3; do
+          composer install --no-interaction --prefer-dist --no-progress && break
+          echo "composer install falhou (tentativa $attempt de 3)."
+          [ "$attempt" -lt 3 ] || exit 1
+          sleep 15
+        done
+
+    - name: Prepara o .env e a chave
+      run: |
+        php -r "file_exists('.env') || copy('.env.example', '.env');"
+        php artisan key:generate
+
+    - name: Run Migrations
+      env:
+        DB_CONNECTION: mysql
+        DB_HOST: 127.0.0.1
+        DB_PORT: 3306
+        DB_DATABASE: observatur
+        DB_USERNAME: root
+        DB_PASSWORD: root
+      run: php artisan migrate --force --no-interaction
+
+  # Os cenários do deploy-com-rollback.sh (com docker, git e scripts de deploy falsos): um erro nele só
+  # apareceria no dia em que um deploy falhasse de verdade.
+  deploy-script:
+    name: Teste do rollback do deploy
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Run rollback scenarios
+      run: bash tests/deploy/deploy-com-rollback.test.sh
+
+  deploy-staging:
+    name: Deploy to Staging
+    needs: [test, migrations-mysql, deploy-script]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    # Dois pushes seguidos na develop esperam um pelo outro: rodando juntos, os dois fariam checkout,
+    # composer, migrate:fresh e build ao mesmo tempo na mesma pasta.
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: false
+    steps:
+      - name: Deploy to Server via SSH
+        # Fixada pelo SHA da tag v1.0.3: a action recebe a chave SSH da VPS, e uma tag pode ser movida.
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: 22
+          # O padrão da action é 10 minutos: um deploy que falha e refaz o do commit anterior, com as
+          # três tentativas do composer e do npm, pode passar disso.
+          command_timeout: 30m
+          # Sobe o commit que passou nos testes (github.sha), não o que estiver na develop quando o
+          # deploy rodar. O checkout fica aqui, antes do script, para o bash nunca ler um
+          # deploy-staging.sh que muda no meio da execução. Se o deploy falhar, o
+          # deploy-com-rollback.sh volta para o commit que estava no ar ($anterior), refazendo o deploy
+          # dele; roda de uma cópia em /tmp porque esse checkout troca os arquivos do repo.
+          script: |
+            set -e
+            cd /root/app/observatur-staging
+            git config core.fileMode false
+            git fetch origin develop
+            anterior=$(git rev-parse HEAD)
+            git checkout -f -B develop ${{ github.sha }}
+            cp deploy-com-rollback.sh /tmp/observatur-deploy-com-rollback-staging.sh
+            bash /tmp/observatur-deploy-com-rollback-staging.sh staging "$anterior"
+
+  deploy-production:
+    name: Deploy to Production
+    needs: [test, migrations-mysql, deploy-script]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Dois pushes seguidos na main esperam um pelo outro: rodando juntos, os dois fariam checkout,
+    # composer, migrate e build ao mesmo tempo na mesma pasta.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Executando script de deploy na VPS
+        # Fixada pelo SHA da tag v1.0.3: a action recebe a chave SSH de root da VPS, e um branch ou
+        # uma tag podem ser movidos.
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          # O padrão da action é 10 minutos: um deploy que falha e refaz o do commit anterior, com as
+          # três tentativas do composer e do npm, pode passar disso.
+          command_timeout: 30m
+          # Ordem importa:
+          # 1. manutenção ANTES do checkout: o código é bind mount, então o checkout já põe o código
+          #    novo no ar, com o vendor e os assets velhos;
+          # 2. checkout do commit que passou nos testes (github.sha), não do que estiver na main
+          #    quando o deploy rodar — e antes do script, para o bash nunca ler um deploy.sh que muda
+          #    no meio da execução;
+          # 3. deploy pelo deploy-com-rollback.sh, de uma cópia em /tmp: se o deploy falhar e nenhuma
+          #    migration nova tiver sido aplicada, ele volta para o commit que estava no ar ($anterior)
+          #    e tira a manutenção; se alguma foi aplicada, a manutenção fica no ar.
+          # Não há backup neste deploy (fora do escopo do plano ip1.0, §2): com migration nova aplicada e falha, o banco não volta.
+          script: |
+            set -e
+            cd /root/app/observatur/
+            touch storage/framework/deploy.lock
+            git config core.fileMode false
+            git fetch origin main
+            anterior=$(git rev-parse HEAD)
+            git checkout -f -B main ${{ github.sha }}
+            cp deploy-com-rollback.sh /tmp/observatur-deploy-com-rollback-producao.sh
+            bash /tmp/observatur-deploy-com-rollback-producao.sh producao "$anterior"

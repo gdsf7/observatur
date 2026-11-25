@@ -191,37 +191,37 @@ class DatabaseSeeder extends Seeder
             ],
         ];
 
-        City::insert($cities);
+        foreach ($cities as $city) {
+            City::updateOrCreate(['codigo_ibge' => $city['codigo_ibge']], $city);
+        }
 
-        $agudo = City::where('name', 'Agudo')->first();
+        $this->seedAdmin();
+    }
 
-        $users = [
+    /**
+     * Creates (or refreshes) the one real admin from `auth.admin.*`. Reads config(), never env():
+     * the production seed runs after config:cache (backend.md section 9). Without e-mail and password
+     * no admin is created.
+     */
+    private function seedAdmin(): void
+    {
+        $email = config('auth.admin.email');
+        $password = config('auth.admin.password');
+
+        if (blank($email) || blank($password)) {
+            $this->command?->warn('ADMIN_EMAIL/ADMIN_PASSWORD not set: no admin user was created.');
+
+            return;
+        }
+
+        User::updateOrCreate(
+            ['email' => $email],
             [
-                'first_name' => 'João',
-                'last_name' => 'da Silva',
-                'email' => 'admin@email.com',
-                'password' => bcrypt('12345678'),
+                'first_name' => config('auth.admin.name') ?: 'Admin',
+                'last_name' => '',
+                'password' => $password,
                 'role' => 'admin',
-                'city_id' => null,
             ],
-            [
-                'first_name' => 'Maria',
-                'last_name' => 'da Silva',
-                'email' => 'cityadmin@email.com',
-                'password' => bcrypt('password'),
-                'role' => 'manager',
-                'city_id' => $agudo ? $agudo->id : null,
-            ],
-            [
-                'first_name' => 'Pedro',
-                'last_name' => 'da Silva',
-                'email' => 'user@email.com',
-                'password' => bcrypt('password'),
-                'role' => 'user',
-                'city_id' => null,
-            ],
-        ];
-
-        User::insert($users);
+        );
     }
 }
