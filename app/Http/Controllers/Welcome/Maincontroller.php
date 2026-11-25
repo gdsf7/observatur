@@ -138,6 +138,7 @@ class Maincontroller extends Controller
     {
         $publications = Publication::with('city:id,name')
             ->latest()
+            ->latest('id')
             ->paginate(12)
             ->through(fn (Publication $publication) => [
                 'hashid' => $publication->hashid,

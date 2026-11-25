@@ -3,7 +3,7 @@
 use App\Models\City;
 use App\Models\Publication;
 
-function createPublication(array $attributes = [], ?City $city = null): Publication
+function makeListedPublication(array $attributes = [], ?City $city = null): Publication
 {
     $publication = Publication::create(array_merge([
         'title' => 'Boletim do turismo',
@@ -36,7 +36,7 @@ it('lists publications with title, type, city and date, linked by hashid', funct
         'populational_density' => 30.00,
         'area' => 534.62,
     ]);
-    $publication = createPublication(['title' => 'Perfil da demanda turística'], $city);
+    $publication = makeListedPublication(['title' => 'Perfil da demanda turística'], $city);
 
     $response = $this->get(route('researchs'));
 
@@ -58,7 +58,7 @@ it('lists publications with title, type, city and date, linked by hashid', funct
 });
 
 it('shows a publication without city or file without breaking', function () {
-    createPublication(['file_path' => null]);
+    makeListedPublication(['file_path' => null]);
 
     $items = $this->get(route('researchs'))->viewData('page')['props']['publications']['data'];
 
@@ -76,7 +76,7 @@ it('returns an empty list when there is no publication', function () {
 
 it('paginates the publications, newest first', function () {
     foreach (range(1, 13) as $n) {
-        createPublication(['title' => "Publicação {$n}"])
+        makeListedPublication(['title' => "Publicação {$n}"])
             ->forceFill(['created_at' => now()->subDays(13 - $n)])
             ->save();
     }
@@ -91,9 +91,26 @@ it('paginates the publications, newest first', function () {
     expect($second['data'][0]['title'])->toBe('Publicação 1');
 });
 
+it('keeps every publication on exactly one page when they share the same creation time', function () {
+    $sameMoment = now()->subDay();
+    foreach (range(1, 13) as $n) {
+        makeListedPublication(['title' => "Publicação {$n}"])
+            ->forceFill(['created_at' => $sameMoment])
+            ->save();
+    }
+
+    $first = $this->get(route('researchs'))->viewData('page')['props']['publications']['data'];
+    $second = $this->get(route('researchs', ['page' => 2]))->viewData('page')['props']['publications']['data'];
+    $titles = array_merge(array_column($first, 'title'), array_column($second, 'title'));
+
+    expect($titles)->toHaveCount(13);
+    expect(array_unique($titles))->toHaveCount(13);
+    expect($first[0]['title'])->toBe('Publicação 13');
+});
+
 it('sends a page past the last one back to the last page', function () {
     foreach (range(1, 13) as $n) {
-        createPublication(['title' => "Publicação {$n}"]);
+        makeListedPublication(['title' => "Publicação {$n}"]);
     }
 
     $this->get(route('researchs', ['page' => 3]))

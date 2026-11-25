@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Publication;
 use App\Models\User;
 
 it('requires admin role to access research page', function () {
@@ -24,4 +25,19 @@ it('allows admin to register researcher', function () {
         'email' => 'testresearcher@example.com',
         'role' => 'researcher',
     ]);
+});
+
+it('lists the publications for the admin, loading each publication city', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    Publication::create([
+        'title' => 'Boletim do turismo',
+        'description' => 'Resumo do boletim',
+        'type' => 'Boletim',
+        'file_path' => 'publications/boletim.pdf',
+    ]);
+
+    $response = $this->actingAs($admin)->get(route('AllResearchsPage'));
+
+    $response->assertOk();
+    expect($response->viewData('page')['props']['publications'])->toHaveCount(1);
 });

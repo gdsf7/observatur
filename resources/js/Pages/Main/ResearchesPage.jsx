@@ -32,7 +32,7 @@ export default function ResearchesPage({ publications }) {
             <div className="max-w-5xl mx-auto px-6 pt-32 pb-16">
                 <Link
                     href={route("LandingPage")}
-                    className="inline-flex items-center gap-2 text-gray-600 hover:text-[#cf5c2a] dark:text-gray-300 dark:hover:text-orange-400 transition mb-8 font-medium"
+                    className="inline-flex items-center gap-2 text-gray-600 hover:text-[#cf5c2a] dark:text-gray-300 dark:hover:text-orange-400 transition mb-8 font-medium rounded focus:outline-none focus:ring-2 focus:ring-[#cf5c2a] dark:focus:ring-orange-400"
                 >
                     <ArrowLeft size={20} />
                     Voltar para a página inicial
@@ -58,7 +58,7 @@ export default function ResearchesPage({ publications }) {
                         </p>
                         <Link
                             href={route("LandingPage")}
-                            className="inline-flex items-center gap-2 px-6 py-3 min-h-[44px] bg-[#cf5c2a] hover:bg-[#b34d20] text-white rounded font-medium transition duration-300"
+                            className="inline-flex items-center gap-2 px-6 py-3 min-h-[44px] bg-[#cf5c2a] hover:bg-[#b34d20] text-white rounded font-medium transition duration-300 focus:outline-none focus:ring-2 focus:ring-[#cf5c2a] dark:focus:ring-orange-400"
                         >
                             Ir para a página inicial
                         </Link>
@@ -103,7 +103,7 @@ export default function ResearchesPage({ publications }) {
                                         href={route("research", { hashid: publication.hashid })}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] border border-[#cf5c2a] text-[#cf5c2a] dark:border-orange-400 dark:text-orange-400 hover:bg-[#cf5c2a] hover:text-white dark:hover:bg-orange-400 dark:hover:text-gray-900 rounded font-medium transition duration-300 shrink-0"
+                                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] border border-[#cf5c2a] text-[#cf5c2a] dark:border-orange-400 dark:text-orange-400 hover:bg-[#cf5c2a] hover:text-white dark:hover:bg-orange-400 dark:hover:text-gray-900 rounded font-medium transition duration-300 shrink-0 focus:outline-none focus:ring-2 focus:ring-[#cf5c2a] dark:focus:ring-orange-400"
                                     >
                                         Ler publicação <ExternalLink className="w-4 h-4" aria-hidden="true" />
                                     </a>
