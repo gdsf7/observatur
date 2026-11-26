@@ -2,11 +2,12 @@ import AdminLayout from "@/Components/Admin/AdminLayout";
 import { useForm, Link } from "@inertiajs/react";
 import { ArrowLeft, BookOpen } from "lucide-react";
 
-export default function ResearchEditPage({ publication }) {
+export default function ResearchEditPage({ publication, cities = [] }) {
     const { data, setData, post, processing, errors } = useForm({
         public_id: publication.public_id,
         title: publication.title || '',
         description: publication.description || '',
+        city_id: publication.city_id || '',
         file: null,
     });
 
@@ -57,6 +58,22 @@ export default function ResearchEditPage({ publication }) {
                             required
                         ></textarea>
                         {errors.description && <p className="text-red-500 text-xs mt-1">{errors.description}</p>}
+                    </div>
+
+                    <div>
+                        <label htmlFor="city_id" className="block text-sm font-semibold text-gray-700 mb-2">Município</label>
+                        <select
+                            id="city_id"
+                            className="w-full px-4 py-2.5 rounded-lg border border-gray-250 focus:outline-none focus:ring-2 focus:ring-[#cf5c2a]"
+                            value={data.city_id}
+                            onChange={e => setData('city_id', e.target.value)}
+                        >
+                            <option value="">Selecione a cidade</option>
+                            {cities.map(city => (
+                                <option key={city.public_id} value={city.public_id}>{city.name}</option>
+                            ))}
+                        </select>
+                        {errors.city_id && <p className="text-red-500 text-xs mt-1">{errors.city_id}</p>}
                     </div>
 
                     <div>

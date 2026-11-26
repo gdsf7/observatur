@@ -8,7 +8,7 @@ class CreateResearcherRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return auth()->check() && auth()->user()->role === 'admin';
+        return $this->user()?->isAdmin() === true;
     }
 
     public function rules(): array

@@ -83,6 +83,44 @@ class User extends Authenticatable
         return Storage::disk('public')->url($this->profile_photo);
     }
 
+    /**
+     * The super admin: the whole panel, the syncs and registering city managers.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    /**
+     * A city manager: the panel cut to their city. Without a city (the city was deleted) they
+     * manage nothing.
+     */
+    public function isManager(): bool
+    {
+        return $this->role === 'manager' && $this->city_id !== null;
+    }
+
+    /**
+     * Whether the user may save a record in the given city: the admin in any (or none), a
+     * manager only in theirs, any other role in none.
+     */
+    public function canManageCity(?int $cityId): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        return $this->isManager() && $cityId !== null && $cityId === (int) $this->city_id;
+    }
+
+    /**
+     * Whether the user enters the shared admin panel: the admin and a manager with a city.
+     */
+    public function canUsePanel(): bool
+    {
+        return $this->isAdmin() || $this->isManager();
+    }
+
     public function subscriber(): HasOne
     {
         return $this->hasOne(Subscriber::class);

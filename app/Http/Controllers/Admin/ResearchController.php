@@ -22,9 +22,7 @@ class ResearchController extends Controller
 
     public function approveResearcher(Request $request)
     {
-        $public_id = $request->input('public_id');
-
-        $user = User::wherePublicId($public_id)->firstOrFail();
+        $user = $this->researcherRequest($request->input('public_id'));
         $user->role = 'researcher';
         $user->save();
 
@@ -33,18 +31,32 @@ class ResearchController extends Controller
 
     public function rejectResearcher(Request $request)
     {
-        $public_id = $request->input('public_id');
-
-        $user = User::wherePublicId($public_id)->firstOrFail();
+        $user = $this->researcherRequest($request->input('public_id'));
         $user->role = 'user';
         $user->save();
 
         return back()->with('message', 'Solicitação de pesquisador rejeitada com sucesso!');
     }
 
+    /**
+     * The user whose researcher request is approved or rejected. A city manager only reaches a
+     * pending request: through this door they never change the role of an admin, another manager
+     * or a researcher already approved. The admin keeps reaching anyone, as before.
+     */
+    private function researcherRequest(mixed $publicId): User
+    {
+        $query = User::wherePublicId($publicId);
+
+        if (! auth()->user()->isAdmin()) {
+            $query->where('role', 'pending_researcher');
+        }
+
+        return $query->firstOrFail();
+    }
+
     public function AllResearchsPage(Request $request)
     {
-        $publications = Publication::with('city')->orderBy('created_at', 'desc')->get()->map(function ($pub) {
+        $publications = Publication::managedBy(auth()->user())->with('city')->orderBy('created_at', 'desc')->get()->map(function ($pub) {
             return [
                 'public_id' => $pub->public_id,
                 'title' => $pub->title,
@@ -103,7 +115,7 @@ class ResearchController extends Controller
 
     public function ResearchPublishPage()
     {
-        $cities = City::all()->map(function ($city) {
+        $cities = City::manageableBy(auth()->user())->get()->map(function ($city) {
             return [
                 'public_id' => $city->public_id,
                 'name' => $city->name,
@@ -142,7 +154,7 @@ class ResearchController extends Controller
 
     public function ResearchEditPage(string $public_id)
     {
-        $pub = Publication::wherePublicId($public_id)->firstOrFail();
+        $pub = Publication::managedBy(auth()->user())->wherePublicId($public_id)->firstOrFail();
 
         $pubData = [
             'public_id' => $pub->public_id,
@@ -157,7 +169,7 @@ class ResearchController extends Controller
             'is_featured' => $pub->is_featured,
         ];
 
-        $cities = City::all()->map(function ($city) {
+        $cities = City::manageableBy(auth()->user())->get()->map(function ($city) {
             return [
                 'public_id' => $city->public_id,
                 'name' => $city->name,
@@ -172,7 +184,7 @@ class ResearchController extends Controller
 
     public function editResearch(UpdateResearchRequest $request)
     {
-        $pub = Publication::findOrFail($request->decoded_id);
+        $pub = Publication::managedBy(auth()->user())->findOrFail($request->decoded_id);
 
         $data = [
             'title' => $request->title,
@@ -205,7 +217,7 @@ class ResearchController extends Controller
 
     public function deleteResearch(string $public_id)
     {
-        $pub = Publication::wherePublicId($public_id)->firstOrFail();
+        $pub = Publication::managedBy(auth()->user())->wherePublicId($public_id)->firstOrFail();
         if ($pub->file_path) {
             Storage::disk('public')->delete($pub->file_path);
         }

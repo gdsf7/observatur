@@ -73,7 +73,7 @@ export default function TopBar() {
 
                         {user ? (
                             <>
-                                {(user.role === 'admin' || user.role === 'Admin') && (
+                                {(user.role === 'admin' || user.role === 'Admin' || user.role === 'manager') && (
                                     <Link 
                                         href={route('AdminDashboardPage')} 
                                         className="px-5 py-2 md:py-2.5 bg-gray-800 dark:bg-gray-900 text-white rounded-lg font-medium transition duration-300 shadow-sm hidden md:block"

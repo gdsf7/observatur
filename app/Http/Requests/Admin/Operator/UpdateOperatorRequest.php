@@ -2,15 +2,18 @@
 
 namespace App\Http\Requests\Admin\Operator;
 
+use App\Http\Requests\Admin\Concerns\ValidatesManagedCity;
 use App\Models\City;
 use App\Models\Operator;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateOperatorRequest extends FormRequest
 {
+    use ValidatesManagedCity;
+
     public function authorize(): bool
     {
-        return auth()->check() && auth()->user()->role === 'admin';
+        return $this->actsInThePanel();
     }
 
     protected function prepareForValidation()
@@ -32,7 +35,7 @@ class UpdateOperatorRequest extends FormRequest
         return [
             'public_id' => 'required|string',
             'decoded_id' => 'required|integer|exists:operators,id',
-            'city_id' => 'required|string',
+            'city_id' => ['required', 'string', $this->managedCityRule()],
             'decoded_city_id' => 'required|integer|exists:cities,id',
             'name' => 'required|string|max:255',
             'address' => 'required|string|max:255',

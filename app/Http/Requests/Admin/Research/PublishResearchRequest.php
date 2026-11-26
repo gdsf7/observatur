@@ -2,14 +2,18 @@
 
 namespace App\Http\Requests\Admin\Research;
 
+use App\Http\Requests\Admin\Concerns\ValidatesManagedCity;
 use App\Models\City;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class PublishResearchRequest extends FormRequest
 {
+    use ValidatesManagedCity;
+
     public function authorize(): bool
     {
-        return auth()->check() && (auth()->user()->role === 'admin' || auth()->user()->role === 'researcher');
+        return $this->actsInThePanel() || $this->user()?->role === 'researcher';
     }
 
     protected function prepareForValidation()
@@ -36,7 +40,7 @@ class PublishResearchRequest extends FormRequest
             'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'authors' => 'nullable|string|max:255',
             'metadata' => 'nullable|string',
-            'city_id' => 'nullable|string',
+            'city_id' => [Rule::requiredIf(fn () => $this->user()->isManager()), 'nullable', 'string', $this->managedCityRule()],
             'decoded_city_id' => 'nullable|integer|exists:cities,id',
             'is_featured' => 'boolean',
         ];
@@ -45,6 +49,7 @@ class PublishResearchRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'city_id.required' => 'Selecione o município.',
             'decoded_city_id.exists' => 'O município selecionado é inválido.',
         ];
     }

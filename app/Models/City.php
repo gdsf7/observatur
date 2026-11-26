@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasPublicId;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -29,6 +30,26 @@ class City extends Model
         'image',
         'index_uri',
     ];
+
+    /**
+     * The cities a user may save records in on the panel: every city for the admin, only theirs
+     * for a manager, none for any other role.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeManageableBy(Builder $query, User $user): Builder
+    {
+        if ($user->isAdmin()) {
+            return $query;
+        }
+
+        if ($user->isManager()) {
+            return $query->whereKey($user->city_id);
+        }
+
+        return $query->whereRaw('1 = 0');
+    }
 
     public function operators()
     {

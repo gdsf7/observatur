@@ -1,10 +1,12 @@
 import AdminLayout from "@/Components/Admin/AdminLayout";
-import { Link, useForm } from "@inertiajs/react";
+import { Link, useForm, usePage } from "@inertiajs/react";
 import { useState } from "react";
 import { UserCheck, UserX, FileText, PlusCircle, Award } from "lucide-react";
 
 export default function AllResearchsPage({ publications, researchers, defaultTab }) {
     const [activeTab, setActiveTab] = useState(defaultTab || 'pesquisas');
+    // Registering a researcher creates an account: only the admin does it (a city manager approves requests).
+    const isAdmin = usePage().props.auth?.user?.role === 'admin';
     const { post: approvePost } = useForm();
     const { post: rejectPost } = useForm();
 
@@ -133,6 +135,7 @@ export default function AllResearchsPage({ publications, researchers, defaultTab
             {/* Conteúdo Aba Pesquisadores */}
             {activeTab === 'researchers' && (
                 <div>
+                    {isAdmin && (
                     <div className="flex justify-end mb-4">
                         <Link 
                             href={route('CreateResearcherPage')}
@@ -142,6 +145,7 @@ export default function AllResearchsPage({ publications, researchers, defaultTab
                             Cadastrar Pesquisador
                         </Link>
                     </div>
+                    )}
 
                     <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
                         {researchers && researchers.length > 0 ? (

@@ -2,14 +2,17 @@
 
 namespace App\Http\Requests\Admin\Spot;
 
+use App\Http\Requests\Admin\Concerns\ValidatesManagedCity;
 use App\Models\City;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CreateSpotRequest extends FormRequest
 {
+    use ValidatesManagedCity;
+
     public function authorize(): bool
     {
-        return auth()->check() && auth()->user()->role === 'admin';
+        return $this->actsInThePanel();
     }
 
     protected function prepareForValidation()
@@ -25,7 +28,7 @@ class CreateSpotRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'city_id' => 'required|string',
+            'city_id' => ['required', 'string', $this->managedCityRule()],
             'decoded_city_id' => 'required|integer|exists:cities,id',
             'name' => 'required|string|max:255',
             'type' => 'required|string|max:255',
