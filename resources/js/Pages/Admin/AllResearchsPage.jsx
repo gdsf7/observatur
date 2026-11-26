@@ -8,15 +8,15 @@ export default function AllResearchsPage({ publications, researchers, defaultTab
     const { post: approvePost } = useForm();
     const { post: rejectPost } = useForm();
 
-    const handleApprove = (hashid) => {
+    const handleApprove = (publicId) => {
         if (confirm("Deseja realmente aprovar este pesquisador?")) {
-            approvePost(route('approveResearcher', { id: hashid }));
+            approvePost(route('approveResearcher', { public_id: publicId }));
         }
     };
 
-    const handleReject = (hashid) => {
+    const handleReject = (publicId) => {
         if (confirm("Deseja realmente rejeitar esta solicitação?")) {
-            rejectPost(route('rejectResearcher', { id: hashid }));
+            rejectPost(route('rejectResearcher', { public_id: publicId }));
         }
     };
 
@@ -78,7 +78,7 @@ export default function AllResearchsPage({ publications, researchers, defaultTab
                                     </thead>
                                     <tbody className="bg-white divide-y divide-gray-200">
                                         {publications.map((pub) => (
-                                            <tr key={pub.hashid}>
+                                            <tr key={pub.public_id}>
                                                 <td className="px-6 py-4">
                                                     <div className="text-sm font-medium text-gray-900">{pub.title}</div>
                                                 </td>
@@ -101,9 +101,9 @@ export default function AllResearchsPage({ publications, researchers, defaultTab
                                                     </div>
                                                 </td>
                                                 <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                                    <Link href={route('ResearchEditPage', { hashid: pub.hashid })} className="text-[#cf5c2a] hover:text-[#b34d20] mr-4">Editar</Link>
+                                                    <Link href={route('ResearchEditPage', { public_id: pub.public_id })} className="text-[#cf5c2a] hover:text-[#b34d20] mr-4">Editar</Link>
                                                     <Link 
-                                                        href={route('deleteResearch', { hashid: pub.hashid })} 
+                                                        href={route('deleteResearch', { public_id: pub.public_id })} 
                                                         method="delete" 
                                                         as="button" 
                                                         className="text-red-600 hover:text-red-900"
@@ -157,7 +157,7 @@ export default function AllResearchsPage({ publications, researchers, defaultTab
                                     </thead>
                                     <tbody className="bg-white divide-y divide-gray-200">
                                         {researchers.map((res) => (
-                                            <tr key={res.hashid}>
+                                            <tr key={res.public_id}>
                                                 <td className="px-6 py-4 whitespace-nowrap">
                                                     <div className="flex items-center gap-3">
                                                         {res.profile_photo_url ? (
@@ -224,14 +224,14 @@ export default function AllResearchsPage({ publications, researchers, defaultTab
                                                     {res.role === 'pending_researcher' ? (
                                                         <div className="flex justify-end gap-3">
                                                             <button
-                                                                onClick={() => handleApprove(res.hashid)}
+                                                                onClick={() => handleApprove(res.public_id)}
                                                                 className="text-green-600 hover:text-green-800 font-bold inline-flex items-center gap-1"
                                                             >
                                                                 <UserCheck size={16} />
                                                                 Aprovar
                                                             </button>
                                                             <button
-                                                                onClick={() => handleReject(res.hashid)}
+                                                                onClick={() => handleReject(res.public_id)}
                                                                 className="text-red-600 hover:text-red-800 font-bold inline-flex items-center gap-1"
                                                             >
                                                                 <UserX size={16} />

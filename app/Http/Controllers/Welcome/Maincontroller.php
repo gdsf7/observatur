@@ -7,7 +7,6 @@ use App\Models\City;
 use App\Models\Operator;
 use App\Models\Publication;
 use App\Models\Spot;
-use App\Services\HashidsService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,7 +24,7 @@ class Maincontroller extends Controller
             ->get()
             ->map(function ($r) {
                 return [
-                    'hashid' => $r->hashid,
+                    'public_id' => $r->public_id,
                     'first_name' => $r->first_name,
                     'last_name' => $r->last_name,
                     'profile_photo_url' => $r->profile_photo_url,
@@ -67,17 +66,13 @@ class Maincontroller extends Controller
     }
 
     /**
-     * Public page of one city. Its spots are identified on the page by their hashid: the spot keys
-     * (`id`, `city_id`) are hidden before the city is serialized, so they never leave the server.
+     * Public page of one city, found by its `public_id`: a value that isn't a UUID or points to no
+     * city is a 404. Every record on the page is identified by its `public_id`: the models hide
+     * their integer keys (`id`, `city_id`), so they never leave the server.
      */
-    public function MunicipioPage($hashid)
+    public function MunicipioPage(string $public_id)
     {
-        $id = HashidsService::decode($hashid);
-        if (! $id) {
-            abort(404);
-        }
-
-        $city = City::with(['ibge', 'ibgeHistory', 'cageds',
+        $city = City::wherePublicId($public_id)->with(['ibge', 'ibgeHistory', 'cageds',
             'events',
             'operators' => function ($q) {
                 $q->where('is_active', true)->take(5);
@@ -85,37 +80,22 @@ class Maincontroller extends Controller
             'spots' => function ($q) {
                 $q->take(10);
             },
-        ])->find($id);
-
-        if (! $city) {
-            abort(404);
-        }
+        ])->firstOrFail();
 
         if ($city->image) {
             $city->image = asset($city->image);
         }
-
-        $city->spots->makeHidden(['id', 'city_id']);
 
         return Inertia::render('Main/CityPage', [
             'city' => $this->withPublicOperators($city),
         ]);
     }
 
-    public function MunicipioOperatorsPage($hashid)
+    public function MunicipioOperatorsPage(string $public_id)
     {
-        $id = HashidsService::decode($hashid);
-        if (! $id) {
-            abort(404);
-        }
-
-        $city = City::with(['operators' => function ($q) {
+        $city = City::wherePublicId($public_id)->with(['operators' => function ($q) {
             $q->where('is_active', true);
-        }])->find($id);
-
-        if (! $city) {
-            abort(404);
-        }
+        }])->firstOrFail();
 
         if ($city->image) {
             $city->image = asset($city->image);
@@ -138,7 +118,7 @@ class Maincontroller extends Controller
         $data = $city->toArray();
         $data['operators'] = $city->operators
             ->map(fn (Operator $operator): array => [
-                'hashid' => $operator->hashid,
+                'public_id' => $operator->public_id,
                 'name' => $operator->name,
                 'type' => $operator->type,
                 'show' => (bool) $operator->show,
@@ -173,7 +153,7 @@ class Maincontroller extends Controller
             ->latest('id')
             ->paginate(12)
             ->through(fn (Publication $publication) => [
-                'hashid' => $publication->hashid,
+                'public_id' => $publication->public_id,
                 'title' => $publication->title,
                 'type' => $publication->type,
                 'city' => $publication->city?->name,
@@ -190,14 +170,9 @@ class Maincontroller extends Controller
         ]);
     }
 
-    public function ResearchPage($hashid)
+    public function ResearchPage(string $public_id)
     {
-        $id = HashidsService::decode($hashid);
-        if (! $id) {
-            abort(404);
-        }
-
-        $publication = \App\Models\Publication::findOrFail($id);
+        $publication = Publication::wherePublicId($public_id)->firstOrFail();
 
         return redirect('/storage/'.$publication->file_path);
     }

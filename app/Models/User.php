@@ -3,7 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
-use App\Models\Concerns\HasHashid;
+use App\Models\Concerns\HasPublicId;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -13,9 +13,9 @@ use Illuminate\Support\Facades\Storage;
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, HasHashid;
+    use HasFactory, HasPublicId, Notifiable;
 
-    protected $appends = ['hashid', 'profile_photo_url'];
+    protected $appends = ['profile_photo_url'];
 
     /**
      * The attributes that are mass assignable.
@@ -44,6 +44,8 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $hidden = [
+        'id',
+        'city_id',
         'password',
         'remember_token',
     ];
@@ -64,7 +66,7 @@ class User extends Authenticatable
 
     public function getProfilePhotoUrlAttribute(): ?string
     {
-        if (!$this->profile_photo) {
+        if (! $this->profile_photo) {
             return null;
         }
 
@@ -79,7 +81,8 @@ class User extends Authenticatable
         return Storage::disk('public')->url($this->profile_photo);
     }
 
-    public function subscriber(): HasOne{
+    public function subscriber(): HasOne
+    {
         return $this->hasOne(Subscriber::class);
     }
 

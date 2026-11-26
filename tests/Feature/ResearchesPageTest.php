@@ -2,6 +2,7 @@
 
 use App\Models\City;
 use App\Models\Publication;
+use Illuminate\Support\Str;
 
 function makeListedPublication(array $attributes = [], ?City $city = null): Publication
 {
@@ -25,7 +26,7 @@ it('ships a real page component for the public publications page', function () {
     expect($component)->toContain('export default');
 });
 
-it('lists publications with title, type, city and date, linked by hashid', function () {
+it('lists publications with title, type, city and date, linked by public_id', function () {
     $city = City::create([
         'name' => 'Agudo',
         'codigo_ibge' => '4300109',
@@ -47,7 +48,7 @@ it('lists publications with title, type, city and date, linked by hashid', funct
     $items = $page['props']['publications']['data'];
     expect($items)->toHaveCount(1);
     expect($items[0])->toMatchArray([
-        'hashid' => $publication->hashid,
+        'public_id' => $publication->public_id,
         'title' => 'Perfil da demanda turística',
         'type' => 'Boletim',
         'city' => 'Agudo',
@@ -127,3 +128,20 @@ it('opens the publications page for a guest', function () {
 
     $this->get('/researchs')->assertOk();
 });
+
+it('opens a publication by its public id, sending the browser to its file', function () {
+    $publication = makeListedPublication();
+
+    $this->get(route('research', ['public_id' => $publication->public_id]))
+        ->assertRedirect('/storage/publications/boletim.pdf');
+});
+
+it('answers 404 to a publication public id that is not a uuid or points to nothing', function (Closure $publicId) {
+    makeListedPublication();
+
+    $this->get(route('research', ['public_id' => $publicId()]))->assertNotFound();
+})->with([
+    'not a uuid' => [fn (): string => '!!invalid!!'],
+    'raw numeric id' => [fn (): string => (string) Publication::first()->id],
+    'uuid of a missing publication' => [fn (): string => (string) Str::uuid7()],
+]);

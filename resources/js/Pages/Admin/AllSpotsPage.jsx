@@ -38,7 +38,7 @@ export default function AllSpotsPage({ spots }) {
                         <tbody className="divide-y divide-gray-100">
                             {spots.length > 0 ? (
                                 spots.map((spot) => (
-                                    <tr key={spot.id} className="hover:bg-gray-50/50 transition">
+                                    <tr key={spot.public_id} className="hover:bg-gray-50/50 transition">
                                         <td className="px-6 py-4 font-medium text-gray-800">{spot.name}</td>
                                         <td className="px-6 py-4 text-gray-600">{spot.city?.name || 'N/A'}</td>
                                         <td className="px-6 py-4">
@@ -55,11 +55,11 @@ export default function AllSpotsPage({ spots }) {
                                         </td>
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-3">
-                                                <Link href={route('SpotEditPage', spot.id)} className="text-gray-400 hover:text-blue-600 transition" title="Editar">
+                                                <Link href={route('SpotEditPage', spot.public_id)} className="text-gray-400 hover:text-blue-600 transition" title="Editar">
                                                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
                                                 </Link>
                                                 <Link 
-                                                    href={route('deleteSpot', spot.id)} 
+                                                    href={route('deleteSpot', spot.public_id)} 
                                                     method="delete" 
                                                     as="button" 
                                                     className="text-gray-400 hover:text-red-600 transition" 

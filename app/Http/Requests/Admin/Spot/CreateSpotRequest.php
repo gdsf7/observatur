@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Admin\Spot;
 
+use App\Models\City;
 use Illuminate\Foundation\Http\FormRequest;
-use App\Services\HashidsService;
 
 class CreateSpotRequest extends FormRequest
 {
@@ -15,7 +15,7 @@ class CreateSpotRequest extends FormRequest
     protected function prepareForValidation()
     {
         if ($this->has('city_id')) {
-            $decodedId = HashidsService::decode($this->city_id);
+            $decodedId = City::wherePublicId($this->city_id)->value('id');
             $this->merge([
                 'decoded_city_id' => $decodedId,
             ]);

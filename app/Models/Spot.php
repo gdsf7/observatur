@@ -2,14 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPublicId;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Concerns\HasHashid;
 
 class Spot extends Model
 {
-    use HasHashid;
+    use HasPublicId;
 
-    protected $appends = ['hashid'];
+    /**
+     * The integer keys never leave the server: the record goes out by its `public_id`.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['id', 'city_id'];
 
     protected $fillable = [
         'city_id',

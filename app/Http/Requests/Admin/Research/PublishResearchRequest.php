@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Admin\Research;
 
+use App\Models\City;
 use Illuminate\Foundation\Http\FormRequest;
-use App\Services\HashidsService;
 
 class PublishResearchRequest extends FormRequest
 {
@@ -14,8 +14,8 @@ class PublishResearchRequest extends FormRequest
 
     protected function prepareForValidation()
     {
-        if ($this->has('city_id') && !empty($this->city_id)) {
-            $decodedId = HashidsService::decode($this->city_id);
+        if ($this->has('city_id') && ! empty($this->city_id)) {
+            $decodedId = City::wherePublicId($this->city_id)->value('id');
             $this->merge([
                 'decoded_city_id' => $decodedId,
             ]);

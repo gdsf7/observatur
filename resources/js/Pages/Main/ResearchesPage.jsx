@@ -5,7 +5,7 @@ import { ArrowLeft, Calendar, ExternalLink, FileText, MapPin } from "lucide-reac
 
 /**
  * publications: Laravel paginator — data[] of
- * { hashid, title, type|null, city|null, created_at (ISO)|null, has_file }
+ * { public_id, title, type|null, city|null, created_at (ISO)|null, has_file }
  * plus current_page, last_page, prev_page_url, next_page_url, total.
  */
 function formatDate(value) {
@@ -67,7 +67,7 @@ export default function ResearchesPage({ publications }) {
                     <ul className="space-y-4">
                         {items.map((publication) => (
                             <li
-                                key={publication.hashid}
+                                key={publication.public_id}
                                 className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-6 flex flex-col md:flex-row md:items-center gap-4 hover:border-orange-200 dark:hover:border-gray-600 transition"
                             >
                                 <div className="p-2 bg-orange-100 dark:bg-orange-950 rounded text-[#cf5c2a] dark:text-orange-400 self-start">
@@ -100,7 +100,7 @@ export default function ResearchesPage({ publications }) {
 
                                 {publication.has_file ? (
                                     <a
-                                        href={route("research", { hashid: publication.hashid })}
+                                        href={route("research", { public_id: publication.public_id })}
                                         target="_blank"
                                         rel="noreferrer"
                                         className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] border border-[#cf5c2a] text-[#cf5c2a] dark:border-orange-400 dark:text-orange-400 hover:bg-[#cf5c2a] hover:text-white dark:hover:bg-orange-400 dark:hover:text-gray-900 rounded font-medium transition duration-300 shrink-0 focus:outline-none focus:ring-2 focus:ring-[#cf5c2a] dark:focus:ring-orange-400"

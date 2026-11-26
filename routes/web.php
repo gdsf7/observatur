@@ -39,13 +39,13 @@ Route::post('/newsletter', [NewsletterController::class, 'subscribe'])
     ->middleware('throttle:newsletter')
     ->name('newsletter.subscribe');
 
-Route::get('/municipio/{hashid}', [Maincontroller::class, 'MunicipioPage'])->name('municipio');
-Route::get('/municipio/{hashid}/operadores', [Maincontroller::class, 'MunicipioOperatorsPage'])->name('municipio.operators');
+Route::get('/municipio/{public_id}', [Maincontroller::class, 'MunicipioPage'])->name('municipio');
+Route::get('/municipio/{public_id}/operadores', [Maincontroller::class, 'MunicipioOperatorsPage'])->name('municipio.operators');
 
 Route::get('/indicators', [Maincontroller::class, 'IndicatorsPage'])->name('indicators');
 
 Route::get('/researchs', [Maincontroller::class, 'ResearchsPage'])->name('researchs');
-Route::get('/researchs/{hashid}', [Maincontroller::class, 'ResearchPage'])->name('research');
+Route::get('/researchs/{public_id}', [Maincontroller::class, 'ResearchPage'])->name('research');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [Maincontroller::class, 'MyProfilePage'])->name('my-profile');
@@ -76,21 +76,21 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/spot/all', [SpotController::class, 'AllSpotsPage'])->name('AllSpotsPage');
     Route::get('/admin/spot/create', [SpotController::class, 'SpotCreatePage'])->name('SpotCreatePage');
     Route::post('/admin/spot/create-post', [SpotController::class, 'createSpot'])->name('createSpot');
-    Route::get('/admin/spot/edit/{hashid}', [SpotController::class, 'SpotEditPage'])->name('SpotEditPage');
+    Route::get('/admin/spot/edit/{public_id}', [SpotController::class, 'SpotEditPage'])->name('SpotEditPage');
     Route::post('/admin/spot/edit', [SpotController::class, 'editSpot'])->name('editSpot');
-    Route::delete('/admin/spot/delete/{hashid}', [SpotController::class, 'deleteSpot'])->name('deleteSpot');
+    Route::delete('/admin/spot/delete/{public_id}', [SpotController::class, 'deleteSpot'])->name('deleteSpot');
 
-    Route::get('/admin/research/edit/{hashid}', [ResearchController::class, 'ResearchEditPage'])->name('ResearchEditPage');
+    Route::get('/admin/research/edit/{public_id}', [ResearchController::class, 'ResearchEditPage'])->name('ResearchEditPage');
     Route::post('/admin/research/edit', [ResearchController::class, 'editResearch'])->name('editResearch');
-    Route::delete('/admin/research/delete/{hashid}', [ResearchController::class, 'deleteResearch'])->name('deleteResearch');
+    Route::delete('/admin/research/delete/{public_id}', [ResearchController::class, 'deleteResearch'])->name('deleteResearch');
 
     Route::post('/admin/tourism-provider/approve', [TourismProviderController::class, 'approveTourismProvider'])->name('approveTourismProvider');
     Route::post('/admin/tourism-provider/reject', [TourismProviderController::class, 'rejectTourismProvider'])->name('rejectTourismProvider');
     Route::post('/admin/tourism-provider/show', [TourismProviderController::class, 'showTourismProvider'])->name('showTourismProvider');
     Route::post('/admin/tourism-provider/hide', [TourismProviderController::class, 'hideTourismProvider'])->name('hideTourismProvider');
-    Route::get('/admin/tourism-provider/edit/{hashid}', [TourismProviderController::class, 'EditTourismProviderPage'])->name('EditTourismProviderPage');
+    Route::get('/admin/tourism-provider/edit/{public_id}', [TourismProviderController::class, 'EditTourismProviderPage'])->name('EditTourismProviderPage');
     Route::post('/admin/tourism-provider/edit', [TourismProviderController::class, 'editTourismProvider'])->name('editTourismProvider');
-    Route::delete('/admin/tourism-provider/delete/{hashid}', [TourismProviderController::class, 'deleteTourismProvider'])->name('deleteTourismProvider');
+    Route::delete('/admin/tourism-provider/delete/{public_id}', [TourismProviderController::class, 'deleteTourismProvider'])->name('deleteTourismProvider');
 
     Route::post('/sincronizar-ibge', [IbgeController::class, 'sync'])->name('sincronizarIBGE');
     Route::post('/admin/data/feed-ibge', [DataSyncController::class, 'feedCitiesFromIbge'])->name('feedCitiesFromIbge');
