@@ -38,9 +38,9 @@ test('authenticated user can update profile details and upload profile photo', f
         ]);
 
     $response->assertRedirect();
-    
+
     $user->refresh();
-    
+
     expect($user->first_name)->toBe('Jane')
         ->and($user->last_name)->toBe('Smith')
         ->and($user->email)->toBe('jane@example.com')
@@ -83,4 +83,21 @@ test('approved researchers with show_on_homepage=true are displayed on landing p
     $response->assertDontSee('raquel.private@example.com');
     $response->assertDontSee('SecretName');
     $response->assertDontSee('RegularName');
+});
+
+test('profile page never sends the Google id or token', function () {
+    $user = User::factory()->create([
+        'google_id' => 'google-id-123',
+        'google_token' => 'google-token-secret',
+    ]);
+
+    $response = $this->actingAs($user)->get('/profile');
+
+    $response->assertOk();
+    expect($response->viewData('page')['props']['user'])
+        ->not->toHaveKey('google_id')
+        ->not->toHaveKey('google_token')
+        ->and($response->getContent())
+        ->not->toContain('google-token-secret')
+        ->not->toContain('google-id-123');
 });
