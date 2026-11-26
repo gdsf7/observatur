@@ -2,8 +2,11 @@
 
 use App\Models\City;
 use App\Models\Operator;
+use App\Models\Publication;
 use App\Models\Spot;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * A city manager only sees and changes the records of their city: a record of another city does not
@@ -223,4 +226,164 @@ test('the admin still acts on and deletes an operator of any city', function () 
 
     $this->actingAs($this->admin)->delete(route('deleteTourismProvider', ['public_id' => $this->operatorB->public_id]))->assertRedirect();
     expect(Operator::whereKey($this->operatorB->id)->exists())->toBeFalse();
+});
+
+// --- Publications ------------------------------------------------------------------------------
+
+function crudTestPublication(?City $city, string $title): Publication
+{
+    return Publication::create([
+        'title' => $title, 'description' => 'Resumo', 'type' => 'Boletim',
+        'file_path' => 'publications/x.pdf', 'city_id' => $city?->id,
+    ]);
+}
+
+function publishPayload(?City $city, array $extra = []): array
+{
+    return array_merge([
+        'title' => 'Boletim novo',
+        'description' => 'Resumo do boletim',
+        'file' => UploadedFile::fake()->create('boletim.pdf', 10, 'application/pdf'),
+        'city_id' => $city?->public_id,
+    ], $extra);
+}
+
+function publicationFixtures(object $test): void
+{
+    Storage::fake('public');
+
+    $test->publicationA = crudTestPublication($test->cityA, 'Boletim de Agudo');
+    $test->publicationB = crudTestPublication($test->cityB, 'Boletim de Ivorá');
+    $test->publicationRegional = crudTestPublication(null, 'Boletim regional');
+
+    $test->pending = User::factory()->create(['role' => 'pending_researcher']);
+    $test->researcher = User::factory()->create(['role' => 'researcher']);
+}
+
+test('the manager lists only the publications of their city and every researcher', function () {
+    publicationFixtures($this);
+
+    $props = $this->actingAs($this->manager)->get(route('AllResearchsPage'))->assertOk()->viewData('page')['props'];
+
+    expect(collect($props['publications'])->pluck('title')->all())->toBe(['Boletim de Agudo'])
+        ->and(collect($props['researchers'])->pluck('public_id')->sort()->values()->all())
+        ->toBe(collect([$this->pending->public_id, $this->researcher->public_id])->sort()->values()->all());
+
+    $cities = $this->actingAs($this->manager)->get(route('ResearchPublishPage'))->viewData('page')['props']['cities'];
+    expect(collect($cities)->pluck('name')->all())->toBe(['Agudo']);
+
+    $this->actingAs($this->manager)->get(route('ResearchEditPage', ['public_id' => $this->publicationB->public_id]))->assertNotFound();
+});
+
+test('the manager publishes only with their city', function (?string $city, bool $saves) {
+    publicationFixtures($this);
+    $target = match ($city) {
+        'A' => $this->cityA,
+        'B' => $this->cityB,
+        default => null,
+    };
+
+    $response = $this->actingAs($this->manager)->post(route('ResearchPublishPost'), publishPayload($target));
+
+    if ($saves) {
+        $response->assertRedirect(route('AllResearchsPage'));
+        expect(Publication::where('title', 'Boletim novo')->value('city_id'))->toBe($this->cityA->id);
+
+        return;
+    }
+
+    $response->assertSessionHasErrors('city_id');
+    expect(Publication::where('title', 'Boletim novo')->exists())->toBeFalse();
+})->with([
+    'city A' => ['A', true],
+    'city B' => ['B', false],
+    'no city' => [null, false],
+]);
+
+test('the manager edits a publication by record and city', function (string $record, string $city, string $result) {
+    publicationFixtures($this);
+    $publication = $record === 'A' ? $this->publicationA : $this->publicationB;
+    $before = $publication->fresh()->only(['title', 'city_id']);
+
+    $response = $this->actingAs($this->manager)->post(route('editResearch'), [
+        'public_id' => $publication->public_id,
+        'title' => 'Título editado',
+        'description' => 'Resumo',
+        'city_id' => ($city === 'A' ? $this->cityA : $this->cityB)->public_id,
+    ]);
+
+    if ($result === 'saves') {
+        $response->assertRedirect(route('AllResearchsPage'));
+        expect($publication->fresh()->only(['title', 'city_id']))->toBe(['title' => 'Título editado', 'city_id' => $this->cityA->id]);
+
+        return;
+    }
+
+    $result === 'not found' ? $response->assertNotFound() : $response->assertSessionHasErrors('city_id');
+    expect($publication->fresh()->only(['title', 'city_id']))->toBe($before);
+})->with([
+    'record A, city A' => ['A', 'A', 'saves'],
+    'record A, city B' => ['A', 'B', 'city error'],
+    'record B, city A' => ['B', 'A', 'not found'],
+    'record B, city B' => ['B', 'B', 'city error'],
+]);
+
+test('the manager cannot delete a publication of another city or without a city', function () {
+    publicationFixtures($this);
+
+    foreach ([$this->publicationB, $this->publicationRegional] as $publication) {
+        $this->actingAs($this->manager)->delete(route('deleteResearch', ['public_id' => $publication->public_id]))->assertNotFound();
+        expect(Publication::whereKey($publication->id)->exists())->toBeTrue();
+    }
+});
+
+test('the admin keeps the city when editing, and publishes without a city', function () {
+    publicationFixtures($this);
+
+    $this->actingAs($this->admin)->post(route('editResearch'), [
+        'public_id' => $this->publicationA->public_id,
+        'title' => 'Editado pelo admin',
+        'description' => 'Resumo',
+        'city_id' => $this->cityA->public_id,
+    ])->assertRedirect(route('AllResearchsPage'));
+    expect($this->publicationA->fresh()->city_id)->toBe($this->cityA->id);
+
+    $this->actingAs($this->admin)->post(route('ResearchPublishPost'), publishPayload(null, ['title' => 'Sem cidade']))
+        ->assertRedirect(route('AllResearchsPage'));
+    expect(Publication::where('title', 'Sem cidade')->exists())->toBeTrue()
+        ->and(Publication::where('title', 'Sem cidade')->value('city_id'))->toBeNull();
+});
+
+// --- Researcher requests -----------------------------------------------------------------------
+
+test('the manager approves and rejects a pending researcher request', function () {
+    publicationFixtures($this);
+
+    $this->actingAs($this->manager)->post(route('approveResearcher'), ['public_id' => $this->pending->public_id])->assertRedirect();
+    expect($this->pending->fresh()->role)->toBe('researcher');
+
+    $other = User::factory()->create(['role' => 'pending_researcher']);
+    $this->actingAs($this->manager)->post(route('rejectResearcher'), ['public_id' => $other->public_id])->assertRedirect();
+    expect($other->fresh()->role)->toBe('user');
+});
+
+test('the manager cannot change the role of anyone who is not a pending request', function (string $role, string $route) {
+    $target = User::factory()->create([
+        'role' => $role,
+        'city_id' => $role === 'manager' ? $this->cityB->id : null,
+    ]);
+
+    $this->actingAs($this->manager)->post(route($route), ['public_id' => $target->public_id])->assertNotFound();
+
+    expect($target->fresh()->role)->toBe($role);
+})->with(['admin', 'manager', 'researcher', 'user'])->with(['approveResearcher', 'rejectResearcher']);
+
+test('the admin still approves and rejects as before', function () {
+    publicationFixtures($this);
+
+    $this->actingAs($this->admin)->post(route('approveResearcher'), ['public_id' => $this->pending->public_id])->assertRedirect();
+    expect($this->pending->fresh()->role)->toBe('researcher');
+
+    $this->actingAs($this->admin)->post(route('rejectResearcher'), ['public_id' => $this->researcher->public_id])->assertRedirect();
+    expect($this->researcher->fresh()->role)->toBe('user');
 });
