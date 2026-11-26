@@ -368,6 +368,10 @@ dataset('admin screens', [
     'spot edit' => ['js/Pages/Admin/SpotEditPage.jsx'],
     'provider create' => ['js/Pages/Admin/TourismProviderCreatePage.jsx'],
     'provider edit' => ['js/Pages/Admin/TourismProviderEditPage.jsx'],
+    'research publish' => ['js/Pages/Admin/ResearchPublishPage.jsx'],
+    'research edit' => ['js/Pages/Admin/ResearchEditPage.jsx'],
+    'researcher create' => ['js/Pages/Admin/ResearcherCreatePage.jsx'],
+    'manager create' => ['js/Pages/Admin/ManagerCreatePage.jsx'],
 ]);
 
 it('paints the admin panel only with tokens and status colors', function (string $file) {
@@ -457,6 +461,10 @@ it('sends every admin form through the shared submit button', function (string $
     'js/Pages/Admin/SpotEditPage.jsx',
     'js/Pages/Admin/TourismProviderCreatePage.jsx',
     'js/Pages/Admin/TourismProviderEditPage.jsx',
+    'js/Pages/Admin/ResearchPublishPage.jsx',
+    'js/Pages/Admin/ResearchEditPage.jsx',
+    'js/Pages/Admin/ResearcherCreatePage.jsx',
+    'js/Pages/Admin/ManagerCreatePage.jsx',
 ]);
 
 it('renders the admin screens in the brand style', function (string $routeName, string $component) {
@@ -477,6 +485,8 @@ it('renders the admin screens in the brand style', function (string $routeName, 
     'events' => ['AllEventsPage', 'Admin/AllEventsPage'],
     'spot create' => ['SpotCreatePage', 'Admin/SpotCreatePage'],
     'provider create' => ['CreateTourismProviderPage', 'Admin/TourismProviderCreatePage'],
+    'research publish' => ['ResearchPublishPage', 'Admin/ResearchPublishPage'],
+    'manager create' => ['ManagerCreatePage', 'Admin/ManagerCreatePage'],
 ]);
 
 it('labels every admin form field through the shared field', function (string $file) {
@@ -486,6 +496,10 @@ it('labels every admin form field through the shared field', function (string $f
     'js/Pages/Admin/SpotEditPage.jsx',
     'js/Pages/Admin/TourismProviderCreatePage.jsx',
     'js/Pages/Admin/TourismProviderEditPage.jsx',
+    'js/Pages/Admin/ResearchPublishPage.jsx',
+    'js/Pages/Admin/ResearchEditPage.jsx',
+    'js/Pages/Admin/ResearcherCreatePage.jsx',
+    'js/Pages/Admin/ManagerCreatePage.jsx',
 ]);
 
 it('sends the admin create and edit screens back to their list by a fixed link', function (string $file, string $origin) {
@@ -501,4 +515,8 @@ it('sends the admin create and edit screens back to their list by a fixed link',
     ['SpotEditPage', "route('AllSpotsPage')"],
     ['TourismProviderCreatePage', "route('AllTourismProvidersPage')"],
     ['TourismProviderEditPage', "route('AllTourismProvidersPage')"],
+    ['ResearchPublishPage', "'/admin/research/all?tab=pesquisas'"],
+    ['ResearchEditPage', "'/admin/research/all?tab=pesquisas'"],
+    ['ResearcherCreatePage', "'/admin/research/all?tab=researchers'"],
+    ['ManagerCreatePage', 'route("AllManagersPage")'],
 ]);

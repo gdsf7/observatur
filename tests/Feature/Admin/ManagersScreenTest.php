@@ -136,7 +136,7 @@ test('the publication forms send and show the city', function (string $page, str
     expect($source)->toContain($initial)
         ->toContain('cities.map(city =>')
         ->toContain("setData('city_id', e.target.value)")
-        ->toContain('{errors.city_id &&');
+        ->toContain('error={errors.city_id}');
 })->with([
     'publish' => ['ResearchPublishPage', "city_id: '',"],
     'edit' => ['ResearchEditPage', "city_id: publication.city_id || '',"],
