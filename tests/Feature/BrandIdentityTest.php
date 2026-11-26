@@ -154,6 +154,7 @@ dataset('brand screens', [
     'login' => ['js/Pages/NewAuth/Login.jsx'],
     'register' => ['js/Pages/NewAuth/Register.jsx'],
     'city page' => ['js/Pages/Main/CityPage.jsx'],
+    'city operators' => ['js/Pages/Main/CityOperatorsPage.jsx'],
 ]);
 
 it('paints the brand screens only with tokens', function (string $file) {
@@ -177,6 +178,7 @@ dataset('lucide-only screens', [
     'login' => ['js/Pages/NewAuth/Login.jsx'],
     'register' => ['js/Pages/NewAuth/Register.jsx'],
     'city page' => ['js/Pages/Main/CityPage.jsx'],
+    'city operators' => ['js/Pages/Main/CityOperatorsPage.jsx'],
 ]);
 
 it('draws the icons of the brand screens only with Lucide', function (string $file) {
@@ -256,7 +258,6 @@ it('gives the "Voltar" links a readable gray', function (string $file) {
         ->and($source)->not->toMatch('/className="[^"]*text-gray-500[^"]*"\s*>\s*<ArrowLeft/');
 })->with([
     'indicators' => ['js/Pages/Main/IndicatorsPage.jsx'],
-    'city operators' => ['js/Pages/Main/CityOperatorsPage.jsx'],
 ]);
 
 it('gives every link and button of the top menu a visible focus ring', function () {
@@ -323,3 +324,14 @@ it('keeps the map items, their keys and the event date expression of the city pa
         ->toContain('const opsWithCoords = (city.operators || []).filter(o => o.lat && o.lng && o.show).map(o => ({ ...o, key: `o-${o.public_id}` }));')
         ->toContain("{new Date(event.start_date).toLocaleDateString('pt-BR')} {event.end_date !== event.start_date && ` - \${new Date(event.end_date).toLocaleDateString('pt-BR')}`}");
 });
+
+it('sends the inner pages back to a fixed origin with the shared "Voltar" link', function (string $file, string $component, string $origin) {
+    $source = file_get_contents(resource_path($file));
+
+    expect($source)
+        ->toContain($component)
+        ->toContain($origin)
+        ->not->toContain('<ArrowLeft');
+})->with([
+    'city operators' => ['js/Pages/Main/CityOperatorsPage.jsx', '<PageBanner', "back={{ href: route('municipio'"],
+]);
