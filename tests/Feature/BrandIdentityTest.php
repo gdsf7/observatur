@@ -372,6 +372,9 @@ dataset('admin screens', [
     'research edit' => ['js/Pages/Admin/ResearchEditPage.jsx'],
     'researcher create' => ['js/Pages/Admin/ResearcherCreatePage.jsx'],
     'manager create' => ['js/Pages/Admin/ManagerCreatePage.jsx'],
+    'event form' => ['js/Components/Admin/EventForm.jsx'],
+    'event create' => ['js/Pages/Admin/EventCreatePage.jsx'],
+    'event edit' => ['js/Pages/Admin/EventEditPage.jsx'],
 ]);
 
 it('paints the admin panel only with tokens and status colors', function (string $file) {
@@ -465,6 +468,8 @@ it('sends every admin form through the shared submit button', function (string $
     'js/Pages/Admin/ResearchEditPage.jsx',
     'js/Pages/Admin/ResearcherCreatePage.jsx',
     'js/Pages/Admin/ManagerCreatePage.jsx',
+    'js/Pages/Admin/EventCreatePage.jsx',
+    'js/Pages/Admin/EventEditPage.jsx',
 ]);
 
 it('renders the admin screens in the brand style', function (string $routeName, string $component) {
@@ -487,6 +492,7 @@ it('renders the admin screens in the brand style', function (string $routeName, 
     'provider create' => ['CreateTourismProviderPage', 'Admin/TourismProviderCreatePage'],
     'research publish' => ['ResearchPublishPage', 'Admin/ResearchPublishPage'],
     'manager create' => ['ManagerCreatePage', 'Admin/ManagerCreatePage'],
+    'event create' => ['EventCreatePage', 'Admin/EventCreatePage'],
 ]);
 
 it('labels every admin form field through the shared field', function (string $file) {
@@ -500,6 +506,7 @@ it('labels every admin form field through the shared field', function (string $f
     'js/Pages/Admin/ResearchEditPage.jsx',
     'js/Pages/Admin/ResearcherCreatePage.jsx',
     'js/Pages/Admin/ManagerCreatePage.jsx',
+    'js/Components/Admin/EventForm.jsx',
 ]);
 
 it('sends the admin create and edit screens back to their list by a fixed link', function (string $file, string $origin) {
@@ -519,4 +526,6 @@ it('sends the admin create and edit screens back to their list by a fixed link',
     ['ResearchEditPage', "'/admin/research/all?tab=pesquisas'"],
     ['ResearcherCreatePage', "'/admin/research/all?tab=researchers'"],
     ['ManagerCreatePage', 'route("AllManagersPage")'],
+    ['EventCreatePage', "route('AllEventsPage')"],
+    ['EventEditPage', "route('AllEventsPage')"],
 ]);
