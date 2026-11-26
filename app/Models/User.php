@@ -83,6 +83,36 @@ class User extends Authenticatable
         return Storage::disk('public')->url($this->profile_photo);
     }
 
+    /**
+     * O super admin: o painel inteiro, as sincronizações e o cadastro de gestores.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    /**
+     * O gestor de um município: o painel recortado pela cidade dele. Sem cidade (a cidade foi
+     * apagada), não é gestor de nada.
+     */
+    public function isManager(): bool
+    {
+        return $this->role === 'manager' && $this->city_id !== null;
+    }
+
+    /**
+     * Se o usuário pode gravar um registro na cidade dada: o admin em qualquer uma (inclusive
+     * nenhuma), o gestor só na dele, os outros papéis em nenhuma.
+     */
+    public function canManageCity(?int $cityId): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        return $this->isManager() && $cityId !== null && $cityId === (int) $this->city_id;
+    }
+
     public function subscriber(): HasOne
     {
         return $this->hasOne(Subscriber::class);
