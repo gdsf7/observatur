@@ -320,7 +320,7 @@ export default function LandingPage({ cities, publications, researchers, stats }
                         </button>
                     </form>
                     {newsletter.errors.email && (
-                        <p className="mt-3 text-sm text-red-600 dark:text-red-400">{newsletter.errors.email}</p>
+                        <p className="mt-3 text-sm text-red-600 dark:text-red-300">{newsletter.errors.email}</p>
                     )}
                     {flash?.success && (
                         <p role="status" className="mt-3 text-sm font-medium text-green-700 dark:text-green-400">{flash.success}</p>
