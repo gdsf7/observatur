@@ -124,3 +124,51 @@ it('wires the tokens and the Quicksand heading font without a CDN', function () 
 
     expect(strtolower($views))->not->toContain('quicksand');
 });
+
+/**
+ * The string literals of a JSX source ("…", '…' and `…`), where its classes live.
+ *
+ * @return list<string>
+ */
+function jsxStringLiterals(string $source): array
+{
+    preg_match_all('/"[^"\n]*"|\'[^\'\n]*\'|`[^`]*`/', $source, $matches);
+
+    return $matches[0];
+}
+
+dataset('brand screens', [
+    'top menu' => ['js/Components/Main/TopBar.jsx'],
+    'landing' => ['js/Pages/Main/LandingPage.jsx'],
+    'section heading' => ['js/Components/Main/SectionHeading.jsx'],
+]);
+
+it('paints the brand screens only with tokens', function (string $file) {
+    $source = file_get_contents(resource_path($file));
+
+    expect($source)
+        ->not->toMatch('/\[#[0-9a-fA-F]{3,8}\]/')
+        ->not->toMatch('/\b(?:gray-(?:350|450|550|650|750|850)|orange-450)\b/')
+        ->not->toContain('cf5c2a')
+        ->not->toMatch('/\b(?:bg|text|border|ring|from|to|via)-orange-\d/')
+        ->not->toMatch('/\b(?:bg|text|border|ring|from|to|via)-gray-\d/');
+})->with('brand screens');
+
+it('gives every light background a dark pair', function (string $file) {
+    $source = file_get_contents(resource_path($file));
+
+    foreach (jsxStringLiterals($source) as $literal) {
+        if (preg_match('/(?<![:\w-])bg-(?:white|surface(?:-muted)?)(?![\w-])/', $literal)) {
+            expect($literal)->toContain('dark:bg-');
+        }
+    }
+})->with('brand screens');
+
+it('shows the Dashboard button to admins and managers only, and labels the theme toggle', function () {
+    $source = file_get_contents(resource_path('js/Components/Main/TopBar.jsx'));
+
+    expect($source)
+        ->not->toContain("'Admin'")
+        ->toContain("(user.role === 'admin' || user.role === 'manager') &&")
+        ->toMatch('/onClick=\{toggleTheme\}[\s\S]{0,400}aria-label=/');
+});
