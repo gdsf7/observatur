@@ -66,6 +66,10 @@ class Maincontroller extends Controller
         ];
     }
 
+    /**
+     * Public page of one city. Its spots are identified on the page by their hashid: the spot keys
+     * (`id`, `city_id`) are hidden before the city is serialized, so they never leave the server.
+     */
     public function MunicipioPage($hashid)
     {
         $id = HashidsService::decode($hashid);
@@ -90,6 +94,8 @@ class Maincontroller extends Controller
         if ($city->image) {
             $city->image = asset($city->image);
         }
+
+        $city->spots->makeHidden(['id', 'city_id']);
 
         return Inertia::render('Main/CityPage', [
             'city' => $this->withPublicOperators($city),
