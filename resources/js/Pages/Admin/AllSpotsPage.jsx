@@ -20,63 +20,65 @@ export default function AllSpotsPage({ spots }) {
             />
 
             <Panel title="Lista de Pontos Turísticos" count={spots.length} countLabel="Cadastrados">
-                {spots.length > 0 ? (
-                    <div className={tableWrap}>
-                        <table className={table}>
-                            <thead className={thead}>
-                                <tr>
-                                    <th className={th}>Nome do Ponto</th>
-                                    <th className={th}>Cidade</th>
-                                    <th className={th}>Tipo</th>
-                                    <th className={th}>Visibilidade</th>
-                                    <th className={th}>Ações</th>
+                <div className={tableWrap}>
+                    <table className={table}>
+                        <thead className={thead}>
+                            <tr>
+                                <th className={th}>Nome do Ponto</th>
+                                <th className={th}>Cidade</th>
+                                <th className={th}>Tipo</th>
+                                <th className={th}>Visibilidade</th>
+                                <th className={th}>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody className={tbody}>
+                            {spots.length > 0 ? spots.map((spot) => (
+                                <tr key={spot.public_id} className={tr}>
+                                    <td className={tdStrong}>{spot.name}</td>
+                                    <td className={td}>{spot.city?.name || 'N/A'}</td>
+                                    <td className={td}>
+                                        <span className={badge.brand}>{spot.type}</span>
+                                    </td>
+                                    <td className={td}>
+                                        {spot.show ? (
+                                            <span className={badge.success}>Público</span>
+                                        ) : (
+                                            <span className={badge.neutral}>Oculto</span>
+                                        )}
+                                    </td>
+                                    <td className={td}>
+                                        <div className="flex items-center gap-1">
+                                            <Link href={route('SpotEditPage', spot.public_id)} className={iconAction} title="Editar" aria-label={`Editar ${spot.name}`}>
+                                                <Pencil size={18} aria-hidden="true" />
+                                            </Link>
+                                            <Link
+                                                href={route('deleteSpot', spot.public_id)}
+                                                method="delete"
+                                                as="button"
+                                                className={iconDangerAction}
+                                                title="Excluir"
+                                                aria-label={`Excluir ${spot.name}`}
+                                                onClick={(e) => {
+                                                    if (!confirm('Tem certeza que deseja excluir este ponto turístico?')) {
+                                                        e.preventDefault();
+                                                    }
+                                                }}
+                                            >
+                                                <Trash2 size={18} aria-hidden="true" />
+                                            </Link>
+                                        </div>
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody className={tbody}>
-                                {spots.map((spot) => (
-                                    <tr key={spot.public_id} className={tr}>
-                                        <td className={tdStrong}>{spot.name}</td>
-                                        <td className={td}>{spot.city?.name || 'N/A'}</td>
-                                        <td className={td}>
-                                            <span className={badge.brand}>{spot.type}</span>
-                                        </td>
-                                        <td className={td}>
-                                            {spot.show ? (
-                                                <span className={badge.success}>Público</span>
-                                            ) : (
-                                                <span className={badge.neutral}>Oculto</span>
-                                            )}
-                                        </td>
-                                        <td className={td}>
-                                            <div className="flex items-center gap-1">
-                                                <Link href={route('SpotEditPage', spot.public_id)} className={iconAction} title="Editar" aria-label={`Editar ${spot.name}`}>
-                                                    <Pencil size={18} aria-hidden="true" />
-                                                </Link>
-                                                <Link
-                                                    href={route('deleteSpot', spot.public_id)}
-                                                    method="delete"
-                                                    as="button"
-                                                    className={iconDangerAction}
-                                                    title="Excluir"
-                                                    aria-label={`Excluir ${spot.name}`}
-                                                    onClick={(e) => {
-                                                        if (!confirm('Tem certeza que deseja excluir este ponto turístico?')) {
-                                                            e.preventDefault();
-                                                        }
-                                                    }}
-                                                >
-                                                    <Trash2 size={18} aria-hidden="true" />
-                                                </Link>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                ) : (
-                    <EmptyState icon={MapPin} message="Nenhum ponto turístico cadastrado." />
-                )}
+                            )) : (
+                                <tr>
+                                    <td colSpan="5">
+                                        <EmptyState icon={MapPin} message="Nenhum ponto turístico cadastrado." />
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
             </Panel>
         </AdminLayout>
     );

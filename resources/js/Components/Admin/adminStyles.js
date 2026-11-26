@@ -28,7 +28,7 @@ export const tdStrong = "px-6 py-4 font-medium text-ink dark:text-ink-dark";
 
 export const input =
     "w-full px-4 py-2.5 rounded-xl bg-surface dark:bg-surface-dark border border-primary-200 dark:border-primary-800 " +
-    "text-ink placeholder:text-ink-muted dark:text-ink-dark dark:placeholder:text-ink-dark-muted " +
+    "text-ink placeholder:text-ink-muted dark:text-ink-dark dark:placeholder:text-ink-dark-muted dark:[color-scheme:dark] " +
     "focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent";
 
 export const fileInput =

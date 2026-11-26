@@ -32,57 +32,59 @@ export default function AllEventsPage({ events }) {
             />
 
             <Panel title="Lista de Eventos" count={events.length} countLabel="Cadastrados">
-                {events.length > 0 ? (
-                    <div className={tableWrap}>
-                        <table className={table}>
-                            <thead className={thead}>
-                                <tr>
-                                    <th className={th}>Nome do Evento</th>
-                                    <th className={th}>Cidade</th>
-                                    <th className={th}>Início</th>
-                                    <th className={th}>Fim</th>
-                                    <th className={th}>Local</th>
-                                    <th className={th}>Ações</th>
+                <div className={tableWrap}>
+                    <table className={table}>
+                        <thead className={thead}>
+                            <tr>
+                                <th className={th}>Nome do Evento</th>
+                                <th className={th}>Cidade</th>
+                                <th className={th}>Início</th>
+                                <th className={th}>Fim</th>
+                                <th className={th}>Local</th>
+                                <th className={th}>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody className={tbody}>
+                            {events.length > 0 ? events.map((event) => (
+                                <tr key={event.public_id} className={tr}>
+                                    <td className={tdStrong}>{event.name}</td>
+                                    <td className={td}>{event.city?.name || 'N/A'}</td>
+                                    <td className={`${td} whitespace-nowrap`}>{formatDate(event.start_date)}</td>
+                                    <td className={`${td} whitespace-nowrap`}>{formatDate(event.end_date)}</td>
+                                    <td className={td}>{event.local}</td>
+                                    <td className={td}>
+                                        <div className="flex items-center gap-1">
+                                            <Link href={route('EventEditPage', event.public_id)} className={iconAction} title="Editar" aria-label={`Editar ${event.name}`}>
+                                                <Pencil size={18} aria-hidden="true" />
+                                            </Link>
+                                            <Link
+                                                href={route('deleteEvent', event.public_id)}
+                                                method="delete"
+                                                as="button"
+                                                className={iconDangerAction}
+                                                title="Excluir"
+                                                aria-label={`Excluir ${event.name}`}
+                                                onClick={(e) => {
+                                                    if (!confirm('Tem certeza que deseja excluir este evento?')) {
+                                                        e.preventDefault();
+                                                    }
+                                                }}
+                                            >
+                                                <Trash2 size={18} aria-hidden="true" />
+                                            </Link>
+                                        </div>
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody className={tbody}>
-                                {events.map((event) => (
-                                    <tr key={event.public_id} className={tr}>
-                                        <td className={tdStrong}>{event.name}</td>
-                                        <td className={td}>{event.city?.name || 'N/A'}</td>
-                                        <td className={`${td} whitespace-nowrap`}>{formatDate(event.start_date)}</td>
-                                        <td className={`${td} whitespace-nowrap`}>{formatDate(event.end_date)}</td>
-                                        <td className={td}>{event.local}</td>
-                                        <td className={td}>
-                                            <div className="flex items-center gap-1">
-                                                <Link href={route('EventEditPage', event.public_id)} className={iconAction} title="Editar" aria-label={`Editar ${event.name}`}>
-                                                    <Pencil size={18} aria-hidden="true" />
-                                                </Link>
-                                                <Link
-                                                    href={route('deleteEvent', event.public_id)}
-                                                    method="delete"
-                                                    as="button"
-                                                    className={iconDangerAction}
-                                                    title="Excluir"
-                                                    aria-label={`Excluir ${event.name}`}
-                                                    onClick={(e) => {
-                                                        if (!confirm('Tem certeza que deseja excluir este evento?')) {
-                                                            e.preventDefault();
-                                                        }
-                                                    }}
-                                                >
-                                                    <Trash2 size={18} aria-hidden="true" />
-                                                </Link>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                ) : (
-                    <EmptyState icon={CalendarDays} message="Nenhum evento cadastrado." />
-                )}
+                            )) : (
+                                <tr>
+                                    <td colSpan="6">
+                                        <EmptyState icon={CalendarDays} message="Nenhum evento cadastrado." />
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
             </Panel>
         </AdminLayout>
     );

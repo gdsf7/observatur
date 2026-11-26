@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\City;
 use App\Models\User;
 
 /**
@@ -493,6 +494,42 @@ it('renders the admin screens in the brand style', function (string $routeName, 
     'research publish' => ['ResearchPublishPage', 'Admin/ResearchPublishPage'],
     'manager create' => ['ManagerCreatePage', 'Admin/ManagerCreatePage'],
     'event create' => ['EventCreatePage', 'Admin/EventCreatePage'],
+]);
+
+it('renders the panel screens a city manager uses in the brand style', function (string $routeName, string $component) {
+    $city = City::create([
+        'name' => 'Agudo',
+        'codigo_ibge' => '4300109',
+        'is_quarta_colonia' => true,
+        'region' => 'Quarta Colônia',
+        'populational_growth' => 0.5,
+        'populational_density' => 20.0,
+        'area' => 300.0,
+    ]);
+    $manager = User::factory()->create(['role' => 'manager', 'city_id' => $city->id]);
+
+    $this->actingAs($manager)->get(route($routeName))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component($component));
+})->with([
+    'dashboard' => ['AdminDashboardPage', 'Admin/DashboardPage'],
+    'events' => ['AllEventsPage', 'Admin/AllEventsPage'],
+]);
+
+it('lets the native date picker follow the dark theme in the admin fields', function () {
+    expect(file_get_contents(resource_path('js/Components/Admin/adminStyles.js')))->toContain('dark:[color-scheme:dark]');
+});
+
+it('keeps the table header of an empty spots or events list', function (string $file, string $list) {
+    $source = file_get_contents(resource_path("js/Pages/Admin/{$file}.jsx"));
+
+    expect($source)
+        ->toContain("{{$list}.length > 0 ? {$list}.map(")
+        ->toContain('<thead className={thead}>')
+        ->toMatch('/<td colSpan="\d">\s*<EmptyState/');
+})->with([
+    ['AllSpotsPage', 'spots'],
+    ['AllEventsPage', 'events'],
 ]);
 
 it('labels every admin form field through the shared field', function (string $file) {
