@@ -147,6 +147,17 @@ dataset('brand screens', [
     'top menu' => ['js/Components/Main/TopBar.jsx'],
     'landing' => ['js/Pages/Main/LandingPage.jsx'],
     'section heading' => ['js/Components/Main/SectionHeading.jsx'],
+    'back link' => ['js/Components/Main/BackLink.jsx'],
+    'page banner' => ['js/Components/Main/PageBanner.jsx'],
+    'icon field' => ['js/Components/Main/IconField.jsx'],
+    'auth shell' => ['js/Components/Main/AuthShell.jsx'],
+    'login' => ['js/Pages/NewAuth/Login.jsx'],
+    'register' => ['js/Pages/NewAuth/Register.jsx'],
+    'city page' => ['js/Pages/Main/CityPage.jsx'],
+    'city operators' => ['js/Pages/Main/CityOperatorsPage.jsx'],
+    'researches' => ['js/Pages/Main/ResearchesPage.jsx'],
+    'pagination' => ['js/Components/Main/Pagination.jsx'],
+    'indicators' => ['js/Pages/Main/IndicatorsPage.jsx'],
 ]);
 
 it('paints the brand screens only with tokens', function (string $file) {
@@ -154,11 +165,54 @@ it('paints the brand screens only with tokens', function (string $file) {
 
     expect($source)
         ->not->toMatch('/\[#[0-9a-fA-F]{3,8}\]/')
-        ->not->toMatch('/\b(?:gray-(?:350|450|550|650|750|850)|orange-450)\b/')
+        ->not->toMatch('/\b(?:gray-(?:150|350|450|550|650|750|850)|orange-450)\b/')
         ->not->toContain('cf5c2a')
-        ->not->toMatch('/\b(?:bg|text|border|ring|from|to|via)-orange-\d/')
-        ->not->toMatch('/\b(?:bg|text|border|ring|from|to|via)-gray-\d/');
+        ->not->toMatch('/\b(?:bg|text|border|ring|from|to|via|divide|placeholder)-orange-\d/')
+        ->not->toMatch('/\b(?:bg|text|border|ring|from|to|via|divide|placeholder)-gray-\d/');
 })->with('brand screens');
+
+// The landing keeps its drawn city silhouettes (content, not icons); the screens restyled after it
+// draw every icon with Lucide.
+dataset('lucide-only screens', [
+    'back link' => ['js/Components/Main/BackLink.jsx'],
+    'page banner' => ['js/Components/Main/PageBanner.jsx'],
+    'icon field' => ['js/Components/Main/IconField.jsx'],
+    'auth shell' => ['js/Components/Main/AuthShell.jsx'],
+    'login' => ['js/Pages/NewAuth/Login.jsx'],
+    'register' => ['js/Pages/NewAuth/Register.jsx'],
+    'city page' => ['js/Pages/Main/CityPage.jsx'],
+    'city operators' => ['js/Pages/Main/CityOperatorsPage.jsx'],
+    'researches' => ['js/Pages/Main/ResearchesPage.jsx'],
+    'pagination' => ['js/Components/Main/Pagination.jsx'],
+    'indicators' => ['js/Pages/Main/IndicatorsPage.jsx'],
+]);
+
+it('draws the icons of the brand screens only with Lucide', function (string $file) {
+    expect(file_get_contents(resource_path($file)))->not->toContain('<svg');
+})->with('lucide-only screens');
+
+it('ties the label of a public form field to its input and the error to the field', function () {
+    $source = file_get_contents(resource_path('js/Components/Main/IconField.jsx'));
+
+    expect($source)
+        ->toContain('<label htmlFor={id}')
+        ->toContain('id={id}')
+        ->toContain('aria-describedby={error ? errorId : undefined}')
+        ->toMatch('/<\/div>\s*\{error && \(\s*<p id=\{errorId\}/');
+});
+
+it('draws the "Voltar" link of the inner pages with readable tokens on both backgrounds', function () {
+    $source = file_get_contents(resource_path('js/Components/Main/BackLink.jsx'));
+
+    expect($source)
+        ->toContain('text-ink-muted')
+        ->toContain('dark:text-ink-dark-muted')
+        ->toContain('text-primary-200')
+        ->toContain('min-h-[44px]')
+        ->toContain('focus-visible:ring-2')
+        ->not->toContain('history')
+        ->not->toContain('navigate(-1)');
+});
 
 it('gives every light background a dark pair', function (string $file) {
     $source = file_get_contents(resource_path($file));
@@ -203,16 +257,6 @@ it('shows the Dashboard button to admins and managers only, and labels the theme
         ->toMatch('/onClick=\{toggleTheme\}[\s\S]{0,400}aria-label=/');
 });
 
-it('gives the "Voltar" links a readable gray', function (string $file) {
-    $source = file_get_contents(resource_path($file));
-
-    expect($source)->toMatch('/className="[^"]*text-gray-600[^"]*"\s*>\s*<ArrowLeft/')
-        ->and($source)->not->toMatch('/className="[^"]*text-gray-500[^"]*"\s*>\s*<ArrowLeft/');
-})->with([
-    'indicators' => ['js/Pages/Main/IndicatorsPage.jsx'],
-    'city operators' => ['js/Pages/Main/CityOperatorsPage.jsx'],
-]);
-
 it('gives every link and button of the top menu a visible focus ring', function () {
     $source = file_get_contents(resource_path('js/Components/Main/TopBar.jsx'));
 
@@ -224,3 +268,69 @@ it('gives every link and button of the top menu a visible focus ring', function 
 
     expect($source)->toContain('className={`${navLinkClass}');
 });
+
+it('builds login and register on the shared auth card and fields, with the credential error under the e-mail', function () {
+    $login = file_get_contents(resource_path('js/Pages/NewAuth/Login.jsx'));
+    $register = file_get_contents(resource_path('js/Pages/NewAuth/Register.jsx'));
+
+    foreach ([$login, $register] as $page) {
+        expect($page)
+            ->toContain('<AuthShell')
+            ->toContain('<IconField')
+            ->toContain('disabled={processing}')
+            ->toContain('Loader2');
+    }
+
+    expect($login)
+        ->toMatch('/id="email"[\s\S]{0,400}error=\{errors\.email\}/')
+        ->toContain("post(route('loginSubmit'))")
+        ->and($register)
+        ->toContain("post(route('registerSubmit'))")
+        ->toContain('grid-cols-1 sm:grid-cols-2');
+
+    foreach (['first_name', 'last_name', 'email', 'password', 'password_confirmation'] as $field) {
+        expect($register)->toContain("error={errors.{$field}}");
+    }
+});
+
+it('renders the login and register pages', function (string $uri, string $component) {
+    $this->get($uri)->assertOk()->assertInertia(fn ($page) => $page->component($component));
+})->with([
+    'login' => ['/login', 'NewAuth/Login'],
+    'register' => ['/register', 'NewAuth/Register'],
+]);
+
+it('draws the city map marker in the logo orange and builds the city page on the shared heading', function () {
+    $source = file_get_contents(resource_path('js/Pages/Main/CityPage.jsx'));
+
+    expect($source)
+        ->toContain('background-color: #E26739')
+        ->not->toContain('#cf5c2a')
+        ->not->toContain('#9c4b2a')
+        ->toContain('import SectionHeading from "@/Components/Main/SectionHeading";')
+        ->and(substr_count($source, '<SectionHeading'))->toBe(5)
+        ->and($source)->toMatch('/<h1 className="font-display[^"]*">\s*\{city\.name\}/')
+        ->toContain('aria-label="Voltar para Municípios"');
+});
+
+it('keeps the map items, their keys and the event date expression of the city page as they were', function () {
+    $source = file_get_contents(resource_path('js/Pages/Main/CityPage.jsx'));
+
+    expect($source)
+        ->toContain('const spotsWithCoords = (city.spots || []).filter(s => s.lat && s.lng && s.show).map(s => ({ ...s, key: `s-${s.public_id}` }));')
+        ->toContain('const opsWithCoords = (city.operators || []).filter(o => o.lat && o.lng && o.show).map(o => ({ ...o, key: `o-${o.public_id}` }));')
+        ->toContain("{new Date(event.start_date).toLocaleDateString('pt-BR')} {event.end_date !== event.start_date && ` - \${new Date(event.end_date).toLocaleDateString('pt-BR')}`}");
+});
+
+it('sends the inner pages back to a fixed origin with the shared "Voltar" link', function (string $file, string $component, string $origin) {
+    $source = file_get_contents(resource_path($file));
+
+    expect($source)
+        ->toContain($component)
+        ->toContain($origin)
+        ->not->toContain('<ArrowLeft');
+})->with([
+    'city operators' => ['js/Pages/Main/CityOperatorsPage.jsx', '<PageBanner', "back={{ href: route('municipio'"],
+    'researches' => ['js/Pages/Main/ResearchesPage.jsx', '<PageBanner', 'back={{ href: route("LandingPage")'],
+    'indicators' => ['js/Pages/Main/IndicatorsPage.jsx', '<BackLink', "<BackLink href={route('LandingPage')}>"],
+]);

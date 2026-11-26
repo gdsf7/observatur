@@ -10,33 +10,32 @@ export default function Pagination({ prevUrl, nextUrl, currentPage, lastPage }) 
         return null;
     }
 
-    const base = "inline-flex items-center gap-1 px-4 py-2 min-h-[44px] rounded-lg border font-medium transition";
-    const enabled = `${base} border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:border-[#cf5c2a] hover:text-[#cf5c2a] dark:hover:border-orange-400 dark:hover:text-orange-400 focus:outline-none focus:ring-2 focus:ring-[#cf5c2a]`;
-    const disabled = `${base} border-gray-200 dark:border-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed`;
+    const enabled = "inline-flex items-center gap-1 px-4 py-2 min-h-[44px] rounded-xl border font-semibold transition bg-surface text-primary border-primary-200 hover:bg-primary-50 hover:border-primary dark:bg-surface-dark-muted dark:text-primary-200 dark:border-primary-900 dark:hover:bg-surface-dark-raised focus:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+    const disabled = "inline-flex items-center gap-1 px-4 py-2 min-h-[44px] rounded-xl border font-semibold border-primary-100 text-ink-muted opacity-60 dark:border-primary-900 dark:text-ink-dark-muted cursor-not-allowed";
 
     return (
         <nav aria-label="Paginação" className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-10">
             {prevUrl ? (
                 <Link href={prevUrl} className={enabled}>
-                    <ChevronLeft size={18} /> Anterior
+                    <ChevronLeft size={18} aria-hidden="true" /> Anterior
                 </Link>
             ) : (
                 <span className={disabled} aria-disabled="true">
-                    <ChevronLeft size={18} /> Anterior
+                    <ChevronLeft size={18} aria-hidden="true" /> Anterior
                 </span>
             )}
 
-            <span className="text-sm text-gray-600 dark:text-gray-300">
+            <span className="text-sm text-ink-muted dark:text-ink-dark-muted">
                 Página {currentPage} de {lastPage}
             </span>
 
             {nextUrl ? (
                 <Link href={nextUrl} className={enabled}>
-                    Próxima <ChevronRight size={18} />
+                    Próxima <ChevronRight size={18} aria-hidden="true" />
                 </Link>
             ) : (
                 <span className={disabled} aria-disabled="true">
-                    Próxima <ChevronRight size={18} />
+                    Próxima <ChevronRight size={18} aria-hidden="true" />
                 </span>
             )}
         </nav>
