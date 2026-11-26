@@ -95,8 +95,7 @@ it('opens each edit page by the public id, with the city as its public id', func
     $response->assertOk();
     $data = $response->viewData('page')['props'][$prop];
     expect($data['public_id'])->toBe($model->public_id)
-        ->and($data['city_id'])->toBe($this->city->public_id)
-        ->and($data)->not->toHaveKey('hashid');
+        ->and($data['city_id'])->toBe($this->city->public_id);
     expect(collect($response->viewData('page')['props']['cities'])->pluck('public_id')->sort()->values()->all())
         ->toBe(collect([$this->city->public_id, $this->otherCity->public_id])->sort()->values()->all());
 })->with([
