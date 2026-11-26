@@ -23,8 +23,9 @@ class Maincontroller extends Controller
     public function LandingPage()
     {
         // The home lists the Quarta Colônia cities and Santa Maria, never any other city in the table.
-        $cities = City::where('is_quarta_colonia', true)
-            ->orWhere('codigo_ibge', self::SANTA_MARIA_IBGE)
+        $cities = City::where(fn (Builder $query): Builder => $query
+            ->where('is_quarta_colonia', true)
+            ->orWhere('codigo_ibge', self::SANTA_MARIA_IBGE))
             ->get();
         $publications = \App\Models\Publication::orderBy('created_at', 'desc')->take(3)->get();
         $researchers = \App\Models\User::where('role', 'researcher')
@@ -102,7 +103,8 @@ class Maincontroller extends Controller
     /**
      * Na página pública o ponto turístico com `show` desligado continua na lista, mas vai sem
      * endereço e sem coordenadas, como o prestador: o que a tela não mostra não sai do servidor.
-     * O `show` vai como booleano, para a tela nunca receber um 0.
+     * O `show` vai como booleano, para a tela nunca receber um 0. Vai só o que a tela usa: uma
+     * coluna nova em `spots` não chega à página pública sem alguém decidir.
      *
      * @param  array<string, mixed>  $data  a cidade já serializada
      * @return array<string, mixed>
@@ -111,7 +113,9 @@ class Maincontroller extends Controller
     {
         $data['spots'] = $city->spots
             ->map(fn (Spot $spot): array => [
-                ...$spot->toArray(),
+                'public_id' => $spot->public_id,
+                'name' => $spot->name,
+                'type' => $spot->type,
                 'show' => (bool) $spot->show,
                 'address' => $spot->show ? $spot->address : null,
                 'lat' => $spot->show ? $spot->lat : null,

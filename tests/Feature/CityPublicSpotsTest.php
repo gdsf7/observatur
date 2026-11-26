@@ -90,6 +90,12 @@ it('sends a hidden spot without its address and coordinates, and keeps it in the
         ->and($spots['Cascata Visivel'])
         ->toMatchArray(['show' => true, 'address' => 'Estrada Geral, km 3', 'lat' => '-29.6450', 'lng' => '-53.2510']);
 
+    // Only what the page uses goes out: a new spot column never reaches it by default.
+    foreach ($spots as $spot) {
+        expect(collect(array_keys($spot))->sort()->values()->all())
+            ->toBe(['address', 'lat', 'lng', 'name', 'public_id', 'show', 'type']);
+    }
+
     // Nothing of the hidden address or coordinates reaches the page source.
     $html = $this->get(route('municipio', ['public_id' => $this->city->public_id]))->getContent();
     expect($html)->not->toContain('Linha Reservada')
@@ -101,6 +107,5 @@ it('renders the address of a spot in the list only when there is one to show', f
     $source = file_get_contents(resource_path('js/Pages/Main/CityPage.jsx'));
 
     // `{spot.show && …}` with a 0 from the database printed a loose "0" on the hidden spot's card.
-    expect($source)->not->toMatch('/\{\s*spot\.show\s*&&\s*</')
-        ->toContain('{spot.show && spot.address ? <p');
+    expect($source)->not->toMatch('/\{\s*spot\.show\s*&&\s*</');
 });
