@@ -13,7 +13,7 @@ class SpotController extends Controller
 {
     public function AllSpotsPage()
     {
-        $spots = Spot::with('city')->get()->map(function ($spot) {
+        $spots = Spot::managedBy(auth()->user())->with('city')->get()->map(function ($spot) {
             return [
                 'public_id' => $spot->public_id,
                 'name' => $spot->name,
@@ -32,7 +32,7 @@ class SpotController extends Controller
 
     public function SpotCreatePage()
     {
-        $cities = City::all()->map(function ($city) {
+        $cities = City::manageableBy(auth()->user())->get()->map(function ($city) {
             return [
                 'public_id' => $city->public_id,
                 'name' => $city->name,
@@ -60,7 +60,7 @@ class SpotController extends Controller
 
     public function SpotEditPage(string $public_id)
     {
-        $spot = Spot::wherePublicId($public_id)->firstOrFail();
+        $spot = Spot::managedBy(auth()->user())->wherePublicId($public_id)->firstOrFail();
 
         $spotData = [
             'public_id' => $spot->public_id,
@@ -74,7 +74,7 @@ class SpotController extends Controller
             'external_link' => $spot->external_link,
         ];
 
-        $cities = City::all()->map(function ($city) {
+        $cities = City::manageableBy(auth()->user())->get()->map(function ($city) {
             return [
                 'public_id' => $city->public_id,
                 'name' => $city->name,
@@ -89,7 +89,7 @@ class SpotController extends Controller
 
     public function editSpot(UpdateSpotRequest $request)
     {
-        $spot = Spot::findOrFail($request->decoded_id);
+        $spot = Spot::managedBy(auth()->user())->findOrFail($request->decoded_id);
         $spot->update([
             'city_id' => $request->decoded_city_id,
             'name' => $request->name,
@@ -106,7 +106,7 @@ class SpotController extends Controller
 
     public function deleteSpot(string $public_id)
     {
-        Spot::wherePublicId($public_id)->firstOrFail()->delete();
+        Spot::managedBy(auth()->user())->wherePublicId($public_id)->firstOrFail()->delete();
 
         return back()->with('message', 'Ponto turístico excluído com sucesso!');
     }

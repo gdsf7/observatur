@@ -14,7 +14,7 @@ class TourismProviderController extends Controller
 {
     public function AllTourismProvidersPage()
     {
-        $providers = Operator::with('city')->get()->map(function ($op) {
+        $providers = Operator::managedBy(auth()->user())->with('city')->get()->map(function ($op) {
             return [
                 'public_id' => $op->public_id,
                 'name' => $op->name,
@@ -35,7 +35,7 @@ class TourismProviderController extends Controller
 
     public function CreateTourismProviderPage()
     {
-        $cities = City::all()->map(function ($city) {
+        $cities = City::manageableBy(auth()->user())->get()->map(function ($city) {
             return [
                 'public_id' => $city->public_id,
                 'name' => $city->name,
@@ -64,7 +64,7 @@ class TourismProviderController extends Controller
 
     public function EditTourismProviderPage(string $public_id)
     {
-        $operator = Operator::wherePublicId($public_id)->firstOrFail();
+        $operator = Operator::managedBy(auth()->user())->wherePublicId($public_id)->firstOrFail();
 
         $operatorData = [
             'public_id' => $operator->public_id,
@@ -78,7 +78,7 @@ class TourismProviderController extends Controller
             'show' => $operator->show,
         ];
 
-        $cities = City::all()->map(function ($city) {
+        $cities = City::manageableBy(auth()->user())->get()->map(function ($city) {
             return [
                 'public_id' => $city->public_id,
                 'name' => $city->name,
@@ -93,7 +93,7 @@ class TourismProviderController extends Controller
 
     public function editTourismProvider(UpdateOperatorRequest $request)
     {
-        $op = Operator::findOrFail($request->decoded_id);
+        $op = Operator::managedBy(auth()->user())->findOrFail($request->decoded_id);
         $op->update([
             'city_id' => $request->decoded_city_id,
             'name' => $request->name,
@@ -110,7 +110,7 @@ class TourismProviderController extends Controller
 
     public function deleteTourismProvider(string $public_id)
     {
-        Operator::wherePublicId($public_id)->firstOrFail()->delete();
+        Operator::managedBy(auth()->user())->wherePublicId($public_id)->firstOrFail()->delete();
 
         return back()->with('message', 'Provedor excluído com sucesso!');
     }
@@ -119,7 +119,7 @@ class TourismProviderController extends Controller
     {
         $public_id = $request->input('public_id');
 
-        $operator = Operator::wherePublicId($public_id)->firstOrFail();
+        $operator = Operator::managedBy(auth()->user())->wherePublicId($public_id)->firstOrFail();
         $operator->is_active = true;
         $operator->save();
 
@@ -130,7 +130,7 @@ class TourismProviderController extends Controller
     {
         $public_id = $request->input('public_id');
 
-        $operator = Operator::wherePublicId($public_id)->firstOrFail();
+        $operator = Operator::managedBy(auth()->user())->wherePublicId($public_id)->firstOrFail();
         $operator->is_active = false;
         $operator->save();
 
@@ -141,7 +141,7 @@ class TourismProviderController extends Controller
     {
         $public_id = $request->input('public_id');
 
-        $operator = Operator::wherePublicId($public_id)->firstOrFail();
+        $operator = Operator::managedBy(auth()->user())->wherePublicId($public_id)->firstOrFail();
         $operator->show = true;
         $operator->save();
 
@@ -152,7 +152,7 @@ class TourismProviderController extends Controller
     {
         $public_id = $request->input('public_id');
 
-        $operator = Operator::wherePublicId($public_id)->firstOrFail();
+        $operator = Operator::managedBy(auth()->user())->wherePublicId($public_id)->firstOrFail();
         $operator->show = false;
         $operator->save();
 
