@@ -153,6 +153,7 @@ dataset('brand screens', [
     'auth shell' => ['js/Components/Main/AuthShell.jsx'],
     'login' => ['js/Pages/NewAuth/Login.jsx'],
     'register' => ['js/Pages/NewAuth/Register.jsx'],
+    'city page' => ['js/Pages/Main/CityPage.jsx'],
 ]);
 
 it('paints the brand screens only with tokens', function (string $file) {
@@ -175,6 +176,7 @@ dataset('lucide-only screens', [
     'auth shell' => ['js/Components/Main/AuthShell.jsx'],
     'login' => ['js/Pages/NewAuth/Login.jsx'],
     'register' => ['js/Pages/NewAuth/Register.jsx'],
+    'city page' => ['js/Pages/Main/CityPage.jsx'],
 ]);
 
 it('draws the icons of the brand screens only with Lucide', function (string $file) {
@@ -299,3 +301,25 @@ it('renders the login and register pages', function (string $uri, string $compon
     'login' => ['/login', 'NewAuth/Login'],
     'register' => ['/register', 'NewAuth/Register'],
 ]);
+
+it('draws the city map marker in the logo orange and builds the city page on the shared heading', function () {
+    $source = file_get_contents(resource_path('js/Pages/Main/CityPage.jsx'));
+
+    expect($source)
+        ->toContain('background-color: #E26739')
+        ->not->toContain('#cf5c2a')
+        ->not->toContain('#9c4b2a')
+        ->toContain('import SectionHeading from "@/Components/Main/SectionHeading";')
+        ->and(substr_count($source, '<SectionHeading'))->toBe(5)
+        ->and($source)->toMatch('/<h1 className="font-display[^"]*">\s*\{city\.name\}/')
+        ->toContain('aria-label="Voltar para Municípios"');
+});
+
+it('keeps the map items, their keys and the event date expression of the city page as they were', function () {
+    $source = file_get_contents(resource_path('js/Pages/Main/CityPage.jsx'));
+
+    expect($source)
+        ->toContain('const spotsWithCoords = (city.spots || []).filter(s => s.lat && s.lng && s.show).map(s => ({ ...s, key: `s-${s.public_id}` }));')
+        ->toContain('const opsWithCoords = (city.operators || []).filter(o => o.lat && o.lng && o.show).map(o => ({ ...o, key: `o-${o.public_id}` }));')
+        ->toContain("{new Date(event.start_date).toLocaleDateString('pt-BR')} {event.end_date !== event.start_date && ` - \${new Date(event.end_date).toLocaleDateString('pt-BR')}`}");
+});
