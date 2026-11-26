@@ -10,6 +10,13 @@ class Spot extends Model
 {
     use HasHashid, HasPublicId;
 
+    /**
+     * The integer keys never leave the server: the record goes out by its `public_id`.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['id', 'city_id'];
+
     protected $fillable = [
         'city_id',
         'name',

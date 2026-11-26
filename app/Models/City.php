@@ -11,6 +11,13 @@ class City extends Model
 {
     use HasHashid, HasPublicId;
 
+    /**
+     * The integer keys never leave the server: the record goes out by its `public_id`.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['id'];
+
     protected $fillable = [
         'name',
         'codigo_ibge',

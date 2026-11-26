@@ -45,6 +45,8 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $hidden = [
+        'id',
+        'city_id',
         'password',
         'remember_token',
     ];

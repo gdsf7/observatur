@@ -67,8 +67,8 @@ class Maincontroller extends Controller
 
     /**
      * Public page of one city, found by its `public_id`: a value that isn't a UUID or points to no
-     * city is a 404. Its spots are identified on the page by their `public_id`: the spot keys
-     * (`id`, `city_id`) are hidden before the city is serialized, so they never leave the server.
+     * city is a 404. Every record on the page is identified by its `public_id`: the models hide
+     * their integer keys (`id`, `city_id`), so they never leave the server.
      */
     public function MunicipioPage(string $public_id)
     {
@@ -85,8 +85,6 @@ class Maincontroller extends Controller
         if ($city->image) {
             $city->image = asset($city->image);
         }
-
-        $city->spots->makeHidden(['id', 'city_id']);
 
         return Inertia::render('Main/CityPage', [
             'city' => $this->withPublicOperators($city),

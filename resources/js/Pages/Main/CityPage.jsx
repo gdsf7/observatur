@@ -372,7 +372,7 @@ export default function CityPage({ city }) {
                                 </thead>
                                 <tbody className="divide-y divide-gray-100 dark:divide-gray-700 text-sm">
                                     {getCagedRecordsForSelected().map(rec => (
-                                        <tr key={rec.id} className="hover:bg-gray-50 dark:hover:bg-gray-750/30 transition-colors">
+                                        <tr key={rec.public_id} className="hover:bg-gray-50 dark:hover:bg-gray-750/30 transition-colors">
                                             <td className="px-6 py-4 font-semibold text-gray-900 dark:text-white">
                                                 {getCnaeLabel(rec.cnae_codigo)}
                                             </td>
