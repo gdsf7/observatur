@@ -6,7 +6,7 @@ import { Sun, Moon } from "lucide-react";
 const navLinkClass =
     "relative py-1 text-ink hover:text-primary dark:text-ink-dark dark:hover:text-primary-300 transition duration-200 " +
     "after:absolute after:left-0 after:-bottom-0.5 after:h-0.5 after:w-0 after:rounded-full after:bg-accent after:transition-all after:duration-200 " +
-    "hover:after:w-full focus-visible:after:w-full focus:outline-none focus-visible:text-primary dark:focus-visible:text-primary-300";
+    "hover:after:w-full focus-visible:after:w-full rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-surface dark:focus-visible:ring-offset-surface-dark";
 
 const buttonBase =
     "px-4 py-2 md:px-5 md:py-2.5 rounded-xl font-semibold text-sm transition duration-200 shadow-sm " +

@@ -117,12 +117,18 @@ it('wires the tokens and the Quicksand heading font without a CDN', function () 
         expect($app)->toContain("import '@fontsource/quicksand/{$weight}.css';");
     }
 
-    $views = collect(glob(resource_path('views/**/*.blade.php')) ?: [])
-        ->push(resource_path('views/app.blade.php'))
-        ->map(fn ($file) => file_get_contents($file))
-        ->implode("\n");
+    // No file under resources/ loads Quicksand from a font CDN.
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path(), FilesystemIterator::SKIP_DOTS));
 
-    expect(strtolower($views))->not->toContain('quicksand');
+    foreach ($files as $file) {
+        $source = strtolower(file_get_contents($file->getPathname()));
+
+        foreach (['fonts.googleapis', 'fonts.bunny.net', 'fonts.gstatic'] as $cdn) {
+            $loadsQuicksandFromCdn = preg_match('/'.preg_quote($cdn, '/').'[^\s"\'<>)]*quicksand/', $source) === 1;
+
+            expect($loadsQuicksandFromCdn)->toBeFalse("{$file->getPathname()} loads Quicksand from {$cdn}");
+        }
+    }
 });
 
 /**
@@ -206,3 +212,15 @@ it('gives the "Voltar" links a readable gray', function (string $file) {
     'indicators' => ['js/Pages/Main/IndicatorsPage.jsx'],
     'city operators' => ['js/Pages/Main/CityOperatorsPage.jsx'],
 ]);
+
+it('gives every link and button of the top menu a visible focus ring', function () {
+    $source = file_get_contents(resource_path('js/Components/Main/TopBar.jsx'));
+
+    foreach (jsxStringLiterals($source) as $literal) {
+        if (str_contains($literal, 'focus:outline-none')) {
+            expect($literal)->toContain('focus-visible:ring-2');
+        }
+    }
+
+    expect($source)->toContain('className={`${navLinkClass}');
+});

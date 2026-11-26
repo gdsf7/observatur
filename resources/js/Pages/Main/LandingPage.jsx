@@ -108,7 +108,7 @@ export default function LandingPage({ cities, publications, researchers, stats }
 
                     <div className="flex flex-col sm:flex-row gap-4">
                         <Link href="/#municipios" className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-accent-600 hover:bg-accent-700 text-white rounded-xl font-semibold transition duration-300 shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-950">
-                            Explorar Municípios <ArrowRight className="w-5 h-5" />
+                            Explorar Municípios <ArrowRight className="w-5 h-5" aria-hidden="true" />
                         </Link>
                         <Link href="/#observatorio" className="px-8 py-3.5 border-2 border-white/80 text-white hover:bg-white hover:text-primary rounded-xl font-semibold transition duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
                             Saiba Mais
@@ -183,7 +183,7 @@ export default function LandingPage({ cities, publications, researchers, stats }
                 <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
                     {researchers && researchers.length > 0 ? (
                         researchers.map((member, i) => (
-                            <div key={member.public_id || i} className="bg-surface-muted dark:bg-surface-dark-muted rounded-2xl p-6 text-center border border-primary-100 dark:border-primary-900 flex flex-col items-center shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-300">
+                            <div key={member.public_id || i} className="bg-surface-muted dark:bg-surface-dark-muted rounded-2xl p-6 text-center border border-primary-100 dark:border-primary-900 flex flex-col items-center shadow-sm">
                                 {member.profile_photo_url ? (
                                     <img
                                         src={member.profile_photo_url}
@@ -207,7 +207,7 @@ export default function LandingPage({ cities, publications, researchers, stats }
                                         rel="noreferrer"
                                         className="inline-flex items-center gap-1 text-xs font-bold text-primary dark:text-primary-300 hover:text-accent-700 dark:hover:text-accent-300 mt-auto transition"
                                     >
-                                        Currículo Lattes <ArrowRight className="w-3.5 h-3.5" />
+                                        Currículo Lattes <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                                     </a>
                                 ) : (
                                     <span className="text-ink-muted dark:text-ink-dark-muted text-xs mt-auto">Lattes indisponível</span>
@@ -292,7 +292,7 @@ export default function LandingPage({ cities, publications, researchers, stats }
                 <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
                     {publications && publications.length > 0 ? (
                         publications.map((pub, idx) => (
-                            <div key={pub.public_id || idx} className="bg-surface dark:bg-surface-dark-raised rounded-2xl p-6 border border-primary-100 dark:border-primary-900 shadow-sm hover:shadow-md transition duration-300 flex flex-col">
+                            <div key={pub.public_id || idx} className="bg-surface dark:bg-surface-dark-raised rounded-2xl p-6 border border-primary-100 dark:border-primary-900 shadow-sm flex flex-col">
                                 <div className="flex justify-between items-start mb-4">
                                     <div className="p-2.5 bg-accent-50 dark:bg-primary-900 rounded-xl text-accent-700 dark:text-accent">
                                         <FileText className="w-5 h-5" />
