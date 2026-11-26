@@ -359,6 +359,11 @@ dataset('admin screens', [
     'ibge data' => ['js/Pages/Admin/IbgeDataPage.jsx'],
     'cadastur data' => ['js/Pages/Admin/CadasturDataPage.jsx'],
     'caged data' => ['js/Pages/Admin/CagedDataPage.jsx'],
+    'all spots' => ['js/Pages/Admin/AllSpotsPage.jsx'],
+    'all providers' => ['js/Pages/Admin/AllTourismProvidersPage.jsx'],
+    'all researchs' => ['js/Pages/Admin/AllResearchsPage.jsx'],
+    'all managers' => ['js/Pages/Admin/AllManagersPage.jsx'],
+    'all events' => ['js/Pages/Admin/AllEventsPage.jsx'],
 ]);
 
 it('paints the admin panel only with tokens and status colors', function (string $file) {
@@ -457,4 +462,9 @@ it('renders the admin screens in the brand style', function (string $routeName, 
     'ibge' => ['AdminDataIBGEPage', 'Admin/IbgeDataPage'],
     'cadastur' => ['AdminDataCadasturPage', 'Admin/CadasturDataPage'],
     'caged' => ['AdminDataCAGEDPage', 'Admin/CagedDataPage'],
+    'spots' => ['AllSpotsPage', 'Admin/AllSpotsPage'],
+    'providers' => ['AllTourismProvidersPage', 'Admin/AllTourismProvidersPage'],
+    'researchs' => ['AllResearchsPage', 'Admin/AllResearchsPage'],
+    'managers' => ['AllManagersPage', 'Admin/AllManagersPage'],
+    'events' => ['AllEventsPage', 'Admin/AllEventsPage'],
 ]);
