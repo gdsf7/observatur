@@ -1,6 +1,7 @@
 import AdminLayout from "@/Components/Admin/AdminLayout";
 import EventForm from "@/Components/Admin/EventForm";
 import { Link, useForm } from "@inertiajs/react";
+import { ArrowLeft } from "lucide-react";
 
 export default function EventEditPage({ event, cities }) {
     const { data, setData, post, processing, errors } = useForm({
@@ -21,7 +22,7 @@ export default function EventEditPage({ event, cities }) {
         <AdminLayout title="Editar Evento">
             <div className="flex items-center gap-4 mb-6">
                 <Link href={route('AllEventsPage')} className="text-gray-500 hover:text-gray-700" title="Voltar">
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+                    <ArrowLeft size={24} />
                 </Link>
                 <h1 className="text-3xl font-bold text-gray-800">Editar Evento</h1>
             </div>

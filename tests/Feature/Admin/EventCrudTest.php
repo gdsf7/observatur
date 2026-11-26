@@ -3,6 +3,7 @@
 use App\Models\City;
 use App\Models\Event;
 use App\Models\User;
+use Inertia\Testing\AssertableInertia as Assert;
 
 /**
  * The events of the panel: a city manager registers, edits and deletes only the events of their
@@ -271,3 +272,28 @@ test('an event from the panel shows on the city page as before', function () {
         ->and($created)->not->toHaveKeys(['id', 'city_id'])
         ->and(collect($eventsB)->pluck('name')->all())->not->toContain('Festa do Colono');
 });
+
+// --- The screens --------------------------------------------------------------------------------
+
+test('each event route renders its own screen', function () {
+    $this->actingAs($this->manager)->get(route('AllEventsPage'))
+        ->assertInertia(fn (Assert $page) => $page->component('Admin/AllEventsPage'));
+    $this->actingAs($this->manager)->get(route('EventCreatePage'))
+        ->assertInertia(fn (Assert $page) => $page->component('Admin/EventCreatePage'));
+    $this->actingAs($this->manager)->get(route('EventEditPage', ['public_id' => $this->eventA->public_id]))
+        ->assertInertia(fn (Assert $page) => $page->component('Admin/EventEditPage'));
+});
+
+test('the event screens and their shared form use only the public id and only Lucide icons', function (string $file) {
+    $source = file_get_contents(resource_path("js/{$file}"));
+
+    expect($source)->not->toMatch('/\.id\b/')
+        ->not->toMatch('/\bid:/')
+        ->not->toMatch('/hashid/i')
+        ->not->toContain('<svg');
+})->with([
+    'Pages/Admin/AllEventsPage.jsx',
+    'Pages/Admin/EventCreatePage.jsx',
+    'Pages/Admin/EventEditPage.jsx',
+    'Components/Admin/EventForm.jsx',
+]);
