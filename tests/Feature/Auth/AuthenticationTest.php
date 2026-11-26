@@ -46,6 +46,17 @@ test('an invalid password returns the credential error under the email field', f
     $this->assertGuest();
 });
 
+test('an empty login form is rejected before any attempt is counted', function () {
+    $response = $this->from('/login')->post('/login-submit', [
+        'email' => '',
+        'password' => '',
+    ]);
+
+    $response->assertRedirect('/login');
+    $response->assertSessionHasErrors(['email', 'password']);
+    $this->assertGuest();
+});
+
 test('login is locked after five failed attempts per email and ip', function () {
     $user = User::factory()->create([
         'password' => bcrypt('password'),
