@@ -147,6 +147,10 @@ dataset('brand screens', [
     'top menu' => ['js/Components/Main/TopBar.jsx'],
     'landing' => ['js/Pages/Main/LandingPage.jsx'],
     'section heading' => ['js/Components/Main/SectionHeading.jsx'],
+    'back link' => ['js/Components/Main/BackLink.jsx'],
+    'page banner' => ['js/Components/Main/PageBanner.jsx'],
+    'icon field' => ['js/Components/Main/IconField.jsx'],
+    'auth shell' => ['js/Components/Main/AuthShell.jsx'],
 ]);
 
 it('paints the brand screens only with tokens', function (string $file) {
@@ -154,11 +158,47 @@ it('paints the brand screens only with tokens', function (string $file) {
 
     expect($source)
         ->not->toMatch('/\[#[0-9a-fA-F]{3,8}\]/')
-        ->not->toMatch('/\b(?:gray-(?:350|450|550|650|750|850)|orange-450)\b/')
+        ->not->toMatch('/\b(?:gray-(?:150|350|450|550|650|750|850)|orange-450)\b/')
         ->not->toContain('cf5c2a')
-        ->not->toMatch('/\b(?:bg|text|border|ring|from|to|via)-orange-\d/')
-        ->not->toMatch('/\b(?:bg|text|border|ring|from|to|via)-gray-\d/');
+        ->not->toMatch('/\b(?:bg|text|border|ring|from|to|via|divide|placeholder)-orange-\d/')
+        ->not->toMatch('/\b(?:bg|text|border|ring|from|to|via|divide|placeholder)-gray-\d/');
 })->with('brand screens');
+
+// The landing keeps its drawn city silhouettes (content, not icons); the screens restyled after it
+// draw every icon with Lucide.
+dataset('lucide-only screens', [
+    'back link' => ['js/Components/Main/BackLink.jsx'],
+    'page banner' => ['js/Components/Main/PageBanner.jsx'],
+    'icon field' => ['js/Components/Main/IconField.jsx'],
+    'auth shell' => ['js/Components/Main/AuthShell.jsx'],
+]);
+
+it('draws the icons of the brand screens only with Lucide', function (string $file) {
+    expect(file_get_contents(resource_path($file)))->not->toContain('<svg');
+})->with('lucide-only screens');
+
+it('ties the label of a public form field to its input and the error to the field', function () {
+    $source = file_get_contents(resource_path('js/Components/Main/IconField.jsx'));
+
+    expect($source)
+        ->toContain('<label htmlFor={id}')
+        ->toContain('id={id}')
+        ->toContain('aria-describedby={error ? errorId : undefined}')
+        ->toMatch('/<\/div>\s*\{error && \(\s*<p id=\{errorId\}/');
+});
+
+it('draws the "Voltar" link of the inner pages with readable tokens on both backgrounds', function () {
+    $source = file_get_contents(resource_path('js/Components/Main/BackLink.jsx'));
+
+    expect($source)
+        ->toContain('text-ink-muted')
+        ->toContain('dark:text-ink-dark-muted')
+        ->toContain('text-primary-200')
+        ->toContain('min-h-[44px]')
+        ->toContain('focus-visible:ring-2')
+        ->not->toContain('history')
+        ->not->toContain('navigate(-1)');
+});
 
 it('gives every light background a dark pair', function (string $file) {
     $source = file_get_contents(resource_path($file));
