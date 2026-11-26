@@ -22,7 +22,10 @@ class LoginController extends Controller
         return redirect()->route('LandingPage');
     }
 
-    public function LogoutSubmit(Request $request)
+    /**
+     * Log the user out and invalidate the session.
+     */
+    public function LogoutSubmit(Request $request): RedirectResponse
     {
         Auth::logout();
         $request->session()->invalidate();

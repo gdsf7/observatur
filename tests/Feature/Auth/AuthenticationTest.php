@@ -129,16 +129,25 @@ test('a successful login regenerates the session id', function () {
         'password' => bcrypt('password'),
     ]);
 
-    $this->startSession();
-    $before = session()->getId();
+    $cookie = config('session.cookie');
+    $before = $this->get('/login')->getCookie($cookie)->getValue();
 
-    $this->post('/login-submit', [
+    // Control: a request that carries the session and does not log in keeps its id,
+    // so a changed id below means the login renewed it.
+    $failed = $this->withCookie($cookie, $before)->post('/login-submit', [
+        'email' => $user->email,
+        'password' => 'wrong-password',
+    ]);
+    $this->assertGuest();
+    expect($failed->getCookie($cookie)->getValue())->toBe($before);
+
+    $succeeded = $this->withCookie($cookie, $before)->post('/login-submit', [
         'email' => $user->email,
         'password' => 'password',
     ]);
 
     $this->assertAuthenticatedAs($user);
-    expect(session()->getId())->not->toBe($before);
+    expect($succeeded->getCookie($cookie)->getValue())->not->toBe($before);
 });
 
 test('users can logout', function () {
