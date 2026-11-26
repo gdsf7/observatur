@@ -1,0 +1,226 @@
+<?php
+
+/**
+ * The brand identity taken from the logo: the palette tokens, their contrast,
+ * the heading font, and the screens that use them (landing and top menu).
+ */
+function brandTokens(): array
+{
+    return json_decode(file_get_contents(resource_path('css/brand-tokens.json')), true, flags: JSON_THROW_ON_ERROR);
+}
+
+/**
+ * Resolves "primary", "accent-600" or "surface-dark-muted" to its hex.
+ */
+function brandColor(string $name): string
+{
+    $tokens = brandTokens();
+
+    if ($name === 'white') {
+        return '#FFFFFF';
+    }
+
+    foreach ($tokens as $group => $shades) {
+        if ($name === $group) {
+            return $shades['DEFAULT'];
+        }
+
+        if (str_starts_with($name, $group.'-')) {
+            $shade = substr($name, strlen($group) + 1);
+
+            if (isset($shades[$shade])) {
+                return $shades[$shade];
+            }
+        }
+    }
+
+    throw new InvalidArgumentException("Unknown brand color {$name}");
+}
+
+function relativeLuminance(string $hex): float
+{
+    $channels = array_map(function (string $pair): float {
+        $value = hexdec($pair) / 255;
+
+        return $value <= 0.03928 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4;
+    }, str_split(ltrim($hex, '#'), 2));
+
+    return 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
+}
+
+function contrastRatio(string $a, string $b): float
+{
+    $la = relativeLuminance($a);
+    $lb = relativeLuminance($b);
+
+    return (max($la, $lb) + 0.05) / (min($la, $lb) + 0.05);
+}
+
+it('takes the three brand colors from the logo and names every role', function () {
+    $tokens = brandTokens();
+
+    expect($tokens['primary']['DEFAULT'])->toBe('#1D5260')
+        ->and($tokens['accent']['DEFAULT'])->toBe('#E26739')
+        ->and($tokens['secondary']['DEFAULT'])->toBe('#9A3133')
+        ->and(array_keys($tokens['surface']))->toEqualCanonicalizing(['DEFAULT', 'muted', 'dark', 'dark-muted', 'dark-raised'])
+        ->and(array_keys($tokens['ink']))->toEqualCanonicalizing(['DEFAULT', 'muted', 'dark', 'dark-muted']);
+
+    foreach (['primary', 'accent', 'secondary'] as $group) {
+        expect(array_keys($tokens[$group]))->toEqualCanonicalizing(
+            ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950', 'DEFAULT']
+        );
+    }
+});
+
+it('keeps every text pair of the palette at 4.5:1 or more', function (string $text, string $background) {
+    expect(contrastRatio(brandColor($text), brandColor($background)))->toBeGreaterThanOrEqual(4.5);
+})->with([
+    ['white', 'primary'],
+    ['white', 'accent-600'],
+    ['white', 'secondary'],
+    ['ink', 'surface'],
+    ['ink', 'surface-muted'],
+    ['ink-muted', 'surface'],
+    ['ink-muted', 'surface-muted'],
+    ['ink-dark', 'surface-dark'],
+    ['ink-dark', 'surface-dark-muted'],
+    ['ink-dark-muted', 'surface-dark'],
+    ['ink-dark-muted', 'surface-dark-muted'],
+    ['primary', 'surface'],
+    ['primary', 'surface-muted'],
+    ['secondary', 'surface'],
+    ['secondary', 'surface-muted'],
+    ['accent-700', 'surface'],
+    ['accent-700', 'surface-muted'],
+    ['primary-300', 'surface-dark'],
+    ['primary-300', 'surface-dark-muted'],
+    ['accent-300', 'surface-dark'],
+    ['accent-300', 'surface-dark-muted'],
+    ['secondary-300', 'surface-dark'],
+    ['secondary-300', 'surface-dark-muted'],
+    ['primary-100', 'primary-950'],
+    ['primary-200', 'primary-950'],
+    ['accent-300', 'primary-950'],
+]);
+
+it('wires the tokens and the Quicksand heading font without a CDN', function () {
+    $config = file_get_contents(base_path('tailwind.config.js'));
+    $package = json_decode(file_get_contents(base_path('package.json')), true);
+    $app = file_get_contents(resource_path('js/app.jsx'));
+
+    expect($config)
+        ->toContain('resources/css/brand-tokens.json')
+        ->toContain("display: ['Quicksand'")
+        ->and($package['dependencies'])->toHaveKey('@fontsource/quicksand');
+
+    foreach (['500', '600', '700'] as $weight) {
+        expect($app)->toContain("import '@fontsource/quicksand/{$weight}.css';");
+    }
+
+    // No file under resources/ loads Quicksand from a font CDN.
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path(), FilesystemIterator::SKIP_DOTS));
+
+    foreach ($files as $file) {
+        $source = strtolower(file_get_contents($file->getPathname()));
+
+        foreach (['fonts.googleapis', 'fonts.bunny.net', 'fonts.gstatic'] as $cdn) {
+            $loadsQuicksandFromCdn = preg_match('/'.preg_quote($cdn, '/').'[^\s"\'<>)]*quicksand/', $source) === 1;
+
+            expect($loadsQuicksandFromCdn)->toBeFalse("{$file->getPathname()} loads Quicksand from {$cdn}");
+        }
+    }
+});
+
+/**
+ * The string literals of a JSX source ("…", '…' and `…`), where its classes live.
+ *
+ * @return list<string>
+ */
+function jsxStringLiterals(string $source): array
+{
+    preg_match_all('/"[^"\n]*"|\'[^\'\n]*\'|`[^`]*`/', $source, $matches);
+
+    return $matches[0];
+}
+
+dataset('brand screens', [
+    'top menu' => ['js/Components/Main/TopBar.jsx'],
+    'landing' => ['js/Pages/Main/LandingPage.jsx'],
+    'section heading' => ['js/Components/Main/SectionHeading.jsx'],
+]);
+
+it('paints the brand screens only with tokens', function (string $file) {
+    $source = file_get_contents(resource_path($file));
+
+    expect($source)
+        ->not->toMatch('/\[#[0-9a-fA-F]{3,8}\]/')
+        ->not->toMatch('/\b(?:gray-(?:350|450|550|650|750|850)|orange-450)\b/')
+        ->not->toContain('cf5c2a')
+        ->not->toMatch('/\b(?:bg|text|border|ring|from|to|via)-orange-\d/')
+        ->not->toMatch('/\b(?:bg|text|border|ring|from|to|via)-gray-\d/');
+})->with('brand screens');
+
+it('gives every light background a dark pair', function (string $file) {
+    $source = file_get_contents(resource_path($file));
+
+    $lightBackgrounds = array_filter(
+        jsxStringLiterals($source),
+        fn (string $literal) => preg_match('/(?<![:\w-])bg-(?:white|surface(?:-muted)?)(?![\w-])/', $literal) === 1,
+    );
+
+    $unpaired = array_filter($lightBackgrounds, fn (string $literal) => ! str_contains($literal, 'dark:bg-'));
+
+    expect($unpaired)->toBe([]);
+})->with('brand screens');
+
+it('builds the landing with the shared section heading and the display font', function () {
+    $landing = file_get_contents(resource_path('js/Pages/Main/LandingPage.jsx'));
+    $heading = file_get_contents(resource_path('js/Components/Main/SectionHeading.jsx'));
+
+    expect($landing)
+        ->toContain('import SectionHeading from "@/Components/Main/SectionHeading";')
+        ->toContain('font-display')
+        ->and(substr_count($landing, '<SectionHeading'))->toBe(5)
+        ->and($heading)->toContain('font-display');
+
+    foreach (['inicio', 'observatorio', 'equipe', 'municipios', 'indicadores', 'publicacoes', 'contato'] as $section) {
+        expect($landing)->toContain("id=\"{$section}\"");
+    }
+});
+
+it('names the newsletter subtitle with a color in both themes', function () {
+    $landing = file_get_contents(resource_path('js/Pages/Main/LandingPage.jsx'));
+
+    expect($landing)->toMatch('/<p className="[^"]*text-ink-muted[^"]*dark:text-ink-dark-muted[^"]*">Inscreva-se em nossa newsletter/');
+});
+
+it('shows the Dashboard button to admins and managers only, and labels the theme toggle', function () {
+    $source = file_get_contents(resource_path('js/Components/Main/TopBar.jsx'));
+
+    expect($source)
+        ->not->toContain("'Admin'")
+        ->toContain("(user.role === 'admin' || user.role === 'manager') &&")
+        ->toMatch('/onClick=\{toggleTheme\}[\s\S]{0,400}aria-label=/');
+});
+
+it('gives the "Voltar" links a readable gray', function (string $file) {
+    $source = file_get_contents(resource_path($file));
+
+    expect($source)->toMatch('/className="[^"]*text-gray-600[^"]*"\s*>\s*<ArrowLeft/')
+        ->and($source)->not->toMatch('/className="[^"]*text-gray-500[^"]*"\s*>\s*<ArrowLeft/');
+})->with([
+    'indicators' => ['js/Pages/Main/IndicatorsPage.jsx'],
+    'city operators' => ['js/Pages/Main/CityOperatorsPage.jsx'],
+]);
+
+it('gives every link and button of the top menu a visible focus ring', function () {
+    $source = file_get_contents(resource_path('js/Components/Main/TopBar.jsx'));
+
+    foreach (jsxStringLiterals($source) as $literal) {
+        if (str_contains($literal, 'focus:outline-none')) {
+            expect($literal)->toContain('focus-visible:ring-2');
+        }
+    }
+
+    expect($source)->toContain('className={`${navLinkClass}');
+});
