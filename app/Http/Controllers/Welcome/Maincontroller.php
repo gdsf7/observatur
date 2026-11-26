@@ -87,8 +87,32 @@ class Maincontroller extends Controller
         }
 
         return Inertia::render('Main/CityPage', [
-            'city' => $this->withPublicOperators($city),
+            'city' => $this->withPublicSpots($city, $this->withPublicOperators($city)),
         ]);
+    }
+
+    /**
+     * Na página pública o ponto turístico com `show` desligado continua na lista, mas vai sem
+     * endereço e sem coordenadas, como o prestador: o que a tela não mostra não sai do servidor.
+     * O `show` vai como booleano, para a tela nunca receber um 0.
+     *
+     * @param  array<string, mixed>  $data  a cidade já serializada
+     * @return array<string, mixed>
+     */
+    private function withPublicSpots(City $city, array $data): array
+    {
+        $data['spots'] = $city->spots
+            ->map(fn (Spot $spot): array => [
+                ...$spot->toArray(),
+                'show' => (bool) $spot->show,
+                'address' => $spot->show ? $spot->address : null,
+                'lat' => $spot->show ? $spot->lat : null,
+                'lng' => $spot->show ? $spot->lng : null,
+            ])
+            ->values()
+            ->all();
+
+        return $data;
     }
 
     public function MunicipioOperatorsPage(string $public_id)
