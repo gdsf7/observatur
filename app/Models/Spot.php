@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\Concerns\HasHashid;
+use App\Models\Concerns\HasPublicId;
+use Illuminate\Database\Eloquent\Model;
 
 class Spot extends Model
 {
-    use HasHashid;
+    use HasHashid, HasPublicId;
 
     protected $appends = ['hashid'];
 

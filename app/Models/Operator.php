@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\Concerns\HasHashid;
+use App\Models\Concerns\HasPublicId;
+use Illuminate\Database\Eloquent\Model;
 
 class Operator extends Model
 {
-    use HasHashid;
+    use HasHashid, HasPublicId;
 
     protected $appends = ['hashid'];
 

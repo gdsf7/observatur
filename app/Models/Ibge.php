@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPublicId;
 use Illuminate\Database\Eloquent\Model;
 
 class Ibge extends Model
 {
-   protected $fillable = [
+    use HasPublicId;
+
+    protected $fillable = [
         'city_id',
         'ano_referencia',
         'populacao_total',

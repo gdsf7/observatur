@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPublicId;
 use Illuminate\Database\Eloquent\Model;
 
 class Caged extends Model
 {
+    use HasPublicId;
+
     protected $fillable = [
         'city_id',
         'competencia',
