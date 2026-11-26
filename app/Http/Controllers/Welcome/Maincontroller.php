@@ -15,9 +15,18 @@ use Inertia\Response;
 
 class Maincontroller extends Controller
 {
+    /**
+     * IBGE code of Santa Maria: outside the Quarta Colônia, but listed on the home with it.
+     */
+    private const SANTA_MARIA_IBGE = '4316907';
+
     public function LandingPage()
     {
-        $cities = City::all();
+        // The home lists the Quarta Colônia cities and Santa Maria, never any other city in the table.
+        $cities = City::where(fn (Builder $query): Builder => $query
+            ->where('is_quarta_colonia', true)
+            ->orWhere('codigo_ibge', self::SANTA_MARIA_IBGE))
+            ->get();
         $publications = \App\Models\Publication::orderBy('created_at', 'desc')->take(3)->get();
         $researchers = \App\Models\User::where('role', 'researcher')
             ->where('show_on_homepage', true)
@@ -87,8 +96,36 @@ class Maincontroller extends Controller
         }
 
         return Inertia::render('Main/CityPage', [
-            'city' => $this->withPublicOperators($city),
+            'city' => $this->withPublicSpots($city, $this->withPublicOperators($city)),
         ]);
+    }
+
+    /**
+     * Na página pública o ponto turístico com `show` desligado continua na lista, mas vai sem
+     * endereço e sem coordenadas, como o prestador: o que a tela não mostra não sai do servidor.
+     * O `show` vai como booleano, para a tela nunca receber um 0. Vai só o que a tela usa: uma
+     * coluna nova em `spots` não chega à página pública sem alguém decidir.
+     *
+     * @param  array<string, mixed>  $data  a cidade já serializada
+     * @return array<string, mixed>
+     */
+    private function withPublicSpots(City $city, array $data): array
+    {
+        $data['spots'] = $city->spots
+            ->map(fn (Spot $spot): array => [
+                'public_id' => $spot->public_id,
+                'name' => $spot->name,
+                'type' => $spot->type,
+                'external_link' => $spot->external_link,
+                'show' => (bool) $spot->show,
+                'address' => $spot->show ? $spot->address : null,
+                'lat' => $spot->show ? $spot->lat : null,
+                'lng' => $spot->show ? $spot->lng : null,
+            ])
+            ->values()
+            ->all();
+
+        return $data;
     }
 
     public function MunicipioOperatorsPage(string $public_id)

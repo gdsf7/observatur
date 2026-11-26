@@ -113,3 +113,23 @@ it('identifies the cities and researchers of the home by their public id', funct
     expect(collect($props['cities'])->pluck('public_id')->all())->toBe([$agudo->public_id])
         ->and($props['researchers'][0]['public_id'])->toBe($researcher->public_id);
 });
+
+it('lists on the home the Quarta Colonia cities and Santa Maria, and no other city', function () {
+    $agudo = makeLandingCity('Agudo', true);
+    $santaMaria = City::create([
+        'name' => 'Santa Maria',
+        'codigo_ibge' => '4316907',
+        'is_quarta_colonia' => false,
+        'population' => 271735,
+        'region' => 'Central',
+        'populational_growth' => 4.11,
+        'populational_density' => 152.64,
+        'area' => 1780.19,
+    ]);
+    makeLandingCity('Cachoeira do Sul', false)->update(['codigo_ibge' => '4302808']);
+
+    $props = $this->get(route('LandingPage'))->viewData('page')['props'];
+
+    expect(collect($props['cities'])->pluck('public_id')->sort()->values()->all())
+        ->toBe(collect([$agudo->public_id, $santaMaria->public_id])->sort()->values()->all());
+});

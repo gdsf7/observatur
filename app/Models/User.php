@@ -48,6 +48,8 @@ class User extends Authenticatable
         'city_id',
         'password',
         'remember_token',
+        'google_id',
+        'google_token',
     ];
 
     /**

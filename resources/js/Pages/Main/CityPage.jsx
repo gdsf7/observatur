@@ -418,7 +418,7 @@ export default function CityPage({ city }) {
                                         <div className="flex-grow">
                                             <h4 className="font-bold text-gray-800 dark:text-white text-sm">{spot.name}</h4>
                                             <p className="text-xs text-green-700 dark:text-green-400 font-semibold mb-0.5">{spot.type}</p>
-                                            {spot.show && <p className="text-xs text-gray-500 dark:text-gray-400">{spot.address}</p>}
+                                            {spot.show && spot.address ? <p className="text-xs text-gray-500 dark:text-gray-400">{spot.address}</p> : null}
                                             {spot.external_link && (
                                                 <a 
                                                     href={spot.external_link} 
