@@ -9,7 +9,7 @@ import { ArrowLeft } from "lucide-react";
  */
 export default function BackLink({ href, children, onDark = false }) {
     const tone = onDark
-        ? "text-primary-200 hover:text-white focus-visible:ring-offset-primary-950"
+        ? "text-primary-200 hover:text-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-950"
         : "text-ink-muted hover:text-primary dark:text-ink-dark-muted dark:hover:text-primary-300";
 
     return (

@@ -1,6 +1,10 @@
 import TopBar from "@/Components/Main/TopBar";
 import fundo from "../../../../public/images/fundo.png";
 
+/** Class of the text links of the login and register cards (shared so both stay the same). */
+export const authLinkClass =
+    "font-semibold text-primary hover:text-accent-700 dark:text-primary-300 dark:hover:text-accent-300 rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+
 /**
  * Frame of the login and register pages: the top menu, the photo with the brand overlay, and a
  * solid card with a stripe in the logo's three colors.

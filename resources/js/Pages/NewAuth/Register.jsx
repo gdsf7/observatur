@@ -1,5 +1,5 @@
 import { useForm, Link } from "@inertiajs/react";
-import AuthShell from "@/Components/Main/AuthShell";
+import AuthShell, { authLinkClass } from "@/Components/Main/AuthShell";
 import IconField from "@/Components/Main/IconField";
 import { User, Mail, Lock, ArrowRight, Loader2 } from "lucide-react";
 
@@ -26,7 +26,7 @@ export default function RegisterPage() {
                     Já possui uma conta?{' '}
                     <Link
                         href={route('login')}
-                        className="font-semibold text-primary hover:text-accent-700 dark:text-primary-300 dark:hover:text-accent-300 rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                        className={authLinkClass}
                     >
                         Entrar
                     </Link>
@@ -103,7 +103,7 @@ export default function RegisterPage() {
                 <button
                     type="submit"
                     disabled={processing}
-                    className="w-full flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 mt-2 rounded-xl font-semibold bg-accent-600 hover:bg-accent-700 text-white shadow-md transition duration-200 disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                    className="w-full flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 mt-2 rounded-xl font-semibold bg-accent-600 hover:bg-accent-700 text-white shadow-md transition duration-200 disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 dark:focus-visible:ring-offset-surface-dark-raised"
                 >
                     <span>Criar Conta</span>
                     {processing

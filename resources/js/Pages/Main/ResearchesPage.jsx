@@ -51,7 +51,7 @@ export default function ResearchesPage({ publications }) {
                         </p>
                         <Link
                             href={route("LandingPage")}
-                            className="inline-flex items-center gap-2 px-6 py-3 min-h-[44px] rounded-xl font-semibold bg-primary hover:bg-primary-900 text-white dark:bg-primary-700 dark:hover:bg-primary transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                            className="inline-flex items-center gap-2 px-6 py-3 min-h-[44px] rounded-xl font-semibold bg-primary hover:bg-primary-900 text-white dark:bg-primary-700 dark:hover:bg-primary transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 dark:focus-visible:ring-offset-surface-dark-raised"
                         >
                             Ir para a página inicial
                         </Link>
