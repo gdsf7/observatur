@@ -1,11 +1,14 @@
 import AdminLayout from "@/Components/Admin/AdminLayout";
+import PageHeader from "@/Components/Admin/PageHeader";
+import { card } from "@/Components/Admin/adminStyles";
+import { Database, FileText, MapPin, Store, Users } from "lucide-react";
 
 const cards = [
-    { key: 'users', label: 'Usuários' },
-    { key: 'publications', label: 'Pesquisas' },
-    { key: 'spots', label: 'Pontos Turísticos' },
-    { key: 'operators', label: 'Provedores Turísticos' },
-    { key: 'synced_records', label: 'Registros Sincronizados' },
+    { key: 'users', label: 'Usuários', icon: Users },
+    { key: 'publications', label: 'Pesquisas', icon: FileText },
+    { key: 'spots', label: 'Pontos Turísticos', icon: MapPin },
+    { key: 'operators', label: 'Provedores Turísticos', icon: Store },
+    { key: 'synced_records', label: 'Registros Sincronizados', icon: Database },
 ];
 
 export default function DashboardPage({ stats }) {
@@ -16,17 +19,23 @@ export default function DashboardPage({ stats }) {
 
     return (
         <AdminLayout title="Dashboard">
-            <h1 className="text-3xl font-bold text-gray-800 mb-6">Dashboard Admin</h1>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+            <PageHeader title="Dashboard Admin" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
                 {cards
                     // A city manager's dashboard sends null for the counts that have no city.
-                    .filter((card) => stats?.[card.key] !== null)
-                    .map((card) => (
-                        <div key={card.key} className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-                            <h3 className="text-gray-500 text-sm font-medium">{card.label}</h3>
-                            <p className="text-3xl font-bold text-gray-800 mt-2">{formatNumber(stats?.[card.key])}</p>
-                        </div>
-                    ))}
+                    .filter((item) => stats?.[item.key] !== null)
+                    .map((item) => {
+                        const Icon = item.icon;
+                        return (
+                            <div key={item.key} className={`${card} p-6`}>
+                                <span className="w-11 h-11 rounded-xl bg-accent-50 dark:bg-primary-900 flex items-center justify-center">
+                                    <Icon className="w-6 h-6 text-accent-700 dark:text-accent" aria-hidden="true" />
+                                </span>
+                                <h3 className="mt-4 text-sm font-semibold text-ink-muted dark:text-ink-dark-muted">{item.label}</h3>
+                                <p className="mt-1 font-display text-3xl font-bold text-primary dark:text-ink-dark">{formatNumber(stats?.[item.key])}</p>
+                            </div>
+                        );
+                    })}
             </div>
         </AdminLayout>
     );

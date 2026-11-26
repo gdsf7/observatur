@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\User;
+
 /**
  * The brand identity taken from the logo: the palette tokens, their contrast,
  * the heading font, and the screens that use them (landing and top menu).
@@ -353,6 +355,10 @@ dataset('admin screens', [
     'admin layout' => ['js/Components/Admin/AdminLayout.jsx'],
     'admin sidebar' => ['js/Components/Admin/Sidebar.jsx'],
     'last synced badge' => ['js/Components/Admin/LastSyncedBadge.jsx'],
+    'dashboard' => ['js/Pages/Admin/DashboardPage.jsx'],
+    'ibge data' => ['js/Pages/Admin/IbgeDataPage.jsx'],
+    'cadastur data' => ['js/Pages/Admin/CadasturDataPage.jsx'],
+    'caged data' => ['js/Pages/Admin/CagedDataPage.jsx'],
 ]);
 
 it('paints the admin panel only with tokens and status colors', function (string $file) {
@@ -427,3 +433,28 @@ it('ties the label of an admin field to its control and the error to the field',
         ->toContain('disabled={processing}')
         ->toContain('Loader2');
 });
+
+it('sends every admin form through the shared submit button', function (string $file) {
+    $source = file_get_contents(resource_path($file));
+
+    expect($source)
+        ->toContain('<SubmitButton')
+        ->not->toContain('type="submit"');
+})->with([
+    'js/Pages/Admin/IbgeDataPage.jsx',
+    'js/Pages/Admin/CadasturDataPage.jsx',
+    'js/Pages/Admin/CagedDataPage.jsx',
+]);
+
+it('renders the admin screens in the brand style', function (string $routeName, string $component) {
+    $admin = User::factory()->create(['role' => 'admin']);
+
+    $this->actingAs($admin)->get(route($routeName))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component($component));
+})->with([
+    'dashboard' => ['AdminDashboardPage', 'Admin/DashboardPage'],
+    'ibge' => ['AdminDataIBGEPage', 'Admin/IbgeDataPage'],
+    'cadastur' => ['AdminDataCadasturPage', 'Admin/CadasturDataPage'],
+    'caged' => ['AdminDataCAGEDPage', 'Admin/CagedDataPage'],
+]);
