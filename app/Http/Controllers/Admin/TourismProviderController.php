@@ -3,13 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Operator;
-use App\Models\City;
 use App\Http\Requests\Admin\Operator\CreateOperatorRequest;
 use App\Http\Requests\Admin\Operator\UpdateOperatorRequest;
-use App\Services\HashidsService;
-use Inertia\Inertia;
+use App\Models\City;
+use App\Models\Operator;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class TourismProviderController extends Controller
 {
@@ -17,7 +16,7 @@ class TourismProviderController extends Controller
     {
         $providers = Operator::with('city')->get()->map(function ($op) {
             return [
-                'hashid' => $op->hashid,
+                'public_id' => $op->public_id,
                 'name' => $op->name,
                 'address' => $op->address,
                 'type' => $op->type,
@@ -25,7 +24,7 @@ class TourismProviderController extends Controller
                 'show' => $op->show,
                 'is_active' => $op->is_active,
                 'city' => $op->city ? [
-                    'hashid' => $op->city->hashid,
+                    'public_id' => $op->city->public_id,
                     'name' => $op->city->name,
                 ] : null,
             ];
@@ -38,7 +37,7 @@ class TourismProviderController extends Controller
     {
         $cities = City::all()->map(function ($city) {
             return [
-                'hashid' => $city->hashid,
+                'public_id' => $city->public_id,
                 'name' => $city->name,
             ];
         });
@@ -63,18 +62,13 @@ class TourismProviderController extends Controller
         return redirect()->route('AllTourismProvidersPage');
     }
 
-    public function EditTourismProviderPage($hashid)
+    public function EditTourismProviderPage(string $public_id)
     {
-        $id = HashidsService::decode($hashid);
-        if (!$id) {
-            abort(404);
-        }
-
-        $operator = Operator::findOrFail($id);
+        $operator = Operator::wherePublicId($public_id)->firstOrFail();
 
         $operatorData = [
-            'hashid' => $operator->hashid,
-            'city_id' => $operator->city ? $operator->city->hashid : null,
+            'public_id' => $operator->public_id,
+            'city_id' => $operator->city ? $operator->city->public_id : null,
             'name' => $operator->name,
             'address' => $operator->address,
             'type' => $operator->type,
@@ -86,14 +80,14 @@ class TourismProviderController extends Controller
 
         $cities = City::all()->map(function ($city) {
             return [
-                'hashid' => $city->hashid,
+                'public_id' => $city->public_id,
                 'name' => $city->name,
             ];
         });
 
         return Inertia::render('Admin/TourismProviderEditPage', [
             'operator' => $operatorData,
-            'cities' => $cities
+            'cities' => $cities,
         ]);
     }
 
@@ -114,25 +108,18 @@ class TourismProviderController extends Controller
         return redirect()->route('AllTourismProvidersPage')->with('message', 'Provedor atualizado com sucesso!');
     }
 
-    public function deleteTourismProvider($hashid)
+    public function deleteTourismProvider(string $public_id)
     {
-        $id = HashidsService::decode($hashid);
-        if (!$id) {
-            abort(404);
-        }
+        Operator::wherePublicId($public_id)->firstOrFail()->delete();
 
-        Operator::findOrFail($id)->delete();
         return back()->with('message', 'Provedor excluído com sucesso!');
     }
 
     public function approveTourismProvider(Request $request)
     {
-        $id = HashidsService::decode($request->id);
-        if (!$id) {
-            abort(404);
-        }
+        $public_id = $request->input('public_id');
 
-        $operator = Operator::findOrFail($id);
+        $operator = Operator::wherePublicId($public_id)->firstOrFail();
         $operator->is_active = true;
         $operator->save();
 
@@ -141,12 +128,9 @@ class TourismProviderController extends Controller
 
     public function rejectTourismProvider(Request $request)
     {
-        $id = HashidsService::decode($request->id);
-        if (!$id) {
-            abort(404);
-        }
+        $public_id = $request->input('public_id');
 
-        $operator = Operator::findOrFail($id);
+        $operator = Operator::wherePublicId($public_id)->firstOrFail();
         $operator->is_active = false;
         $operator->save();
 
@@ -155,12 +139,9 @@ class TourismProviderController extends Controller
 
     public function showTourismProvider(Request $request)
     {
-        $id = HashidsService::decode($request->id);
-        if (!$id) {
-            abort(404);
-        }
+        $public_id = $request->input('public_id');
 
-        $operator = Operator::findOrFail($id);
+        $operator = Operator::wherePublicId($public_id)->firstOrFail();
         $operator->show = true;
         $operator->save();
 
@@ -169,12 +150,9 @@ class TourismProviderController extends Controller
 
     public function hideTourismProvider(Request $request)
     {
-        $id = HashidsService::decode($request->id);
-        if (!$id) {
-            abort(404);
-        }
+        $public_id = $request->input('public_id');
 
-        $operator = Operator::findOrFail($id);
+        $operator = Operator::wherePublicId($public_id)->firstOrFail();
         $operator->show = false;
         $operator->save();
 

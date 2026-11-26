@@ -2,8 +2,9 @@
 
 namespace App\Http\Requests\Admin\Operator;
 
+use App\Models\City;
+use App\Models\Operator;
 use Illuminate\Foundation\Http\FormRequest;
-use App\Services\HashidsService;
 
 class UpdateOperatorRequest extends FormRequest
 {
@@ -15,13 +16,13 @@ class UpdateOperatorRequest extends FormRequest
     protected function prepareForValidation()
     {
         $mergeData = [];
-        if ($this->has('hashid')) {
-            $mergeData['decoded_id'] = HashidsService::decode($this->hashid);
+        if ($this->has('public_id')) {
+            $mergeData['decoded_id'] = Operator::wherePublicId($this->public_id)->value('id');
         }
         if ($this->has('city_id')) {
-            $mergeData['decoded_city_id'] = HashidsService::decode($this->city_id);
+            $mergeData['decoded_city_id'] = City::wherePublicId($this->city_id)->value('id');
         }
-        if (!empty($mergeData)) {
+        if (! empty($mergeData)) {
             $this->merge($mergeData);
         }
     }
@@ -29,7 +30,7 @@ class UpdateOperatorRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'hashid' => 'required|string',
+            'public_id' => 'required|string',
             'decoded_id' => 'required|integer|exists:operators,id',
             'city_id' => 'required|string',
             'decoded_city_id' => 'required|integer|exists:cities,id',

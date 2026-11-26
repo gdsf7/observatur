@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Spot;
-use App\Models\City;
 use App\Http\Requests\Admin\Spot\CreateSpotRequest;
 use App\Http\Requests\Admin\Spot\UpdateSpotRequest;
-use App\Services\HashidsService;
+use App\Models\City;
+use App\Models\Spot;
 use Inertia\Inertia;
 
 class SpotController extends Controller
@@ -16,13 +15,13 @@ class SpotController extends Controller
     {
         $spots = Spot::with('city')->get()->map(function ($spot) {
             return [
-                'hashid' => $spot->hashid,
+                'public_id' => $spot->public_id,
                 'name' => $spot->name,
                 'type' => $spot->type,
                 'address' => $spot->address,
                 'show' => $spot->show,
                 'city' => $spot->city ? [
-                    'hashid' => $spot->city->hashid,
+                    'public_id' => $spot->city->public_id,
                     'name' => $spot->city->name,
                 ] : null,
             ];
@@ -35,7 +34,7 @@ class SpotController extends Controller
     {
         $cities = City::all()->map(function ($city) {
             return [
-                'hashid' => $city->hashid,
+                'public_id' => $city->public_id,
                 'name' => $city->name,
             ];
         });
@@ -59,18 +58,13 @@ class SpotController extends Controller
         return redirect()->route('AllSpotsPage');
     }
 
-    public function SpotEditPage($hashid)
+    public function SpotEditPage(string $public_id)
     {
-        $id = HashidsService::decode($hashid);
-        if (!$id) {
-            abort(404);
-        }
-
-        $spot = Spot::findOrFail($id);
+        $spot = Spot::wherePublicId($public_id)->firstOrFail();
 
         $spotData = [
-            'hashid' => $spot->hashid,
-            'city_id' => $spot->city ? $spot->city->hashid : null,
+            'public_id' => $spot->public_id,
+            'city_id' => $spot->city ? $spot->city->public_id : null,
             'name' => $spot->name,
             'type' => $spot->type,
             'address' => $spot->address,
@@ -82,14 +76,14 @@ class SpotController extends Controller
 
         $cities = City::all()->map(function ($city) {
             return [
-                'hashid' => $city->hashid,
+                'public_id' => $city->public_id,
                 'name' => $city->name,
             ];
         });
 
         return Inertia::render('Admin/SpotEditPage', [
             'spot' => $spotData,
-            'cities' => $cities
+            'cities' => $cities,
         ]);
     }
 
@@ -110,14 +104,10 @@ class SpotController extends Controller
         return redirect()->route('AllSpotsPage')->with('message', 'Ponto turístico atualizado com sucesso!');
     }
 
-    public function deleteSpot($hashid)
+    public function deleteSpot(string $public_id)
     {
-        $id = HashidsService::decode($hashid);
-        if (!$id) {
-            abort(404);
-        }
+        Spot::wherePublicId($public_id)->firstOrFail()->delete();
 
-        Spot::findOrFail($id)->delete();
         return back()->with('message', 'Ponto turístico excluído com sucesso!');
     }
 }

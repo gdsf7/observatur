@@ -3,16 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Publication;
-use App\Models\City;
-use App\Models\User;
+use App\Http\Requests\Admin\Research\CreateResearcherRequest;
 use App\Http\Requests\Admin\Research\PublishResearchRequest;
 use App\Http\Requests\Admin\Research\UpdateResearchRequest;
-use App\Http\Requests\Admin\Research\CreateResearcherRequest;
-use App\Services\HashidsService;
-use Inertia\Inertia;
+use App\Models\City;
+use App\Models\Publication;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
 
 class ResearchController extends Controller
 {
@@ -23,12 +22,9 @@ class ResearchController extends Controller
 
     public function approveResearcher(Request $request)
     {
-        $id = HashidsService::decode($request->id);
-        if (!$id) {
-            abort(404);
-        }
+        $public_id = $request->input('public_id');
 
-        $user = User::findOrFail($id);
+        $user = User::wherePublicId($public_id)->firstOrFail();
         $user->role = 'researcher';
         $user->save();
 
@@ -37,12 +33,9 @@ class ResearchController extends Controller
 
     public function rejectResearcher(Request $request)
     {
-        $id = HashidsService::decode($request->id);
-        if (!$id) {
-            abort(404);
-        }
+        $public_id = $request->input('public_id');
 
-        $user = User::findOrFail($id);
+        $user = User::wherePublicId($public_id)->firstOrFail();
         $user->role = 'user';
         $user->save();
 
@@ -53,7 +46,7 @@ class ResearchController extends Controller
     {
         $publications = Publication::with('city')->orderBy('created_at', 'desc')->get()->map(function ($pub) {
             return [
-                'hashid' => $pub->hashid,
+                'public_id' => $pub->public_id,
                 'title' => $pub->title,
                 'description' => $pub->description,
                 'type' => $pub->type,
@@ -62,7 +55,7 @@ class ResearchController extends Controller
                 'authors' => $pub->authors,
                 'is_featured' => $pub->is_featured,
                 'city' => $pub->city ? [
-                    'hashid' => $pub->city->hashid,
+                    'public_id' => $pub->city->public_id,
                     'name' => $pub->city->name,
                 ] : null,
             ];
@@ -70,7 +63,7 @@ class ResearchController extends Controller
 
         $researchers = User::whereIn('role', ['researcher', 'pending_researcher'])->get()->map(function ($u) {
             return [
-                'hashid' => $u->hashid,
+                'public_id' => $u->public_id,
                 'first_name' => $u->first_name,
                 'last_name' => $u->last_name,
                 'email' => $u->email,
@@ -112,7 +105,7 @@ class ResearchController extends Controller
     {
         $cities = City::all()->map(function ($city) {
             return [
-                'hashid' => $city->hashid,
+                'public_id' => $city->public_id,
                 'name' => $city->name,
             ];
         });
@@ -147,17 +140,12 @@ class ResearchController extends Controller
         return redirect()->route('AllResearchsPage')->with('message', 'Publicação cadastrada com sucesso!');
     }
 
-    public function ResearchEditPage($hashid)
+    public function ResearchEditPage(string $public_id)
     {
-        $id = HashidsService::decode($hashid);
-        if (!$id) {
-            abort(404);
-        }
-
-        $pub = Publication::findOrFail($id);
+        $pub = Publication::wherePublicId($public_id)->firstOrFail();
 
         $pubData = [
-            'hashid' => $pub->hashid,
+            'public_id' => $pub->public_id,
             'title' => $pub->title,
             'description' => $pub->description,
             'type' => $pub->type,
@@ -165,20 +153,20 @@ class ResearchController extends Controller
             'cover_image' => $pub->cover_image,
             'authors' => $pub->authors,
             'metadata' => $pub->metadata,
-            'city_id' => $pub->city ? $pub->city->hashid : null,
+            'city_id' => $pub->city ? $pub->city->public_id : null,
             'is_featured' => $pub->is_featured,
         ];
 
         $cities = City::all()->map(function ($city) {
             return [
-                'hashid' => $city->hashid,
+                'public_id' => $city->public_id,
                 'name' => $city->name,
             ];
         });
 
         return Inertia::render('Admin/ResearchEditPage', [
             'publication' => $pubData,
-            'cities' => $cities
+            'cities' => $cities,
         ]);
     }
 
@@ -215,14 +203,9 @@ class ResearchController extends Controller
         return redirect()->route('AllResearchsPage')->with('message', 'Pesquisa atualizada com sucesso!');
     }
 
-    public function deleteResearch($hashid)
+    public function deleteResearch(string $public_id)
     {
-        $id = HashidsService::decode($hashid);
-        if (!$id) {
-            abort(404);
-        }
-
-        $pub = Publication::findOrFail($id);
+        $pub = Publication::wherePublicId($public_id)->firstOrFail();
         if ($pub->file_path) {
             Storage::disk('public')->delete($pub->file_path);
         }
