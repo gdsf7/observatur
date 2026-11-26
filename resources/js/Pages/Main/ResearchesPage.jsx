@@ -34,6 +34,7 @@ export default function ResearchesPage({ publications }) {
                 title="Publicações e Pesquisas"
                 subtitle="Relatórios, boletins e estudos sobre o turismo na região da Quarta Colônia."
                 back={{ href: route("LandingPage"), label: "Voltar para a página inicial" }}
+                wide={false}
             />
 
             <div className="max-w-5xl mx-auto px-6 py-12">
