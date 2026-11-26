@@ -10,7 +10,7 @@ test('login screen can be rendered', function () {
 
 test('users can authenticate using the login screen', function () {
     $user = User::factory()->create([
-        'password' => bcrypt('password')
+        'password' => bcrypt('password'),
     ]);
 
     $response = $this->post('/login-submit', [
@@ -31,6 +31,114 @@ test('users can not authenticate with invalid password', function () {
     ]);
 
     $this->assertGuest();
+});
+
+test('an invalid password returns the credential error under the email field', function () {
+    $user = User::factory()->create();
+
+    $response = $this->from('/login')->post('/login-submit', [
+        'email' => $user->email,
+        'password' => 'wrong-password',
+    ]);
+
+    $response->assertRedirect('/login');
+    $response->assertSessionHasErrors(['email' => 'E-mail ou senha incorretos.']);
+    $this->assertGuest();
+});
+
+test('login is locked after five failed attempts per email and ip', function () {
+    $user = User::factory()->create([
+        'password' => bcrypt('password'),
+    ]);
+
+    foreach (range(1, 5) as $attempt) {
+        $this->post('/login-submit', [
+            'email' => $user->email,
+            'password' => 'wrong-password',
+        ]);
+    }
+
+    $response = $this->from('/login')->post('/login-submit', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $response->assertRedirect('/login');
+    $response->assertSessionHasErrors('email');
+    expect(session('errors')->first('email'))
+        ->toMatch('/^Muitas tentativas\. Tente de novo em \d+ segundos\.$/');
+    $this->assertGuest();
+});
+
+test('the lockout is per email, so another account can still log in from the same ip', function () {
+    $locked = User::factory()->create();
+    $other = User::factory()->create([
+        'password' => bcrypt('password'),
+    ]);
+
+    foreach (range(1, 5) as $attempt) {
+        $this->post('/login-submit', [
+            'email' => $locked->email,
+            'password' => 'wrong-password',
+        ]);
+    }
+
+    $this->post('/login-submit', [
+        'email' => $other->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertAuthenticatedAs($other);
+});
+
+test('a successful login clears the failed attempts counter', function () {
+    $user = User::factory()->create([
+        'password' => bcrypt('password'),
+    ]);
+
+    foreach (range(1, 4) as $attempt) {
+        $this->post('/login-submit', [
+            'email' => $user->email,
+            'password' => 'wrong-password',
+        ]);
+    }
+
+    $this->post('/login-submit', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+    $this->assertAuthenticatedAs($user);
+
+    $this->post('/logout');
+
+    $this->post('/login-submit', [
+        'email' => $user->email,
+        'password' => 'wrong-password',
+    ]);
+
+    $this->post('/login-submit', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertAuthenticatedAs($user);
+});
+
+test('a successful login regenerates the session id', function () {
+    $user = User::factory()->create([
+        'password' => bcrypt('password'),
+    ]);
+
+    $this->startSession();
+    $before = session()->getId();
+
+    $this->post('/login-submit', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertAuthenticatedAs($user);
+    expect(session()->getId())->not->toBe($before);
 });
 
 test('users can logout', function () {
