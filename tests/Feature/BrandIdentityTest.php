@@ -157,12 +157,36 @@ it('paints the brand screens only with tokens', function (string $file) {
 it('gives every light background a dark pair', function (string $file) {
     $source = file_get_contents(resource_path($file));
 
-    foreach (jsxStringLiterals($source) as $literal) {
-        if (preg_match('/(?<![:\w-])bg-(?:white|surface(?:-muted)?)(?![\w-])/', $literal)) {
-            expect($literal)->toContain('dark:bg-');
-        }
-    }
+    $lightBackgrounds = array_filter(
+        jsxStringLiterals($source),
+        fn (string $literal) => preg_match('/(?<![:\w-])bg-(?:white|surface(?:-muted)?)(?![\w-])/', $literal) === 1,
+    );
+
+    $unpaired = array_filter($lightBackgrounds, fn (string $literal) => ! str_contains($literal, 'dark:bg-'));
+
+    expect($unpaired)->toBe([]);
 })->with('brand screens');
+
+it('builds the landing with the shared section heading and the display font', function () {
+    $landing = file_get_contents(resource_path('js/Pages/Main/LandingPage.jsx'));
+    $heading = file_get_contents(resource_path('js/Components/Main/SectionHeading.jsx'));
+
+    expect($landing)
+        ->toContain('import SectionHeading from "@/Components/Main/SectionHeading";')
+        ->toContain('font-display')
+        ->and(substr_count($landing, '<SectionHeading'))->toBe(5)
+        ->and($heading)->toContain('font-display');
+
+    foreach (['inicio', 'observatorio', 'equipe', 'municipios', 'indicadores', 'publicacoes', 'contato'] as $section) {
+        expect($landing)->toContain("id=\"{$section}\"");
+    }
+});
+
+it('names the newsletter subtitle with a color in both themes', function () {
+    $landing = file_get_contents(resource_path('js/Pages/Main/LandingPage.jsx'));
+
+    expect($landing)->toMatch('/<p className="[^"]*text-ink-muted[^"]*dark:text-ink-dark-muted[^"]*">Inscreva-se em nossa newsletter/');
+});
 
 it('shows the Dashboard button to admins and managers only, and labels the theme toggle', function () {
     $source = file_get_contents(resource_path('js/Components/Main/TopBar.jsx'));
