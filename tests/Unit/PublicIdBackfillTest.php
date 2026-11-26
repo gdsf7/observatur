@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -57,5 +58,12 @@ it('gives every existing row its own public id without losing any row', function
             ->and($before[$table])->toBe(2)
             ->and($publicIds->filter(fn ($value) => is_string($value) && Str::isUuid($value, 7)))->toHaveCount(2)
             ->and($publicIds->unique())->toHaveCount(2);
+
+        $column = collect(Schema::getColumns($table))->firstWhere('name', 'public_id');
+        $uniqueOnPublicId = collect(Schema::getIndexes($table))
+            ->contains(fn (array $index) => $index['unique'] && $index['columns'] === ['public_id']);
+
+        expect($column['nullable'])->toBeFalse()
+            ->and($uniqueOnPublicId)->toBeTrue();
     }
 });

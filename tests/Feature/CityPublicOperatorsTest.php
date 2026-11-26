@@ -2,6 +2,7 @@
 
 use App\Models\City;
 use App\Models\Operator;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     $this->city = City::create([
@@ -57,8 +58,9 @@ it('never sends the operator CNPJ or raw id to a public page', function (string 
     $response = $this->get(route($route, ['public_id' => $this->city->public_id]));
 
     $response->assertOk();
-    foreach (publicOperators($response) as $operator) {
-        expect($operator)->not->toHaveKey('cnpj')->not->toHaveKey('id');
+    foreach (publicOperators($response) as $name => $operator) {
+        expect($operator)->not->toHaveKey('cnpj')->not->toHaveKey('id')
+            ->and($operator['public_id'])->toBe(Operator::where('name', $name)->sole()->public_id);
     }
     expect($response->getContent())
         ->not->toContain('12345678000190')
@@ -103,3 +105,11 @@ it('keeps inactive operators off the public pages', function (string $route) {
     $response->assertOk();
     expect(publicOperators($response))->not->toHaveKey('Agencia Pendente');
 })->with('public city pages');
+
+it('answers 404 to an operators page whose public id is not a uuid or points to no city', function (Closure $publicId) {
+    $this->get(route('municipio.operators', ['public_id' => $publicId()]))->assertNotFound();
+})->with([
+    'not a uuid' => [fn (): string => '!!invalid!!'],
+    'raw numeric id' => [fn (): string => (string) test()->city->id],
+    'uuid of a missing city' => [fn (): string => (string) Str::uuid7()],
+]);

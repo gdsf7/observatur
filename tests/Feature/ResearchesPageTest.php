@@ -2,6 +2,7 @@
 
 use App\Models\City;
 use App\Models\Publication;
+use Illuminate\Support\Str;
 
 function makeListedPublication(array $attributes = [], ?City $city = null): Publication
 {
@@ -142,5 +143,5 @@ it('answers 404 to a publication public id that is not a uuid or points to nothi
 })->with([
     'not a uuid' => [fn (): string => '!!invalid!!'],
     'raw numeric id' => [fn (): string => (string) Publication::first()->id],
-    'uuid of a missing publication' => [fn (): string => (string) Illuminate\Support\Str::uuid7()],
+    'uuid of a missing publication' => [fn (): string => (string) Str::uuid7()],
 ]);

@@ -8,6 +8,7 @@ use App\Models\Operator;
 use App\Models\Publication;
 use App\Models\Spot;
 use App\Models\User;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * No page sends an integer id: every record goes to the browser by its `public_id`. The check walks
@@ -88,13 +89,24 @@ it('sends no integer id to a visitor', function (Closure $url) {
 })->with('páginas públicas');
 
 it('sends no integer id to a signed-in user, auth.user included', function (Closure $url) {
-    $response = $this->actingAs($this->user)->get($url());
+    $response = $this->actingAs($this->user->fresh())->get($url());
 
     $response->assertOk();
     $props = $response->viewData('page')['props'];
     expect(numericIdViolations($props))->toBe([])
         ->and($props['auth']['user']['public_id'])->toBe($this->user->public_id)
         ->and($props['auth']['user']['first_name'])->toBe($this->user->first_name);
+
+    // Only the integer keys leave auth.user here: every other column it sent before still goes
+    // (narrowing it to what the screens use is another task).
+    $expectedKeys = collect(Schema::getColumnListing('users'))
+        ->diff(['id', 'city_id', 'password', 'remember_token'])
+        ->push('profile_photo_url')
+        ->sort()->values()->all();
+    $sentKeys = collect(array_keys($props['auth']['user']))->sort()->values()->all();
+
+    expect(array_values(array_diff($expectedKeys, $sentKeys)))->toBe([])
+        ->and(array_values(array_diff($sentKeys, $expectedKeys)))->toBe([]);
 })->with('páginas públicas');
 
 it('sends no integer id on the profile page', function () {
