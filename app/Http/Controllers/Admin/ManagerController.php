@@ -34,6 +34,7 @@ class ManagerController extends Controller
 
     public function ManagerCreatePage(): Response
     {
+        // Every registered city, as the other panel forms offer (City::all()); no is_quarta_colonia cut.
         $cities = City::orderBy('name')->get()->map(fn (City $city) => [
             'public_id' => $city->public_id,
             'name' => $city->name,

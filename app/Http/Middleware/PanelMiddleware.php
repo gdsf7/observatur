@@ -21,9 +21,7 @@ class PanelMiddleware
             return redirect()->route('login');
         }
 
-        $user = auth()->user();
-
-        if (! $user->isAdmin() && ! $user->isManager()) {
+        if (! auth()->user()->canUsePanel()) {
             abort(403, 'Acesso não autorizado.');
         }
 

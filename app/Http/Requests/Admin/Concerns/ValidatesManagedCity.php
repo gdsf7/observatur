@@ -24,8 +24,6 @@ trait ValidatesManagedCity
 
     protected function actsInThePanel(): bool
     {
-        $user = $this->user();
-
-        return $user !== null && ($user->isAdmin() || $user->isManager());
+        return $this->user()?->canUsePanel() === true;
     }
 }

@@ -32,8 +32,8 @@ class City extends Model
     ];
 
     /**
-     * As cidades em que o usuário pode cadastrar no painel: todas para o admin, só a dele para o
-     * gestor, nenhuma para os outros papéis.
+     * The cities a user may save records in on the panel: every city for the admin, only theirs
+     * for a manager, none for any other role.
      *
      * @param  Builder<static>  $query
      * @return Builder<static>

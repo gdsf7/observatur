@@ -84,7 +84,7 @@ class User extends Authenticatable
     }
 
     /**
-     * O super admin: o painel inteiro, as sincronizações e o cadastro de gestores.
+     * The super admin: the whole panel, the syncs and registering city managers.
      */
     public function isAdmin(): bool
     {
@@ -92,8 +92,8 @@ class User extends Authenticatable
     }
 
     /**
-     * O gestor de um município: o painel recortado pela cidade dele. Sem cidade (a cidade foi
-     * apagada), não é gestor de nada.
+     * A city manager: the panel cut to their city. Without a city (the city was deleted) they
+     * manage nothing.
      */
     public function isManager(): bool
     {
@@ -101,8 +101,8 @@ class User extends Authenticatable
     }
 
     /**
-     * Se o usuário pode gravar um registro na cidade dada: o admin em qualquer uma (inclusive
-     * nenhuma), o gestor só na dele, os outros papéis em nenhuma.
+     * Whether the user may save a record in the given city: the admin in any (or none), a
+     * manager only in theirs, any other role in none.
      */
     public function canManageCity(?int $cityId): bool
     {
@@ -111,6 +111,14 @@ class User extends Authenticatable
         }
 
         return $this->isManager() && $cityId !== null && $cityId === (int) $this->city_id;
+    }
+
+    /**
+     * Whether the user enters the shared admin panel: the admin and a manager with a city.
+     */
+    public function canUsePanel(): bool
+    {
+        return $this->isAdmin() || $this->isManager();
     }
 
     public function subscriber(): HasOne

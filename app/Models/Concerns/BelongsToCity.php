@@ -6,11 +6,11 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Recorte por município para um model com `city_id`: o que o painel deixa cada papel ver e mexer.
+ * City cut for a model with `city_id`: what the panel lets each role see and change.
  *
- * O admin (o super) atravessa o recorte; o gestor (`manager` com cidade) fica só com os registros da
- * cidade dele; qualquer outro usuário não acha nada. O recorte fecha, nunca abre: um papel novo cai
- * no "nada" até alguém decidir o contrário aqui.
+ * The admin (the super) crosses the cut; a manager with a city keeps only the records of their
+ * city; any other user finds nothing. The cut closes, never opens: a new role falls into "nothing"
+ * until someone decides otherwise here.
  */
 trait BelongsToCity
 {
