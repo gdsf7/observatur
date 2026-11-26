@@ -45,3 +45,9 @@ it('falls back to the app name when the server-side render is off', function () 
     expect(substr_count($html, '<title'))->toBe(1)
         ->and($html)->toContain('<title inertia>'.e(config('app.name')).'</title>');
 });
+
+it('names a page without its own title after the app alone, on the server and in the browser', function (string $entry) {
+    $source = file_get_contents(resource_path("js/{$entry}"));
+
+    expect($source)->toContain('title: (title) => (title ? `${title} - ${appName}` : appName),');
+})->with(['app.jsx', 'ssr.jsx']);
