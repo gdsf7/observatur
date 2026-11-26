@@ -20,4 +20,7 @@ it('reads and sends only the public id in the admin screens', function (string $
     'TourismProviderEditPage',
     'AllResearchsPage',
     'ResearchEditPage',
+    'AllEventsPage',
+    'EventCreatePage',
+    'EventEditPage',
 ]);

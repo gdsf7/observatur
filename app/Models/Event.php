@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCity;
 use App\Models\Concerns\HasPublicId;
 use Illuminate\Database\Eloquent\Model;
 
 class Event extends Model
 {
-    use HasPublicId;
+    use BelongsToCity, HasPublicId;
 
     /**
      * The integer keys never leave the server: the record goes out by its `public_id`.

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\City;
+use App\Models\Event;
 use App\Models\Operator;
 use App\Models\Publication;
 use App\Models\Spot;
@@ -45,6 +46,10 @@ beforeEach(function () {
             'title' => 'Boletim '.$city->name, 'description' => 'Resumo', 'type' => 'Boletim',
             'file_path' => 'publications/b.pdf', 'city_id' => $city->id,
         ]);
+        Event::create([
+            'city_id' => $city->id, 'name' => 'Festa '.$city->name, 'start_date' => '2026-12-05',
+            'end_date' => '2026-12-07', 'local' => 'Praça',
+        ]);
     }
     Publication::create([
         'title' => 'Boletim regional', 'description' => 'Resumo', 'type' => 'Boletim',
@@ -56,6 +61,7 @@ test('the admin crosses the city cut', function () {
     expect(Spot::managedBy($this->admin)->count())->toBe(2)
         ->and(Operator::managedBy($this->admin)->count())->toBe(2)
         ->and(Publication::managedBy($this->admin)->count())->toBe(3)
+        ->and(Event::managedBy($this->admin)->count())->toBe(2)
         ->and(City::manageableBy($this->admin)->count())->toBe(2)
         ->and($this->admin->canManageCity($this->cityA->id))->toBeTrue()
         ->and($this->admin->canManageCity($this->cityB->id))->toBeTrue()
@@ -67,6 +73,7 @@ test('a city manager stays inside their city', function () {
     expect(Spot::managedBy($this->managerA)->pluck('name')->all())->toBe(['Ponto Agudo'])
         ->and(Operator::managedBy($this->managerA)->pluck('name')->all())->toBe(['Prestador Agudo'])
         ->and(Publication::managedBy($this->managerA)->pluck('title')->all())->toBe(['Boletim Agudo'])
+        ->and(Event::managedBy($this->managerA)->pluck('name')->all())->toBe(['Festa Agudo'])
         ->and(City::manageableBy($this->managerA)->pluck('name')->all())->toBe(['Agudo'])
         ->and($this->managerA->canManageCity($this->cityA->id))->toBeTrue()
         ->and($this->managerA->canManageCity($this->cityB->id))->toBeFalse()
@@ -80,6 +87,7 @@ test('a manager without a city and a common user find nothing', function (string
     expect(Spot::managedBy($user)->count())->toBe(0)
         ->and(Operator::managedBy($user)->count())->toBe(0)
         ->and(Publication::managedBy($user)->count())->toBe(0)
+        ->and(Event::managedBy($user)->count())->toBe(0)
         ->and(City::manageableBy($user)->count())->toBe(0)
         ->and($user->canManageCity($this->cityA->id))->toBeFalse()
         ->and($user->canManageCity($this->cityB->id))->toBeFalse()

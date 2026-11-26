@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DataSyncController;
+use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\ManagerController;
 use App\Http\Controllers\Admin\ResearchController;
 use App\Http\Controllers\Admin\SpotController;
@@ -72,6 +73,12 @@ Route::middleware(['auth', 'panel'])->group(function () {
     Route::get('/admin/spot/edit/{public_id}', [SpotController::class, 'SpotEditPage'])->name('SpotEditPage');
     Route::post('/admin/spot/edit', [SpotController::class, 'editSpot'])->name('editSpot');
     Route::delete('/admin/spot/delete/{public_id}', [SpotController::class, 'deleteSpot'])->name('deleteSpot');
+    Route::get('/admin/event/all', [EventController::class, 'AllEventsPage'])->name('AllEventsPage');
+    Route::get('/admin/event/create', [EventController::class, 'EventCreatePage'])->name('EventCreatePage');
+    Route::post('/admin/event/create-post', [EventController::class, 'createEvent'])->name('createEvent');
+    Route::get('/admin/event/edit/{public_id}', [EventController::class, 'EventEditPage'])->name('EventEditPage');
+    Route::post('/admin/event/edit', [EventController::class, 'editEvent'])->name('editEvent');
+    Route::delete('/admin/event/delete/{public_id}', [EventController::class, 'deleteEvent'])->name('deleteEvent');
     Route::get('/admin/research/edit/{public_id}', [ResearchController::class, 'ResearchEditPage'])->name('ResearchEditPage');
     Route::post('/admin/research/edit', [ResearchController::class, 'editResearch'])->name('editResearch');
     Route::delete('/admin/research/delete/{public_id}', [ResearchController::class, 'deleteResearch'])->name('deleteResearch');
