@@ -364,6 +364,10 @@ dataset('admin screens', [
     'all researchs' => ['js/Pages/Admin/AllResearchsPage.jsx'],
     'all managers' => ['js/Pages/Admin/AllManagersPage.jsx'],
     'all events' => ['js/Pages/Admin/AllEventsPage.jsx'],
+    'spot create' => ['js/Pages/Admin/SpotCreatePage.jsx'],
+    'spot edit' => ['js/Pages/Admin/SpotEditPage.jsx'],
+    'provider create' => ['js/Pages/Admin/TourismProviderCreatePage.jsx'],
+    'provider edit' => ['js/Pages/Admin/TourismProviderEditPage.jsx'],
 ]);
 
 it('paints the admin panel only with tokens and status colors', function (string $file) {
@@ -449,6 +453,10 @@ it('sends every admin form through the shared submit button', function (string $
     'js/Pages/Admin/IbgeDataPage.jsx',
     'js/Pages/Admin/CadasturDataPage.jsx',
     'js/Pages/Admin/CagedDataPage.jsx',
+    'js/Pages/Admin/SpotCreatePage.jsx',
+    'js/Pages/Admin/SpotEditPage.jsx',
+    'js/Pages/Admin/TourismProviderCreatePage.jsx',
+    'js/Pages/Admin/TourismProviderEditPage.jsx',
 ]);
 
 it('renders the admin screens in the brand style', function (string $routeName, string $component) {
@@ -467,4 +475,30 @@ it('renders the admin screens in the brand style', function (string $routeName, 
     'researchs' => ['AllResearchsPage', 'Admin/AllResearchsPage'],
     'managers' => ['AllManagersPage', 'Admin/AllManagersPage'],
     'events' => ['AllEventsPage', 'Admin/AllEventsPage'],
+    'spot create' => ['SpotCreatePage', 'Admin/SpotCreatePage'],
+    'provider create' => ['CreateTourismProviderPage', 'Admin/TourismProviderCreatePage'],
+]);
+
+it('labels every admin form field through the shared field', function (string $file) {
+    expect(file_get_contents(resource_path($file)))->toContain('<Field');
+})->with([
+    'js/Pages/Admin/SpotCreatePage.jsx',
+    'js/Pages/Admin/SpotEditPage.jsx',
+    'js/Pages/Admin/TourismProviderCreatePage.jsx',
+    'js/Pages/Admin/TourismProviderEditPage.jsx',
+]);
+
+it('sends the admin create and edit screens back to their list by a fixed link', function (string $file, string $origin) {
+    $source = file_get_contents(resource_path("js/Pages/Admin/{$file}.jsx"));
+
+    expect($source)
+        ->toContain('<PageHeader')
+        ->toContain("back={{ href: {$origin}")
+        ->not->toContain('history')
+        ->not->toContain('navigate(-1)');
+})->with([
+    ['SpotCreatePage', "route('AllSpotsPage')"],
+    ['SpotEditPage', "route('AllSpotsPage')"],
+    ['TourismProviderCreatePage', "route('AllTourismProvidersPage')"],
+    ['TourismProviderEditPage', "route('AllTourismProvidersPage')"],
 ]);
