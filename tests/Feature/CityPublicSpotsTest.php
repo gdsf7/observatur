@@ -64,7 +64,10 @@ it('identifies each spot of the public city page by its hashid', function () {
 it('keys the map markers of the city page by the spot hashid, never by its id', function () {
     $source = file_get_contents(resource_path('js/Pages/Main/CityPage.jsx'));
 
-    expect($source)
-        ->not->toContain('s.id')
-        ->not->toContain('spot.id');
+    // The spot markers are built from city.spots; without an id in the prop, a key read from it
+    // would be "s-undefined" for every spot.
+    preg_match('/city\.spots[^\n]*key:\s*`s-\$\{(\w+)\.(\w+)\}`/', $source, $markerKey);
+
+    expect($markerKey)->not->toBeEmpty()
+        ->and($markerKey[2])->toBe('hashid');
 });
