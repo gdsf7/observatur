@@ -1,17 +1,18 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DataSyncController;
+use App\Http\Controllers\Admin\ResearchController;
+use App\Http\Controllers\Admin\SpotController;
+use App\Http\Controllers\Admin\TourismProviderController;
+use App\Http\Controllers\API\CadasturController;
+use App\Http\Controllers\API\IbgeController;
 use App\Http\Controllers\NewAuth\LoginController;
 use App\Http\Controllers\NewAuth\LoginOrRegisterController;
 use App\Http\Controllers\NewAuth\RegisterController;
-use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\SpotController;
-use App\Http\Controllers\Admin\TourismProviderController;
-use App\Http\Controllers\Admin\ResearchController;
-use App\Http\Controllers\Admin\DataSyncController;
-use App\Http\Controllers\API\CadasturController;
-use App\Http\Controllers\API\IbgeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Welcome\Maincontroller;
+use App\Http\Controllers\Welcome\NewsletterController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -33,6 +34,10 @@ Route::get('/register', [LoginOrRegisterController::class, 'RegisterPage'])->nam
 Route::post('/login-submit', [LoginController::class, 'LoginSubmit'])->name('loginSubmit');
 Route::post('/register-submit', [RegisterController::class, 'RegisterSubmit'])->name('registerSubmit');
 Route::post('/logout', [LoginController::class, 'LogoutSubmit'])->name('logout');
+
+Route::post('/newsletter', [NewsletterController::class, 'subscribe'])
+    ->middleware('throttle:newsletter')
+    ->name('newsletter.subscribe');
 
 Route::get('/municipio/{hashid}', [Maincontroller::class, 'MunicipioPage'])->name('municipio');
 Route::get('/municipio/{hashid}/operadores', [Maincontroller::class, 'MunicipioOperatorsPage'])->name('municipio.operators');

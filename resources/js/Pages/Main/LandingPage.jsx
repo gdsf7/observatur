@@ -1,5 +1,5 @@
 import TopBar from "@/Components/Main/TopBar";
-import { Link, usePage } from "@inertiajs/react";
+import { Link, useForm, usePage } from "@inertiajs/react";
 import { useState, useEffect } from "react";
 import {
     ArrowDown, CheckCircle2, MapPin, Users, User,
@@ -47,7 +47,17 @@ const Silhouette = ({ name }) => {
 
 export default function LandingPage({ cities, publications, researchers, stats }) {
     const { user } = usePage().props.auth;
+    const { flash } = usePage().props;
+    const newsletter = useForm({ email: '' });
     const indicators = buildIndicators(stats);
+
+    const submitNewsletter = (e) => {
+        e.preventDefault();
+        newsletter.post(route('newsletter.subscribe'), {
+            preserveScroll: true,
+            onSuccess: () => newsletter.reset('email'),
+        });
+    };
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
     const bannerSlides = [
@@ -290,17 +300,31 @@ export default function LandingPage({ cities, publications, researchers, stats }
                 <div className="max-w-5xl mx-auto bg-white dark:bg-gray-700 rounded-2xl p-10 text-center shadow-sm border border-gray-100 dark:border-gray-600">
                     <h3 className="text-2xl font-bold mb-2 text-gray-900 dark:text-white">Quer receber nossas publicações?</h3>
                     <p className="text-gray-550 dark:text-gray-350 mb-8">Inscreva-se em nossa newsletter para receber boletins informativos e relatórios em primeira mão</p>
-                    <form className="flex flex-col sm:flex-row justify-center max-w-lg mx-auto gap-3">
+                    <form onSubmit={submitNewsletter} className="flex flex-col sm:flex-row justify-center max-w-lg mx-auto gap-3">
                         <input
                             type="email"
+                            name="email"
+                            aria-label="Seu e-mail"
                             placeholder="seu@email.com"
+                            value={newsletter.data.email}
+                            onChange={(e) => newsletter.setData('email', e.target.value)}
                             className="flex-grow px-4 py-3 rounded border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#cf5c2a]"
                             required
                         />
-                        <button type="submit" className="px-6 py-3 bg-[#cf5c2a] hover:bg-[#b34d20] text-white rounded font-medium transition duration-300">
-                            Inscrever-se
+                        <button
+                            type="submit"
+                            disabled={newsletter.processing}
+                            className="px-6 py-3 bg-[#cf5c2a] hover:bg-[#b34d20] text-white rounded font-medium transition duration-300 disabled:opacity-60"
+                        >
+                            {newsletter.processing ? 'Enviando...' : 'Inscrever-se'}
                         </button>
                     </form>
+                    {newsletter.errors.email && (
+                        <p className="mt-3 text-sm text-red-600 dark:text-red-400">{newsletter.errors.email}</p>
+                    )}
+                    {flash?.success && (
+                        <p role="status" className="mt-3 text-sm font-medium text-green-700 dark:text-green-400">{flash.success}</p>
+                    )}
                 </div>
             </section>
 
