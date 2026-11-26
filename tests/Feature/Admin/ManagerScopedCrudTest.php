@@ -147,6 +147,44 @@ test('the admin still edits and deletes a spot of any city', function () {
     expect($cities)->toHaveCount(2);
 });
 
+test('the admin does every manager-refused case with city B', function () {
+    $spots = $this->actingAs($this->admin)->get(route('AllSpotsPage'))->viewData('page')['props']['spots'];
+    $providers = $this->actingAs($this->admin)->get(route('AllTourismProvidersPage'))->viewData('page')['props']['providers'];
+    expect(collect($spots)->pluck('name')->sort()->values()->all())->toBe(['Cascata de Agudo', 'Morro de Ivorá'])
+        ->and(collect($providers)->pluck('name')->sort()->values()->all())->toBe(['Agência Agudo', 'Agência Ivorá']);
+
+    foreach ([
+        route('SpotEditPage', ['public_id' => $this->spotB->public_id]),
+        route('EditTourismProviderPage', ['public_id' => $this->operatorB->public_id]),
+    ] as $page) {
+        expect($this->actingAs($this->admin)->get($page)->assertOk()->viewData('page')['props']['cities'])->toHaveCount(2);
+    }
+
+    $this->actingAs($this->admin)->post(route('createSpot'), spotPayload($this->cityB, ['name' => 'Ponto do admin em B']))
+        ->assertRedirect(route('AllSpotsPage'));
+    $this->actingAs($this->admin)->post(route('createTourismProvider'), operatorPayload($this->cityB, ['name' => 'Prestador do admin em B']))
+        ->assertRedirect(route('AllTourismProvidersPage'));
+    expect(Spot::where('name', 'Ponto do admin em B')->value('city_id'))->toBe($this->cityB->id)
+        ->and(Operator::where('name', 'Prestador do admin em B')->value('city_id'))->toBe($this->cityB->id);
+
+    $this->actingAs($this->admin)->post(route('editSpot'), spotPayload($this->cityB, [
+        'public_id' => $this->spotB->public_id, 'name' => 'Ponto B editado',
+    ]))->assertRedirect(route('AllSpotsPage'));
+    $this->actingAs($this->admin)->post(route('editTourismProvider'), operatorPayload($this->cityB, [
+        'public_id' => $this->operatorB->public_id, 'name' => 'Prestador B editado',
+    ]))->assertRedirect(route('AllTourismProvidersPage'));
+    expect($this->spotB->fresh()->name)->toBe('Ponto B editado')
+        ->and($this->operatorB->fresh()->name)->toBe('Prestador B editado');
+
+    $this->actingAs($this->admin)->post(route('rejectTourismProvider'), ['public_id' => $this->operatorB->public_id])->assertRedirect();
+    expect((bool) $this->operatorB->fresh()->is_active)->toBeFalse();
+    $this->actingAs($this->admin)->post(route('approveTourismProvider'), ['public_id' => $this->operatorB->public_id])->assertRedirect();
+    expect((bool) $this->operatorB->fresh()->is_active)->toBeTrue();
+    $this->actingAs($this->admin)->post(route('hideTourismProvider'), ['public_id' => $this->operatorB->public_id])->assertRedirect();
+    $this->actingAs($this->admin)->post(route('showTourismProvider'), ['public_id' => $this->operatorB->public_id])->assertRedirect();
+    expect((bool) $this->operatorB->fresh()->show)->toBeTrue();
+});
+
 // --- Operators ---------------------------------------------------------------------------------
 
 test('the manager lists only the operators of their city, and another city operator does not exist', function () {

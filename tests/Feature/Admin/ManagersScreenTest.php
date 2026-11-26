@@ -69,6 +69,15 @@ test('the admin registers a manager for a city', function () {
     expect($created->role)->toBe('manager')
         ->and($created->city_id)->toBe($this->cityA->id)
         ->and($created->isManager())->toBeTrue();
+
+    $managers = $this->actingAs($this->admin)->get(route('AllManagersPage'))->viewData('page')['props']['managers'];
+    expect(collect($managers)->firstWhere('email', 'carla@example.com'))->toBe([
+        'public_id' => $created->public_id,
+        'first_name' => 'Carla',
+        'last_name' => 'Nova',
+        'email' => 'carla@example.com',
+        'city' => ['public_id' => $this->cityA->public_id, 'name' => 'Agudo'],
+    ]);
 });
 
 test('the manager form refuses a bad field and creates nothing', function (array $override, string $field) {
