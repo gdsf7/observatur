@@ -100,11 +100,13 @@ export default function ProfilePage({ user }) {
                             <div className="border-t border-gray-100 pt-4 mt-4">
                                 <span className={`inline-flex px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
                                     user.role === 'admin' ? 'bg-purple-100 text-purple-700' :
+                                    user.role === 'manager' ? 'bg-orange-100 text-orange-700' :
                                     user.role === 'researcher' ? 'bg-green-100 text-green-700' :
                                     user.role === 'pending_researcher' ? 'bg-yellow-100 text-yellow-700' :
                                     'bg-blue-100 text-blue-700'
                                 }`}>
                                     {user.role === 'admin' ? 'Administrador' :
+                                     user.role === 'manager' ? 'Gestor municipal' :
                                      user.role === 'researcher' ? 'Pesquisador' :
                                      user.role === 'pending_researcher' ? 'Pendente Aprovação' :
                                      'Usuário Comum'}

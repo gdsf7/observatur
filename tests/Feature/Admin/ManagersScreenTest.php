@@ -93,3 +93,42 @@ test('a manager and a common user never reach the managers screen', function (st
 
     expect(User::where('email', 'carla@example.com')->exists())->toBeFalse();
 })->with(['manager', 'user']);
+
+// --- What the screens read to adapt to the role (step 7) ------------------------------------------
+
+test('the manager dashboard tells the screens it is a manager and hides the cards with no city', function () {
+    $props = $this->actingAs($this->manager)->get(route('AdminDashboardPage'))->assertOk()->viewData('page')['props'];
+
+    expect($props['auth']['user']['role'])->toBe('manager')
+        ->and($props['stats']['users'])->toBeNull()
+        ->and($props['stats']['synced_records'])->toBeNull();
+});
+
+test('the sidebar keeps the external data screens and the managers screen for the admin', function () {
+    $source = file_get_contents(resource_path('js/Components/Admin/Sidebar.jsx'));
+
+    preg_match_all("/\\{ name: '([^']+)', superOnly: true/", $source, $superOnly);
+
+    expect($superOnly[1])->toBe(['Dados IBGE', 'Dados CADASTUR', 'Dados CAGED', 'Gestores'])
+        ->and($source)->toContain("props.auth?.user?.role === 'admin'")
+        ->toContain('navItems.filter((item) => isAdmin || !item.superOnly)');
+});
+
+test('only the admin sees the link to register a researcher', function () {
+    $source = file_get_contents(resource_path('js/Pages/Admin/AllResearchsPage.jsx'));
+
+    expect($source)->toContain("usePage().props.auth?.user?.role === 'admin'")
+        ->toMatch("/\\{isAdmin && \\(\\s*<div[^>]*>\\s*<Link\\s+href=\\{route\\('CreateResearcherPage'\\)\\}/");
+});
+
+test('the publication forms send and show the city', function (string $page, string $initial) {
+    $source = file_get_contents(resource_path("js/Pages/Admin/{$page}.jsx"));
+
+    expect($source)->toContain($initial)
+        ->toContain('cities.map(city =>')
+        ->toContain("setData('city_id', e.target.value)")
+        ->toContain('{errors.city_id &&');
+})->with([
+    'publish' => ['ResearchPublishPage', "city_id: '',"],
+    'edit' => ['ResearchEditPage', "city_id: publication.city_id || '',"],
+]);
