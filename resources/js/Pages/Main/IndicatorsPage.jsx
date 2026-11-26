@@ -11,7 +11,7 @@ export default function IndicatorsPage() {
             <div className="max-w-3xl mx-auto px-6 pt-32 pb-16">
                 <Link
                     href={route('LandingPage')}
-                    className="inline-flex items-center gap-2 text-gray-500 hover:text-[#cf5c2a] dark:text-gray-400 dark:hover:text-orange-400 transition mb-8 font-medium"
+                    className="inline-flex items-center gap-2 text-gray-600 hover:text-[#cf5c2a] dark:text-gray-400 dark:hover:text-orange-400 transition mb-8 font-medium"
                 >
                     <ArrowLeft size={20} />
                     Voltar para a página inicial

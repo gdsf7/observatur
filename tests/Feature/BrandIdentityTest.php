@@ -196,3 +196,13 @@ it('shows the Dashboard button to admins and managers only, and labels the theme
         ->toContain("(user.role === 'admin' || user.role === 'manager') &&")
         ->toMatch('/onClick=\{toggleTheme\}[\s\S]{0,400}aria-label=/');
 });
+
+it('gives the "Voltar" links a readable gray', function (string $file) {
+    $source = file_get_contents(resource_path($file));
+
+    expect($source)->toMatch('/className="[^"]*text-gray-600[^"]*"\s*>\s*<ArrowLeft/')
+        ->and($source)->not->toMatch('/className="[^"]*text-gray-500[^"]*"\s*>\s*<ArrowLeft/');
+})->with([
+    'indicators' => ['js/Pages/Main/IndicatorsPage.jsx'],
+    'city operators' => ['js/Pages/Main/CityOperatorsPage.jsx'],
+]);
