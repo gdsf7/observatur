@@ -1,0 +1,97 @@
+<?php
+
+use App\Models\City;
+use App\Models\Operator;
+use App\Models\Publication;
+use App\Models\Spot;
+
+function makeLandingCity(string $name, bool $isQuartaColonia): City
+{
+    return City::create([
+        'name' => $name,
+        'codigo_ibge' => (string) random_int(4300000, 4399999),
+        'is_quarta_colonia' => $isQuartaColonia,
+        'population' => 10000,
+        'region' => $isQuartaColonia ? 'Quarta Colônia' : 'Central',
+        'populational_growth' => 0.5,
+        'populational_density' => 20.0,
+        'area' => 300.0,
+    ]);
+}
+
+function makeLandingSpot(City $city, bool $show = true): Spot
+{
+    return Spot::create([
+        'city_id' => $city->id,
+        'name' => 'Ponto turístico',
+        'type' => 'Natural',
+        'address' => 'Rua A, 1',
+        'lat' => '-29.6',
+        'lng' => '-53.2',
+        'show' => $show,
+    ]);
+}
+
+function makeLandingOperator(City $city, bool $isActive = true, bool $show = true): Operator
+{
+    return Operator::create([
+        'city_id' => $city->id,
+        'name' => 'Prestador',
+        'address' => 'Rua B, 2',
+        'type' => 'Hospedagem',
+        'is_active' => $isActive,
+        'show' => $show,
+    ]);
+}
+
+it('shows the counts the database knows, scoped to the Quarta Colônia', function () {
+    $agudo = makeLandingCity('Agudo', true);
+    makeLandingCity('Ivorá', true);
+    $santaMaria = makeLandingCity('Santa Maria', false);
+
+    makeLandingSpot($agudo);
+    makeLandingSpot($agudo, show: false);
+    makeLandingSpot($santaMaria);
+
+    makeLandingOperator($agudo);
+    makeLandingOperator($agudo, show: false);
+    makeLandingOperator($agudo, isActive: false);
+    makeLandingOperator($santaMaria);
+
+    Publication::create(['title' => 'Boletim 1', 'description' => 'Resumo']);
+    Publication::create(['title' => 'Boletim 2', 'description' => 'Resumo']);
+
+    $response = $this->get(route('LandingPage'));
+
+    $response->assertOk();
+    $page = $response->viewData('page');
+    expect($page['component'])->toBe('Main/LandingPage');
+    expect($page['props']['stats'])->toBe([
+        'cities' => 2,
+        'spots' => 2,
+        'operators' => 2,
+        'publications' => 2,
+    ]);
+});
+
+it('shows zero counts on an empty database without breaking', function () {
+    $response = $this->get(route('LandingPage'));
+
+    $response->assertOk();
+    expect($response->viewData('page')['props']['stats'])->toBe([
+        'cities' => 0,
+        'spots' => 0,
+        'operators' => 0,
+        'publications' => 0,
+    ]);
+});
+
+it('ships no hardcoded indicator values on the home page', function () {
+    $component = file_get_contents(resource_path('js/Pages/Main/LandingPage.jsx'));
+
+    expect($component)
+        ->not->toContain('2.5M+')
+        ->not->toContain('+18%')
+        ->not->toContain('150+')
+        ->not->toContain('500+');
+});
