@@ -116,6 +116,7 @@ class Maincontroller extends Controller
                 'public_id' => $spot->public_id,
                 'name' => $spot->name,
                 'type' => $spot->type,
+                'external_link' => $spot->external_link,
                 'show' => (bool) $spot->show,
                 'address' => $spot->show ? $spot->address : null,
                 'lat' => $spot->show ? $spot->lat : null,
