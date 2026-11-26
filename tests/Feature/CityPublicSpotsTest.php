@@ -2,6 +2,7 @@
 
 use App\Models\City;
 use App\Models\Spot;
+use App\Services\HashidsService;
 
 beforeEach(function () {
     $this->city = City::create([
@@ -51,6 +52,14 @@ it('never sends a raw numeric id in the spots of the public city page', function
             ->toHaveKey('hashid');
     }
 });
+
+it('answers 404 to a city hashid that does not decode or points to no city', function (Closure $hashid) {
+    $this->get(route('municipio', ['hashid' => $hashid()]))->assertNotFound();
+})->with([
+    'not a hashid' => [fn (): string => '!!invalid!!'],
+    'raw numeric id' => [fn (): string => (string) test()->city->id],
+    'hashid of a missing city' => [fn (): string => HashidsService::encode(999999)],
+]);
 
 it('identifies each spot of the public city page by its hashid', function () {
     $response = $this->get(route('municipio', ['hashid' => $this->city->hashid]));
