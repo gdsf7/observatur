@@ -155,6 +155,8 @@ dataset('brand screens', [
     'register' => ['js/Pages/NewAuth/Register.jsx'],
     'city page' => ['js/Pages/Main/CityPage.jsx'],
     'city operators' => ['js/Pages/Main/CityOperatorsPage.jsx'],
+    'researches' => ['js/Pages/Main/ResearchesPage.jsx'],
+    'pagination' => ['js/Components/Main/Pagination.jsx'],
 ]);
 
 it('paints the brand screens only with tokens', function (string $file) {
@@ -179,6 +181,8 @@ dataset('lucide-only screens', [
     'register' => ['js/Pages/NewAuth/Register.jsx'],
     'city page' => ['js/Pages/Main/CityPage.jsx'],
     'city operators' => ['js/Pages/Main/CityOperatorsPage.jsx'],
+    'researches' => ['js/Pages/Main/ResearchesPage.jsx'],
+    'pagination' => ['js/Components/Main/Pagination.jsx'],
 ]);
 
 it('draws the icons of the brand screens only with Lucide', function (string $file) {
@@ -334,4 +338,5 @@ it('sends the inner pages back to a fixed origin with the shared "Voltar" link',
         ->not->toContain('<ArrowLeft');
 })->with([
     'city operators' => ['js/Pages/Main/CityOperatorsPage.jsx', '<PageBanner', "back={{ href: route('municipio'"],
+    'researches' => ['js/Pages/Main/ResearchesPage.jsx', '<PageBanner', 'back={{ href: route("LandingPage")'],
 ]);
