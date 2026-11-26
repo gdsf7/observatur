@@ -75,7 +75,7 @@ export default function TopBar() {
                         <button
                             type="button"
                             onClick={toggleTheme}
-                            className="p-2 text-primary dark:text-primary-200 hover:bg-primary-50 dark:hover:bg-surface-dark-raised rounded-xl transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                            className="p-3 md:p-2 text-primary dark:text-primary-200 hover:bg-primary-50 dark:hover:bg-surface-dark-raised rounded-xl transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                             title="Alternar tema"
                             aria-label={theme === 'light' ? 'Ativar tema escuro' : 'Ativar tema claro'}
                         >
@@ -102,7 +102,7 @@ export default function TopBar() {
                                     href={route('logout')}
                                     method="post"
                                     as="button"
-                                    className="px-3 py-2 rounded-xl font-semibold text-sm text-secondary hover:bg-secondary-50 dark:text-secondary-300 dark:hover:bg-surface-dark-raised transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                                    className="px-3 py-3 md:py-2 rounded-xl font-semibold text-sm text-secondary hover:bg-secondary-50 dark:text-secondary-300 dark:hover:bg-surface-dark-raised transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                                 >
                                     Sair
                                 </Link>

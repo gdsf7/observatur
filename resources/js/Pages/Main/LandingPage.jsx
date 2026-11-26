@@ -240,7 +240,7 @@ export default function LandingPage({ cities, publications, researchers, stats }
                             <div>
                                 <h3 className="font-display text-2xl font-bold mb-2 text-primary dark:text-ink-dark group-hover:text-accent-700 dark:group-hover:text-accent-300 transition duration-200">{city.name}</h3>
                                 <div className="flex items-center text-ink-muted dark:text-ink-dark-muted text-sm font-medium">
-                                    <MapPin className="w-4 h-4 mr-1 text-accent" />
+                                    <MapPin className="w-4 h-4 mr-1 text-accent" aria-hidden="true" />
                                     <span>{city.region}</span>
                                 </div>
                             </div>
@@ -372,21 +372,21 @@ export default function LandingPage({ cities, publications, researchers, stats }
                         <h4 className="font-display text-white font-bold text-lg mb-6">Contato</h4>
                         <div className="space-y-4">
                             <div className="flex items-start gap-3">
-                                <Phone className="w-5 h-5 text-accent flex-shrink-0" />
+                                <Phone className="w-5 h-5 text-accent flex-shrink-0" aria-hidden="true" />
                                 <div>
                                     <div className="text-primary-100 font-semibold">Telefone</div>
                                     <div>(55) 9.9924-6004</div>
                                 </div>
                             </div>
                             <div className="flex items-start gap-3">
-                                <Mail className="w-5 h-5 text-accent flex-shrink-0" />
+                                <Mail className="w-5 h-5 text-accent flex-shrink-0" aria-hidden="true" />
                                 <div>
                                     <div className="text-primary-100 font-semibold">Email</div>
                                     <div>raquel.lunardi@iffarroupilha.edu.br</div>
                                 </div>
                             </div>
                             <div className="flex items-start gap-3">
-                                <Map className="w-5 h-5 text-accent flex-shrink-0" />
+                                <Map className="w-5 h-5 text-accent flex-shrink-0" aria-hidden="true" />
                                 <div>
                                     <div className="text-primary-100 font-semibold">Endereço</div>
                                     <div>Alameda Santiago do Chile, 195<br />Santa Maria, RS</div>
@@ -398,13 +398,13 @@ export default function LandingPage({ cities, publications, researchers, stats }
                     <div>
                         <h4 className="font-display text-white font-bold text-lg mb-6">Redes Sociais</h4>
                         <div className="flex gap-3 mb-4">
-                            <a href="#" aria-label="Facebook" className="w-10 h-10 bg-primary-900 rounded-xl flex items-center justify-center text-white hover:bg-accent-600 transition">
+                            <a href="#" aria-label="Facebook" className="w-10 h-10 bg-primary-900 rounded-xl flex items-center justify-center text-white hover:bg-accent-600 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-primary-950">
                                 <Facebook className="w-5 h-5" />
                             </a>
-                            <a href="#" aria-label="Instagram" className="w-10 h-10 bg-primary-900 rounded-xl flex items-center justify-center text-white hover:bg-accent-600 transition">
+                            <a href="#" aria-label="Instagram" className="w-10 h-10 bg-primary-900 rounded-xl flex items-center justify-center text-white hover:bg-accent-600 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-primary-950">
                                 <Instagram className="w-5 h-5" />
                             </a>
-                            <a href="#" aria-label="YouTube" className="w-10 h-10 bg-primary-900 rounded-xl flex items-center justify-center text-white hover:bg-accent-600 transition">
+                            <a href="#" aria-label="YouTube" className="w-10 h-10 bg-primary-900 rounded-xl flex items-center justify-center text-white hover:bg-accent-600 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-primary-950">
                                 <Youtube className="w-5 h-5" />
                             </a>
                         </div>
