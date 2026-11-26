@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DataSyncController;
+use App\Http\Controllers\Admin\ManagerController;
 use App\Http\Controllers\Admin\ResearchController;
 use App\Http\Controllers\Admin\SpotController;
 use App\Http\Controllers\Admin\TourismProviderController;
@@ -95,6 +96,10 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('/sincronizar-cadastur', [CadasturController::class, 'sync'])->name('sincronizarCadastur');
     Route::post('/admin/data/feed-cadastur', [DataSyncController::class, 'feedCitiesFromCadastur'])->name('feedCitiesFromCadastur');
     Route::post('/sincronizar-caged', [\App\Http\Controllers\API\CagedController::class, 'sync'])->name('sincronizarCaged');
+
+    Route::get('/admin/manager/all', [ManagerController::class, 'AllManagersPage'])->name('AllManagersPage');
+    Route::get('/admin/manager/create', [ManagerController::class, 'ManagerCreatePage'])->name('ManagerCreatePage');
+    Route::post('/admin/manager/create-post', [ManagerController::class, 'createManager'])->name('createManager');
 });
 
 // Route::get('/dashboard', function () {
