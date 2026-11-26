@@ -3,34 +3,34 @@
 namespace App\Http\Controllers\NewAuth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\LoginRequest;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
-    public function LoginSubmit(Request $request){
-        // dd($request->all());
-        // if(Auth::user()){
-        //     dd(Auth::user());
-        // }
+    /**
+     * Log the user in, throttled per email and IP, and renew the session.
+     */
+    public function LoginSubmit(LoginRequest $request): RedirectResponse
+    {
+        $request->authenticate();
 
-        $validatedData = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
-        ]);
+        $request->session()->regenerate();
 
-        if (Auth::attempt($validatedData)) {  
-            // Auth::login($validatedData);          
-            return redirect()->route('LandingPage');
-        }
-// djdijdi
-        return redirect()->route('login');       
+        return redirect()->route('LandingPage');
     }
 
-    public function LogoutSubmit(Request $request){
+    /**
+     * Log the user out and invalidate the session.
+     */
+    public function LogoutSubmit(Request $request): RedirectResponse
+    {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect()->route('LandingPage');
     }
 }
