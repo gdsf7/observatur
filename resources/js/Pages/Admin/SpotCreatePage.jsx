@@ -51,7 +51,7 @@ export default function SpotCreatePage({ cities }) {
                             >
                                 <option value="">Selecione a cidade</option>
                                 {cities.map(city => (
-                                    <option key={city.id} value={city.id}>{city.name}</option>
+                                    <option key={city.public_id} value={city.public_id}>{city.name}</option>
                                 ))}
                             </select>
                             {errors.city_id && <p className="text-red-500 text-sm mt-1">{errors.city_id}</p>}

@@ -4,7 +4,7 @@ import { Link } from "@inertiajs/react";
 
 export default function TourismProviderEditPage({ operator, cities }) {
     const { data, setData, post, processing, errors } = useForm({
-        id: operator.id,
+        public_id: operator.public_id,
         city_id: operator.city_id || '',
         name: operator.name || '',
         address: operator.address || '',
@@ -54,7 +54,7 @@ export default function TourismProviderEditPage({ operator, cities }) {
                             >
                                 <option value="">Selecione a cidade</option>
                                 {cities.map(city => (
-                                    <option key={city.id} value={city.id}>{city.name}</option>
+                                    <option key={city.public_id} value={city.public_id}>{city.name}</option>
                                 ))}
                             </select>
                             {errors.city_id && <p className="text-red-500 text-sm mt-1">{errors.city_id}</p>}

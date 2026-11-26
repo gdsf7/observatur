@@ -4,7 +4,7 @@ import { ArrowLeft, BookOpen } from "lucide-react";
 
 export default function ResearchEditPage({ publication }) {
     const { data, setData, post, processing, errors } = useForm({
-        id: publication.hashid,
+        public_id: publication.public_id,
         title: publication.title || '',
         description: publication.description || '',
         file: null,

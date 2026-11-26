@@ -31,7 +31,7 @@ export default function AllTourismProvidersPage({ providers }) {
                             </thead>
                             <tbody className="bg-white divide-y divide-gray-200">
                                 {providers.map((provider) => (
-                                    <tr key={provider.hashid}>
+                                    <tr key={provider.public_id}>
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <div className="text-sm font-medium text-gray-900">{provider.name}</div>
                                         </td>
@@ -57,21 +57,21 @@ export default function AllTourismProvidersPage({ providers }) {
                                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-3">
                                             <button
                                                 type="button"
-                                                onClick={() => router.post(route(provider.show ? 'hideTourismProvider' : 'showTourismProvider'), { id: provider.hashid }, { preserveScroll: true })}
+                                                onClick={() => router.post(route(provider.show ? 'hideTourismProvider' : 'showTourismProvider'), { public_id: provider.public_id }, { preserveScroll: true })}
                                                 className="text-blue-600 hover:text-blue-900"
                                             >
                                                 {provider.show ? 'Ocultar do mapa' : 'Mostrar no mapa'}
                                             </button>
                                             <button
                                                 type="button"
-                                                onClick={() => router.post(route(provider.is_active ? 'rejectTourismProvider' : 'approveTourismProvider'), { id: provider.hashid }, { preserveScroll: true })}
+                                                onClick={() => router.post(route(provider.is_active ? 'rejectTourismProvider' : 'approveTourismProvider'), { public_id: provider.public_id }, { preserveScroll: true })}
                                                 className={provider.is_active ? 'text-yellow-700 hover:text-yellow-900' : 'text-green-700 hover:text-green-900'}
                                             >
                                                 {provider.is_active ? 'Rejeitar' : 'Aprovar'}
                                             </button>
-                                            <Link href={route('EditTourismProviderPage', provider.hashid)} className="text-[#cf5c2a] hover:text-[#b34d20]">Editar</Link>
+                                            <Link href={route('EditTourismProviderPage', provider.public_id)} className="text-[#cf5c2a] hover:text-[#b34d20]">Editar</Link>
                                             <Link
-                                                href={route('deleteTourismProvider', provider.hashid)}
+                                                href={route('deleteTourismProvider', provider.public_id)}
                                                 method="delete"
                                                 as="button"
                                                 className="text-red-600 hover:text-red-900"
