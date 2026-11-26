@@ -151,6 +151,8 @@ dataset('brand screens', [
     'page banner' => ['js/Components/Main/PageBanner.jsx'],
     'icon field' => ['js/Components/Main/IconField.jsx'],
     'auth shell' => ['js/Components/Main/AuthShell.jsx'],
+    'login' => ['js/Pages/NewAuth/Login.jsx'],
+    'register' => ['js/Pages/NewAuth/Register.jsx'],
 ]);
 
 it('paints the brand screens only with tokens', function (string $file) {
@@ -171,6 +173,8 @@ dataset('lucide-only screens', [
     'page banner' => ['js/Components/Main/PageBanner.jsx'],
     'icon field' => ['js/Components/Main/IconField.jsx'],
     'auth shell' => ['js/Components/Main/AuthShell.jsx'],
+    'login' => ['js/Pages/NewAuth/Login.jsx'],
+    'register' => ['js/Pages/NewAuth/Register.jsx'],
 ]);
 
 it('draws the icons of the brand screens only with Lucide', function (string $file) {
@@ -264,3 +268,34 @@ it('gives every link and button of the top menu a visible focus ring', function 
 
     expect($source)->toContain('className={`${navLinkClass}');
 });
+
+it('builds login and register on the shared auth card and fields, with the credential error under the e-mail', function () {
+    $login = file_get_contents(resource_path('js/Pages/NewAuth/Login.jsx'));
+    $register = file_get_contents(resource_path('js/Pages/NewAuth/Register.jsx'));
+
+    foreach ([$login, $register] as $page) {
+        expect($page)
+            ->toContain('<AuthShell')
+            ->toContain('<IconField')
+            ->toContain('disabled={processing}')
+            ->toContain('Loader2');
+    }
+
+    expect($login)
+        ->toMatch('/id="email"[\s\S]{0,400}error=\{errors\.email\}/')
+        ->toContain("post(route('loginSubmit'))")
+        ->and($register)
+        ->toContain("post(route('registerSubmit'))")
+        ->toContain('grid-cols-1 sm:grid-cols-2');
+
+    foreach (['first_name', 'last_name', 'email', 'password', 'password_confirmation'] as $field) {
+        expect($register)->toContain("error={errors.{$field}}");
+    }
+});
+
+it('renders the login and register pages', function (string $uri, string $component) {
+    $this->get($uri)->assertOk()->assertInertia(fn ($page) => $page->component($component));
+})->with([
+    'login' => ['/login', 'NewAuth/Login'],
+    'register' => ['/register', 'NewAuth/Register'],
+]);
