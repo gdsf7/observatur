@@ -2,7 +2,7 @@
 
 use App\Models\City;
 use App\Models\Spot;
-use App\Services\HashidsService;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     $this->city = City::create([
@@ -39,7 +39,7 @@ beforeEach(function () {
 });
 
 it('never sends a raw numeric id in the spots of the public city page', function () {
-    $response = $this->get(route('municipio', ['hashid' => $this->city->hashid]));
+    $response = $this->get(route('municipio', ['public_id' => $this->city->public_id]));
 
     $response->assertOk();
     $spots = $response->viewData('page')['props']['city']['spots'];
@@ -49,28 +49,28 @@ it('never sends a raw numeric id in the spots of the public city page', function
         expect($spot)
             ->not->toHaveKey('id')
             ->not->toHaveKey('city_id')
-            ->toHaveKey('hashid');
+            ->toHaveKey('public_id');
     }
 });
 
-it('answers 404 to a city hashid that does not decode or points to no city', function (Closure $hashid) {
-    $this->get(route('municipio', ['hashid' => $hashid()]))->assertNotFound();
+it('answers 404 to a city public id that is not a uuid or points to no city', function (Closure $publicId) {
+    $this->get(route('municipio', ['public_id' => $publicId()]))->assertNotFound();
 })->with([
-    'not a hashid' => [fn (): string => '!!invalid!!'],
+    'not a uuid' => [fn (): string => '!!invalid!!'],
     'raw numeric id' => [fn (): string => (string) test()->city->id],
-    'hashid of a missing city' => [fn (): string => HashidsService::encode(999999)],
+    'uuid of a missing city' => [fn (): string => (string) Str::uuid7()],
 ]);
 
-it('identifies each spot of the public city page by its hashid', function () {
-    $response = $this->get(route('municipio', ['hashid' => $this->city->hashid]));
+it('identifies each spot of the public city page by its public id', function () {
+    $response = $this->get(route('municipio', ['public_id' => $this->city->public_id]));
 
-    $sent = collect($response->viewData('page')['props']['city']['spots'])->pluck('hashid')->sort()->values()->all();
-    $expected = $this->spots->map(fn (Spot $spot): string => $spot->hashid)->sort()->values()->all();
+    $sent = collect($response->viewData('page')['props']['city']['spots'])->pluck('public_id')->sort()->values()->all();
+    $expected = $this->spots->map(fn (Spot $spot): string => $spot->public_id)->sort()->values()->all();
 
     expect($sent)->toBe($expected);
 });
 
-it('keys the map markers of the city page by the spot hashid, never by its id', function () {
+it('keys the map markers of the city page by the spot public id, never by its id', function () {
     $source = file_get_contents(resource_path('js/Pages/Main/CityPage.jsx'));
 
     // The spot markers are built from city.spots; without an id in the prop, a key read from it
@@ -78,5 +78,5 @@ it('keys the map markers of the city page by the spot hashid, never by its id', 
     preg_match('/city\.spots[^\n]*key:\s*`s-\$\{(\w+)\.(\w+)\}`/', $source, $markerKey);
 
     expect($markerKey)->not->toBeEmpty()
-        ->and($markerKey[2])->toBe('hashid');
+        ->and($markerKey[2])->toBe('public_id');
 });

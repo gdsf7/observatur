@@ -11,8 +11,6 @@ class City extends Model
 {
     use HasHashid, HasPublicId;
 
-    protected $appends = ['hashid'];
-
     protected $fillable = [
         'name',
         'codigo_ibge',

@@ -54,7 +54,7 @@ function publicOperators($response): array
 }
 
 it('never sends the operator CNPJ or raw id to a public page', function (string $route) {
-    $response = $this->get(route($route, ['hashid' => $this->city->hashid]));
+    $response = $this->get(route($route, ['public_id' => $this->city->public_id]));
 
     $response->assertOk();
     foreach (publicOperators($response) as $operator) {
@@ -66,7 +66,7 @@ it('never sends the operator CNPJ or raw id to a public page', function (string 
 })->with('public city pages');
 
 it('sends address and coordinates only for operators whose address is public', function (string $route) {
-    $response = $this->get(route($route, ['hashid' => $this->city->hashid]));
+    $response = $this->get(route($route, ['public_id' => $this->city->public_id]));
 
     $response->assertOk();
     $operators = publicOperators($response);
@@ -98,7 +98,7 @@ it('keeps inactive operators off the public pages', function (string $route) {
         'is_active' => false,
     ]);
 
-    $response = $this->get(route($route, ['hashid' => $this->city->hashid]));
+    $response = $this->get(route($route, ['public_id' => $this->city->public_id]));
 
     $response->assertOk();
     expect(publicOperators($response))->not->toHaveKey('Agencia Pendente');

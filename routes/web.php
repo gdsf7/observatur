@@ -39,13 +39,13 @@ Route::post('/newsletter', [NewsletterController::class, 'subscribe'])
     ->middleware('throttle:newsletter')
     ->name('newsletter.subscribe');
 
-Route::get('/municipio/{hashid}', [Maincontroller::class, 'MunicipioPage'])->name('municipio');
-Route::get('/municipio/{hashid}/operadores', [Maincontroller::class, 'MunicipioOperatorsPage'])->name('municipio.operators');
+Route::get('/municipio/{public_id}', [Maincontroller::class, 'MunicipioPage'])->name('municipio');
+Route::get('/municipio/{public_id}/operadores', [Maincontroller::class, 'MunicipioOperatorsPage'])->name('municipio.operators');
 
 Route::get('/indicators', [Maincontroller::class, 'IndicatorsPage'])->name('indicators');
 
 Route::get('/researchs', [Maincontroller::class, 'ResearchsPage'])->name('researchs');
-Route::get('/researchs/{hashid}', [Maincontroller::class, 'ResearchPage'])->name('research');
+Route::get('/researchs/{public_id}', [Maincontroller::class, 'ResearchPage'])->name('research');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [Maincontroller::class, 'MyProfilePage'])->name('my-profile');

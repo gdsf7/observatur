@@ -95,3 +95,22 @@ it('ships no hardcoded indicator values on the home page', function () {
         ->not->toContain('150+')
         ->not->toContain('500+');
 });
+
+it('identifies the cities and researchers of the home by their public id', function () {
+    $agudo = makeLandingCity('Agudo', true);
+    $researcher = App\Models\User::create([
+        'first_name' => 'Pesquisadora',
+        'last_name' => 'Silva',
+        'email' => 'pesquisadora@example.com',
+        'password' => 'secret-password',
+        'role' => 'researcher',
+        'show_on_homepage' => true,
+    ]);
+
+    $props = $this->get(route('LandingPage'))->viewData('page')['props'];
+
+    expect(collect($props['cities'])->pluck('public_id')->all())->toBe([$agudo->public_id])
+        ->and($props['researchers'][0]['public_id'])->toBe($researcher->public_id)
+        ->and($props['cities'][0])->not->toHaveKey('hashid')
+        ->and($props['researchers'][0])->not->toHaveKey('hashid');
+});

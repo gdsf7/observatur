@@ -130,8 +130,8 @@ export default function CityPage({ city }) {
         });
     }, []);
 
-    const spotsWithCoords = (city.spots || []).filter(s => s.lat && s.lng && s.show).map(s => ({ ...s, key: `s-${s.hashid}` }));
-    const opsWithCoords = (city.operators || []).filter(o => o.lat && o.lng && o.show).map(o => ({ ...o, key: `o-${o.hashid}` }));
+    const spotsWithCoords = (city.spots || []).filter(s => s.lat && s.lng && s.show).map(s => ({ ...s, key: `s-${s.public_id}` }));
+    const opsWithCoords = (city.operators || []).filter(o => o.lat && o.lng && o.show).map(o => ({ ...o, key: `o-${o.public_id}` }));
     const mapItems = [...spotsWithCoords, ...opsWithCoords];
     const mapCenter = mapItems.length > 0 ? [parseFloat(mapItems[0].lat), parseFloat(mapItems[0].lng)] : [-29.684, -53.806];
 
@@ -411,7 +411,7 @@ export default function CityPage({ city }) {
                         {city.spots && city.spots.length > 0 ? (
                             <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2">
                                 {city.spots.map(spot => (
-                                    <div key={`spot-${spot.hashid}`} className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700 flex items-center gap-4 hover:shadow-md transition">
+                                    <div key={`spot-${spot.public_id}`} className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700 flex items-center gap-4 hover:shadow-md transition">
                                         <div className="w-10 h-10 bg-orange-100 dark:bg-orange-950 rounded-full text-[#cf5c2a] dark:text-orange-400 flex items-center justify-center flex-shrink-0">
                                             <MapPin size={20} />
                                         </div>
@@ -493,7 +493,7 @@ export default function CityPage({ city }) {
                 {city.events && city.events.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {city.events.map(event => (
-                            <div key={event.hashid} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6 shadow-sm flex flex-col justify-between hover:shadow-md transition">
+                            <div key={event.public_id} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6 shadow-sm flex flex-col justify-between hover:shadow-md transition">
                                 <div>
                                     <h3 className="font-bold text-lg mb-2 text-gray-900 dark:text-white">{event.name}</h3>
                                     <p className="text-sm text-gray-600 dark:text-gray-300 mb-4"><strong>Local:</strong> {event.local}</p>
@@ -523,7 +523,7 @@ export default function CityPage({ city }) {
                 {city.operators && city.operators.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {city.operators.map(op => (
-                            <div key={op.hashid} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6 shadow-sm hover:shadow-md transition">
+                            <div key={op.public_id} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6 shadow-sm hover:shadow-md transition">
                                 <h3 className="font-bold text-lg mb-1 text-gray-900 dark:text-white">{op.name}</h3>
                                 <p className="text-sm text-green-700 dark:text-green-400 font-semibold mb-3">{op.type}</p>
                                 {op.show && <p className="text-sm text-gray-600 dark:text-gray-300 mb-1"><strong>Endereço:</strong> {op.address}</p>}
@@ -538,7 +538,7 @@ export default function CityPage({ city }) {
                 )}
 
                 <div className="mt-8 text-center">
-                    <Link href={route('municipio.operators', { hashid: city.hashid })} className="text-green-700 dark:text-green-400 font-semibold text-sm hover:underline inline-flex items-center gap-1">
+                    <Link href={route('municipio.operators', { public_id: city.public_id })} className="text-green-700 dark:text-green-400 font-semibold text-sm hover:underline inline-flex items-center gap-1">
                         Ver todos os prestadores cadastrados
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
                     </Link>

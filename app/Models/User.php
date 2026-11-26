@@ -16,7 +16,7 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, HasHashid, HasPublicId, Notifiable;
 
-    protected $appends = ['hashid', 'profile_photo_url'];
+    protected $appends = ['profile_photo_url'];
 
     /**
      * The attributes that are mass assignable.

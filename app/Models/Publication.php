@@ -11,8 +11,6 @@ class Publication extends Model
 {
     use HasHashid, HasPublicId;
 
-    protected $appends = ['hashid'];
-
     protected $fillable = [
         'title',
         'description',

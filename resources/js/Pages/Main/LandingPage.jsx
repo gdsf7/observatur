@@ -162,7 +162,7 @@ export default function LandingPage({ cities, publications, researchers, stats }
                 <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
                     {researchers && researchers.length > 0 ? (
                         researchers.map((member, i) => (
-                            <div key={member.hashid || i} className="bg-[#f9f8f4] dark:bg-gray-800 rounded-xl p-6 text-center shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col items-center">
+                            <div key={member.public_id || i} className="bg-[#f9f8f4] dark:bg-gray-800 rounded-xl p-6 text-center shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col items-center">
                                 {member.profile_photo_url ? (
                                     <img 
                                         src={member.profile_photo_url} 
@@ -211,8 +211,8 @@ export default function LandingPage({ cities, publications, researchers, stats }
                 <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {cities.map((city) => (
                         <Link 
-                            href={route('municipio', { hashid: city.hashid })} 
-                            key={city.hashid} 
+                            href={route('municipio', { public_id: city.public_id })} 
+                            key={city.public_id} 
                             className="group bg-white dark:bg-gray-700 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-650 hover:shadow-md transition flex items-center justify-between"
                         >
                             <div>
@@ -267,7 +267,7 @@ export default function LandingPage({ cities, publications, researchers, stats }
                 <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
                     {publications && publications.length > 0 ? (
                         publications.map((pub, idx) => (
-                            <div key={pub.hashid || idx} className="bg-white dark:bg-gray-700 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-600 flex flex-col">
+                            <div key={pub.public_id || idx} className="bg-white dark:bg-gray-700 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-600 flex flex-col">
                                 <div className="flex justify-between items-start mb-4">
                                     <div className="p-2 bg-orange-100 dark:bg-orange-950 rounded text-[#cf5c2a] dark:text-orange-400">
                                         <FileText className="w-5 h-5" />

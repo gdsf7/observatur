@@ -10,8 +10,6 @@ class Operator extends Model
 {
     use HasHashid, HasPublicId;
 
-    protected $appends = ['hashid'];
-
     protected $fillable = [
         'city_id',
         'name',

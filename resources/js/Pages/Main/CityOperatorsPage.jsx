@@ -9,7 +9,7 @@ export default function CityOperatorsPage({ city }) {
 
             <div className="max-w-6xl mx-auto px-6 pt-32 pb-16">
                 <Link 
-                    href={route('municipio', { hashid: city.hashid })} 
+                    href={route('municipio', { public_id: city.public_id })} 
                     className="inline-flex items-center gap-2 text-gray-500 hover:text-[#cf5c2a] dark:text-gray-400 dark:hover:text-orange-400 transition mb-8 font-medium"
                 >
                     <ArrowLeft size={20} />
@@ -30,7 +30,7 @@ export default function CityOperatorsPage({ city }) {
                     {city.operators && city.operators.length > 0 ? (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                             {city.operators.map(op => (
-                                <div key={op.hashid} className="border border-gray-200 dark:border-gray-750 rounded-lg p-6 hover:shadow-md transition">
+                                <div key={op.public_id} className="border border-gray-200 dark:border-gray-750 rounded-lg p-6 hover:shadow-md transition">
                                     <h3 className="font-bold text-xl mb-1 text-gray-800 dark:text-white">{op.name}</h3>
                                     <div className="inline-block px-3 py-1 bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-300 text-xs font-bold rounded-full mb-4">
                                         {op.type}
