@@ -305,6 +305,8 @@ export default function LandingPage({ cities, publications, researchers, stats }
                             type="email"
                             name="email"
                             aria-label="Seu e-mail"
+                            aria-invalid={!!newsletter.errors.email}
+                            aria-describedby={newsletter.errors.email ? 'newsletter-email-error' : undefined}
                             placeholder="seu@email.com"
                             value={newsletter.data.email}
                             onChange={(e) => newsletter.setData('email', e.target.value)}
@@ -320,7 +322,7 @@ export default function LandingPage({ cities, publications, researchers, stats }
                         </button>
                     </form>
                     {newsletter.errors.email && (
-                        <p className="mt-3 text-sm text-red-600 dark:text-red-300">{newsletter.errors.email}</p>
+                        <p id="newsletter-email-error" role="alert" className="mt-3 text-sm text-red-600 dark:text-red-300">{newsletter.errors.email}</p>
                     )}
                     {flash?.success && (
                         <p role="status" className="mt-3 text-sm font-medium text-green-700 dark:text-green-400">{flash.success}</p>
