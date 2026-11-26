@@ -130,7 +130,7 @@ export default function CityPage({ city }) {
         });
     }, []);
 
-    const spotsWithCoords = (city.spots || []).filter(s => s.lat && s.lng && s.show).map(s => ({ ...s, key: `s-${s.id}` }));
+    const spotsWithCoords = (city.spots || []).filter(s => s.lat && s.lng && s.show).map(s => ({ ...s, key: `s-${s.hashid}` }));
     const opsWithCoords = (city.operators || []).filter(o => o.lat && o.lng && o.show).map(o => ({ ...o, key: `o-${o.hashid}` }));
     const mapItems = [...spotsWithCoords, ...opsWithCoords];
     const mapCenter = mapItems.length > 0 ? [parseFloat(mapItems[0].lat), parseFloat(mapItems[0].lng)] : [-29.684, -53.806];

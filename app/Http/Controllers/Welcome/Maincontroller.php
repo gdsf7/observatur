@@ -91,6 +91,9 @@ class Maincontroller extends Controller
             $city->image = asset($city->image);
         }
 
+        // The spots are identified on the page by their hashid; the raw keys never leave the server.
+        $city->spots->makeHidden(['id', 'city_id']);
+
         return Inertia::render('Main/CityPage', [
             'city' => $this->withPublicOperators($city),
         ]);
