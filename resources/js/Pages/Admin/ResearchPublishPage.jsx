@@ -1,6 +1,10 @@
 import AdminLayout from "@/Components/Admin/AdminLayout";
+import Field from "@/Components/Admin/Field";
+import PageHeader from "@/Components/Admin/PageHeader";
+import SubmitButton from "@/Components/Admin/SubmitButton";
+import { card, fileInput, input, outlineButton } from "@/Components/Admin/adminStyles";
 import { Link, useForm } from "@inertiajs/react";
-import { ArrowLeft, BookOpen } from "lucide-react";
+import { BookOpen } from "lucide-react";
 
 export default function ResearchPublishPage({ cities = [] }) {
     const { data, setData, post, processing, errors } = useForm({
@@ -18,54 +22,39 @@ export default function ResearchPublishPage({ cities = [] }) {
     return (
         <AdminLayout title="Publicar Pesquisa">
             <div className="max-w-3xl mx-auto">
-                <Link
-                    href="/admin/research/all?tab=pesquisas"
-                    className="inline-flex items-center gap-2 text-gray-500 hover:text-[#cf5c2a] transition mb-6 font-medium"
-                >
-                    <ArrowLeft size={20} />
-                    Voltar para Pesquisas
-                </Link>
+                <PageHeader
+                    title="Publicar Nova Pesquisa"
+                    icon={BookOpen}
+                    subtitle="Publique um novo relatório acadêmico ou artigo científico diretamente no observatório."
+                    back={{ href: '/admin/research/all?tab=pesquisas', label: 'Voltar para Pesquisas' }}
+                />
 
-                <h1 className="text-3xl font-bold text-gray-800 mb-2 flex items-center gap-2">
-                    <BookOpen className="text-[#cf5c2a]" />
-                    Publicar Nova Pesquisa
-                </h1>
-                <p className="text-gray-500 mb-8">
-                    Publique um novo relatório acadêmico ou artigo científico diretamente no observatório.
-                </p>
-
-                <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm border border-gray-100 p-8 space-y-6">
-                    <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">Título da Pesquisa</label>
-                        <input 
-                            type="text" 
-                            className="w-full px-4 py-2.5 rounded-lg border border-gray-250 focus:outline-none focus:ring-2 focus:ring-[#cf5c2a]"
+                <form onSubmit={handleSubmit} className={`${card} p-6 md:p-8 space-y-6`}>
+                    <Field id="research-title" label="Título da Pesquisa" error={errors.title}>
+                        <input
+                            type="text"
+                            className={input}
                             value={data.title}
                             onChange={e => setData('title', e.target.value)}
                             placeholder="Ex: Análise Econômica do Turismo Regional Censo 2026"
                             required
                         />
-                        {errors.title && <p className="text-red-500 text-xs mt-1">{errors.title}</p>}
-                    </div>
+                    </Field>
 
-                    <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">Descrição / Resumo</label>
-                        <textarea 
-                            className="w-full px-4 py-2.5 rounded-lg border border-gray-250 focus:outline-none focus:ring-2 focus:ring-[#cf5c2a]"
+                    <Field id="research-description" label="Descrição / Resumo" error={errors.description}>
+                        <textarea
+                            className={input}
                             rows="5"
                             value={data.description}
                             onChange={e => setData('description', e.target.value)}
                             placeholder="Escreva um breve resumo dos objetivos e resultados..."
                             required
                         ></textarea>
-                        {errors.description && <p className="text-red-500 text-xs mt-1">{errors.description}</p>}
-                    </div>
+                    </Field>
 
-                    <div>
-                        <label htmlFor="city_id" className="block text-sm font-semibold text-gray-700 mb-2">Município</label>
+                    <Field id="city_id" label="Município" error={errors.city_id}>
                         <select
-                            id="city_id"
-                            className="w-full px-4 py-2.5 rounded-lg border border-gray-250 focus:outline-none focus:ring-2 focus:ring-[#cf5c2a]"
+                            className={input}
                             value={data.city_id}
                             onChange={e => setData('city_id', e.target.value)}
                         >
@@ -74,35 +63,25 @@ export default function ResearchPublishPage({ cities = [] }) {
                                 <option key={city.public_id} value={city.public_id}>{city.name}</option>
                             ))}
                         </select>
-                        {errors.city_id && <p className="text-red-500 text-xs mt-1">{errors.city_id}</p>}
-                    </div>
+                    </Field>
 
-                    <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">Arquivo PDF da Pesquisa</label>
-                        <input 
-                            type="file" 
-                            className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[#cf5c2a]/10 file:text-[#cf5c2a] hover:file:bg-[#cf5c2a]/20"
+                    <Field id="research-file" label="Arquivo PDF da Pesquisa" error={errors.file}>
+                        <input
+                            type="file"
+                            className={fileInput}
                             onChange={e => setData('file', e.target.files[0])}
                             accept=".pdf"
                             required
                         />
-                        {errors.file && <p className="text-red-500 text-xs mt-1">{errors.file}</p>}
-                    </div>
+                    </Field>
 
-                    <div className="flex justify-end gap-4 pt-4 border-t border-gray-100">
-                        <Link
-                            href="/admin/research/all?tab=pesquisas"
-                            className="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition font-medium"
-                        >
+                    <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-4 border-t border-primary-100 dark:border-primary-900">
+                        <Link href="/admin/research/all?tab=pesquisas" className={outlineButton}>
                             Cancelar
                         </Link>
-                        <button 
-                            type="submit" 
-                            disabled={processing}
-                            className="px-6 py-2.5 bg-[#cf5c2a] hover:bg-[#b34d20] text-white rounded-lg transition font-medium disabled:opacity-50"
-                        >
-                            {processing ? 'Publicando...' : 'Publicar Pesquisa'}
-                        </button>
+                        <SubmitButton processing={processing} processingLabel="Publicando...">
+                            Publicar Pesquisa
+                        </SubmitButton>
                     </div>
                 </form>
             </div>

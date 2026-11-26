@@ -1,4 +1,8 @@
 import AdminLayout from "@/Components/Admin/AdminLayout";
+import EmptyState from "@/Components/Admin/EmptyState";
+import PageHeader from "@/Components/Admin/PageHeader";
+import Panel from "@/Components/Admin/Panel";
+import { accentButton, badge, table, tableWrap, tbody, td, tdStrong, th, thead, tr } from "@/Components/Admin/adminStyles";
 import { Link } from "@inertiajs/react";
 import { MapPin, UserPlus, Users } from "lucide-react";
 
@@ -6,53 +10,48 @@ import { MapPin, UserPlus, Users } from "lucide-react";
  * City managers. `managers`: [{ public_id, first_name, last_name, email, city: { public_id, name } | null }].
  */
 export default function AllManagersPage({ managers = [] }) {
+    const newManager = (
+        <Link href={route("ManagerCreatePage")} className={accentButton}>
+            <UserPlus size={18} aria-hidden="true" />
+            Novo gestor
+        </Link>
+    );
+
     return (
         <AdminLayout title="Gestores">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-                <div>
-                    <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-                        <Users className="text-[#cf5c2a]" />
-                        Gestores municipais
-                    </h1>
-                    <p className="text-gray-500 mt-1">
-                        Cada gestor cuida do painel só do município dele.
-                    </p>
-                </div>
-                <Link
-                    href={route("ManagerCreatePage")}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#cf5c2a] hover:bg-[#b34d20] text-white rounded-lg transition font-medium"
-                >
-                    <UserPlus size={18} />
-                    Novo gestor
-                </Link>
-            </div>
+            <PageHeader
+                title="Gestores municipais"
+                icon={Users}
+                subtitle="Cada gestor cuida do painel só do município dele."
+                actions={newManager}
+            />
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <Panel>
                 {managers.length > 0 ? (
-                    <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200">
-                            <thead className="bg-gray-50">
+                    <div className={tableWrap}>
+                        <table className={table}>
+                            <thead className={thead}>
                                 <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Nome</th>
-                                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">E-mail</th>
-                                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Município</th>
+                                    <th className={th}>Nome</th>
+                                    <th className={th}>E-mail</th>
+                                    <th className={th}>Município</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody className={tbody}>
                                 {managers.map((manager) => (
-                                    <tr key={manager.public_id} className="hover:bg-gray-50 transition">
-                                        <td className="px-6 py-4 whitespace-nowrap font-medium text-gray-800">
+                                    <tr key={manager.public_id} className={tr}>
+                                        <td className={`${tdStrong} whitespace-nowrap`}>
                                             {manager.first_name} {manager.last_name}
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-gray-600">{manager.email}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap">
+                                        <td className={`${td} whitespace-nowrap`}>{manager.email}</td>
+                                        <td className={`${td} whitespace-nowrap`}>
                                             {manager.city ? (
-                                                <span className="inline-flex items-center gap-1 text-gray-700">
-                                                    <MapPin size={14} className="text-[#cf5c2a]" />
+                                                <span className="inline-flex items-center gap-1 text-ink dark:text-ink-dark">
+                                                    <MapPin size={14} className="text-accent" aria-hidden="true" />
                                                     {manager.city.name}
                                                 </span>
                                             ) : (
-                                                <span className="px-2.5 py-0.5 bg-yellow-100 text-yellow-800 rounded-full text-xs font-bold">
+                                                <span className={badge.accent}>
                                                     Sem município — não entra no painel
                                                 </span>
                                             )}
@@ -63,18 +62,9 @@ export default function AllManagersPage({ managers = [] }) {
                         </table>
                     </div>
                 ) : (
-                    <div className="p-10 text-center text-gray-500">
-                        <p className="mb-4">Nenhum gestor cadastrado ainda.</p>
-                        <Link
-                            href={route("ManagerCreatePage")}
-                            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#cf5c2a] hover:bg-[#b34d20] text-white rounded-lg transition font-medium"
-                        >
-                            <UserPlus size={18} />
-                            Novo gestor
-                        </Link>
-                    </div>
+                    <EmptyState icon={Users} message="Nenhum gestor cadastrado ainda." action={newManager} />
                 )}
-            </div>
+            </Panel>
         </AdminLayout>
     );
 }

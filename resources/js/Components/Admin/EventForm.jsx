@@ -1,31 +1,27 @@
+import Field from "./Field";
+import { input } from "./adminStyles";
+
 /**
  * The fields of the event form, shared by the create and edit pages.
  *
  * Props: `data`, `setData`, `errors` from Inertia's `useForm`; `cities` as `[{ public_id, name }]`.
  */
 export default function EventForm({ data, setData, errors, cities }) {
-    const inputClass = "w-full border-gray-300 focus:border-[#cf5c2a] focus:ring-[#cf5c2a] rounded-lg shadow-sm";
-
     return (
         <>
-            <div>
-                <label htmlFor="event-name" className="block text-sm font-medium text-gray-700 mb-1">Nome do Evento</label>
+            <Field id="event-name" label="Nome do Evento" error={errors.name}>
                 <input
-                    id="event-name"
                     type="text"
-                    className={inputClass}
+                    className={input}
                     value={data.name}
                     onChange={e => setData('name', e.target.value)}
                     required
                 />
-                {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
-            </div>
+            </Field>
 
-            <div>
-                <label htmlFor="event-city" className="block text-sm font-medium text-gray-700 mb-1">Cidade</label>
+            <Field id="event-city" label="Cidade" error={errors.city_id}>
                 <select
-                    id="event-city"
-                    className={inputClass}
+                    className={input}
                     value={data.city_id}
                     onChange={e => setData('city_id', e.target.value)}
                     required
@@ -35,50 +31,40 @@ export default function EventForm({ data, setData, errors, cities }) {
                         <option key={city.public_id} value={city.public_id}>{city.name}</option>
                     ))}
                 </select>
-                {errors.city_id && <p className="text-red-500 text-sm mt-1">{errors.city_id}</p>}
-            </div>
+            </Field>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <label htmlFor="event-start" className="block text-sm font-medium text-gray-700 mb-1">Data de início</label>
+                <Field id="event-start" label="Data de início" error={errors.start_date}>
                     <input
-                        id="event-start"
                         type="date"
-                        className={inputClass}
+                        className={input}
                         value={data.start_date}
                         onChange={e => setData('start_date', e.target.value)}
                         required
                     />
-                    {errors.start_date && <p className="text-red-500 text-sm mt-1">{errors.start_date}</p>}
-                </div>
+                </Field>
 
-                <div>
-                    <label htmlFor="event-end" className="block text-sm font-medium text-gray-700 mb-1">Data de fim</label>
+                <Field id="event-end" label="Data de fim" error={errors.end_date}>
                     <input
-                        id="event-end"
                         type="date"
-                        className={inputClass}
+                        className={input}
                         value={data.end_date}
                         min={data.start_date || undefined}
                         onChange={e => setData('end_date', e.target.value)}
                         required
                     />
-                    {errors.end_date && <p className="text-red-500 text-sm mt-1">{errors.end_date}</p>}
-                </div>
+                </Field>
             </div>
 
-            <div>
-                <label htmlFor="event-local" className="block text-sm font-medium text-gray-700 mb-1">Local</label>
+            <Field id="event-local" label="Local" error={errors.local}>
                 <input
-                    id="event-local"
                     type="text"
-                    className={inputClass}
+                    className={input}
                     value={data.local}
                     onChange={e => setData('local', e.target.value)}
                     required
                 />
-                {errors.local && <p className="text-red-500 text-sm mt-1">{errors.local}</p>}
-            </div>
+            </Field>
         </>
     );
 }

@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\City;
+use App\Models\User;
+
 /**
  * The brand identity taken from the logo: the palette tokens, their contrast,
  * the heading font, and the screens that use them (landing and top menu).
@@ -101,6 +104,11 @@ it('keeps every text pair of the palette at 4.5:1 or more', function (string $te
     ['primary-100', 'primary-950'],
     ['primary-200', 'primary-950'],
     ['accent-300', 'primary-950'],
+    ['primary-800', 'primary-50'],
+    ['accent-700', 'accent-50'],
+    ['primary-200', 'primary-900'],
+    ['white', 'primary-700'],
+    ['primary-300', 'surface-dark-raised'],
 ]);
 
 it('wires the tokens and the Quicksand heading font without a CDN', function () {
@@ -333,4 +341,228 @@ it('sends the inner pages back to a fixed origin with the shared "Voltar" link',
     'city operators' => ['js/Pages/Main/CityOperatorsPage.jsx', '<PageBanner', "back={{ href: route('municipio'"],
     'researches' => ['js/Pages/Main/ResearchesPage.jsx', '<PageBanner', 'back={{ href: route("LandingPage")'],
     'indicators' => ['js/Pages/Main/IndicatorsPage.jsx', '<BackLink', "<BackLink href={route('LandingPage')}>"],
+]);
+
+/**
+ * The admin panel in the brand style (ip8.0): the shared pieces, the frame, and the 19 screens.
+ */
+dataset('admin screens', [
+    'admin styles' => ['js/Components/Admin/adminStyles.js'],
+    'admin page header' => ['js/Components/Admin/PageHeader.jsx'],
+    'admin panel' => ['js/Components/Admin/Panel.jsx'],
+    'admin field' => ['js/Components/Admin/Field.jsx'],
+    'admin submit button' => ['js/Components/Admin/SubmitButton.jsx'],
+    'admin empty state' => ['js/Components/Admin/EmptyState.jsx'],
+    'admin layout' => ['js/Components/Admin/AdminLayout.jsx'],
+    'admin sidebar' => ['js/Components/Admin/Sidebar.jsx'],
+    'last synced badge' => ['js/Components/Admin/LastSyncedBadge.jsx'],
+    'dashboard' => ['js/Pages/Admin/DashboardPage.jsx'],
+    'ibge data' => ['js/Pages/Admin/IbgeDataPage.jsx'],
+    'cadastur data' => ['js/Pages/Admin/CadasturDataPage.jsx'],
+    'caged data' => ['js/Pages/Admin/CagedDataPage.jsx'],
+    'all spots' => ['js/Pages/Admin/AllSpotsPage.jsx'],
+    'all providers' => ['js/Pages/Admin/AllTourismProvidersPage.jsx'],
+    'all researchs' => ['js/Pages/Admin/AllResearchsPage.jsx'],
+    'all managers' => ['js/Pages/Admin/AllManagersPage.jsx'],
+    'all events' => ['js/Pages/Admin/AllEventsPage.jsx'],
+    'spot create' => ['js/Pages/Admin/SpotCreatePage.jsx'],
+    'spot edit' => ['js/Pages/Admin/SpotEditPage.jsx'],
+    'provider create' => ['js/Pages/Admin/TourismProviderCreatePage.jsx'],
+    'provider edit' => ['js/Pages/Admin/TourismProviderEditPage.jsx'],
+    'research publish' => ['js/Pages/Admin/ResearchPublishPage.jsx'],
+    'research edit' => ['js/Pages/Admin/ResearchEditPage.jsx'],
+    'researcher create' => ['js/Pages/Admin/ResearcherCreatePage.jsx'],
+    'manager create' => ['js/Pages/Admin/ManagerCreatePage.jsx'],
+    'event form' => ['js/Components/Admin/EventForm.jsx'],
+    'event create' => ['js/Pages/Admin/EventCreatePage.jsx'],
+    'event edit' => ['js/Pages/Admin/EventEditPage.jsx'],
+]);
+
+it('paints the admin panel only with tokens and status colors', function (string $file) {
+    $source = file_get_contents(resource_path($file));
+
+    expect($source)
+        ->not->toMatch('/\[#[0-9a-fA-F]{3,8}\]/')
+        ->not->toMatch('/\b(?:gray-(?:150|250|350|450|550|650|750|850)|orange-450)\b/')
+        ->not->toContain('cf5c2a')
+        ->not->toContain('b34d20')
+        ->not->toMatch('/\b(?:bg|text|border|ring|from|to|via|divide|placeholder|file:bg|file:text)-(?:gray|orange|blue|yellow)-\d/');
+})->with('admin screens');
+
+it('gives every light background of the admin panel a dark pair', function (string $file) {
+    $source = file_get_contents(resource_path($file));
+
+    $lightBackgrounds = array_filter(
+        jsxStringLiterals($source),
+        fn (string $literal) => preg_match('/(?<![:\w-])bg-(?:white|surface(?:-muted)?)(?![\w-])/', $literal) === 1,
+    );
+
+    $unpaired = array_filter($lightBackgrounds, fn (string $literal) => ! str_contains($literal, 'dark:bg-'));
+
+    expect($unpaired)->toBe([]);
+})->with('admin screens');
+
+it('draws the icons of the admin panel only with Lucide', function (string $file) {
+    expect(file_get_contents(resource_path($file)))->not->toContain('<svg');
+})->with('admin screens');
+
+it('builds the Tailwind classes of the plain .js style files', function () {
+    expect(file_get_contents(base_path('tailwind.config.js')))->toContain("'./resources/js/**/*.js'");
+});
+
+it('applies the saved theme in the admin panel and labels its toggle', function () {
+    $hook = file_get_contents(resource_path('js/Components/useTheme.js'));
+    $layout = file_get_contents(resource_path('js/Components/Admin/AdminLayout.jsx'));
+    $sidebar = file_get_contents(resource_path('js/Components/Admin/Sidebar.jsx'));
+
+    expect($hook)
+        ->toContain("typeof window !== 'undefined'")
+        ->toContain("localStorage.getItem('theme')")
+        ->toMatch("/useEffect\(\(\) => \{[\s\S]*documentElement[\s\S]*classList\.add\('dark'\)/")
+        ->and($layout)->toContain('useTheme()')
+        ->and($sidebar)
+        ->toMatch('/onClick=\{toggleTheme\}[\s\S]{0,200}aria-label=\{themeLabel\}/')
+        ->toContain('sr-only md:not-sr-only')
+        ->toContain('min-h-[44px]')
+        ->toContain("aria-current={active ? 'page' : undefined}");
+});
+
+it('shows the server flash message on top of every admin screen', function () {
+    $layout = file_get_contents(resource_path('js/Components/Admin/AdminLayout.jsx'));
+
+    expect($layout)
+        ->toContain('flash?.message || flash?.success')
+        ->toMatch('/role="status"[\s\S]{0,400}\{success\}/')
+        ->toMatch('/role="alert"[\s\S]{0,400}\{flash\.error\}/');
+});
+
+it('ties the label of an admin field to its control and the error to the field', function () {
+    $field = file_get_contents(resource_path('js/Components/Admin/Field.jsx'));
+    $button = file_get_contents(resource_path('js/Components/Admin/SubmitButton.jsx'));
+
+    expect($field)
+        ->toContain('<label htmlFor={id}')
+        ->toContain("'aria-describedby': error ? errorId : undefined")
+        ->toContain("'aria-invalid': error ? true : undefined")
+        ->toMatch('/\{control\}[\s\S]*\{error && \(\s*<p id=\{errorId\}/')
+        ->and($button)
+        ->toContain('type="submit"')
+        ->toContain('disabled={processing}')
+        ->toContain('Loader2');
+});
+
+it('sends every admin form through the shared submit button', function (string $file) {
+    $source = file_get_contents(resource_path($file));
+
+    expect($source)
+        ->toContain('<SubmitButton')
+        ->not->toContain('type="submit"');
+})->with([
+    'js/Pages/Admin/IbgeDataPage.jsx',
+    'js/Pages/Admin/CadasturDataPage.jsx',
+    'js/Pages/Admin/CagedDataPage.jsx',
+    'js/Pages/Admin/SpotCreatePage.jsx',
+    'js/Pages/Admin/SpotEditPage.jsx',
+    'js/Pages/Admin/TourismProviderCreatePage.jsx',
+    'js/Pages/Admin/TourismProviderEditPage.jsx',
+    'js/Pages/Admin/ResearchPublishPage.jsx',
+    'js/Pages/Admin/ResearchEditPage.jsx',
+    'js/Pages/Admin/ResearcherCreatePage.jsx',
+    'js/Pages/Admin/ManagerCreatePage.jsx',
+    'js/Pages/Admin/EventCreatePage.jsx',
+    'js/Pages/Admin/EventEditPage.jsx',
+]);
+
+it('renders the admin screens in the brand style', function (string $routeName, string $component) {
+    $admin = User::factory()->create(['role' => 'admin']);
+
+    $this->actingAs($admin)->get(route($routeName))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component($component));
+})->with([
+    'dashboard' => ['AdminDashboardPage', 'Admin/DashboardPage'],
+    'ibge' => ['AdminDataIBGEPage', 'Admin/IbgeDataPage'],
+    'cadastur' => ['AdminDataCadasturPage', 'Admin/CadasturDataPage'],
+    'caged' => ['AdminDataCAGEDPage', 'Admin/CagedDataPage'],
+    'spots' => ['AllSpotsPage', 'Admin/AllSpotsPage'],
+    'providers' => ['AllTourismProvidersPage', 'Admin/AllTourismProvidersPage'],
+    'researchs' => ['AllResearchsPage', 'Admin/AllResearchsPage'],
+    'managers' => ['AllManagersPage', 'Admin/AllManagersPage'],
+    'events' => ['AllEventsPage', 'Admin/AllEventsPage'],
+    'spot create' => ['SpotCreatePage', 'Admin/SpotCreatePage'],
+    'provider create' => ['CreateTourismProviderPage', 'Admin/TourismProviderCreatePage'],
+    'research publish' => ['ResearchPublishPage', 'Admin/ResearchPublishPage'],
+    'manager create' => ['ManagerCreatePage', 'Admin/ManagerCreatePage'],
+    'event create' => ['EventCreatePage', 'Admin/EventCreatePage'],
+]);
+
+it('renders the panel screens a city manager uses in the brand style', function (string $routeName, string $component) {
+    $city = City::create([
+        'name' => 'Agudo',
+        'codigo_ibge' => '4300109',
+        'is_quarta_colonia' => true,
+        'region' => 'Quarta Colônia',
+        'populational_growth' => 0.5,
+        'populational_density' => 20.0,
+        'area' => 300.0,
+    ]);
+    $manager = User::factory()->create(['role' => 'manager', 'city_id' => $city->id]);
+
+    $this->actingAs($manager)->get(route($routeName))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component($component));
+})->with([
+    'dashboard' => ['AdminDashboardPage', 'Admin/DashboardPage'],
+    'events' => ['AllEventsPage', 'Admin/AllEventsPage'],
+]);
+
+it('lets the native date picker follow the dark theme in the admin fields', function () {
+    expect(file_get_contents(resource_path('js/Components/Admin/adminStyles.js')))->toContain('dark:[color-scheme:dark]');
+});
+
+it('keeps the table header of an empty spots or events list', function (string $file, string $list) {
+    $source = file_get_contents(resource_path("js/Pages/Admin/{$file}.jsx"));
+
+    expect($source)
+        ->toContain("{{$list}.length > 0 ? {$list}.map(")
+        ->toContain('<thead className={thead}>')
+        ->toMatch('/<td colSpan="\d">\s*<EmptyState/');
+})->with([
+    ['AllSpotsPage', 'spots'],
+    ['AllEventsPage', 'events'],
+]);
+
+it('labels every admin form field through the shared field', function (string $file) {
+    expect(file_get_contents(resource_path($file)))->toContain('<Field');
+})->with([
+    'js/Pages/Admin/SpotCreatePage.jsx',
+    'js/Pages/Admin/SpotEditPage.jsx',
+    'js/Pages/Admin/TourismProviderCreatePage.jsx',
+    'js/Pages/Admin/TourismProviderEditPage.jsx',
+    'js/Pages/Admin/ResearchPublishPage.jsx',
+    'js/Pages/Admin/ResearchEditPage.jsx',
+    'js/Pages/Admin/ResearcherCreatePage.jsx',
+    'js/Pages/Admin/ManagerCreatePage.jsx',
+    'js/Components/Admin/EventForm.jsx',
+]);
+
+it('sends the admin create and edit screens back to their list by a fixed link', function (string $file, string $origin) {
+    $source = file_get_contents(resource_path("js/Pages/Admin/{$file}.jsx"));
+
+    expect($source)
+        ->toContain('<PageHeader')
+        ->toContain("back={{ href: {$origin}")
+        ->not->toContain('history')
+        ->not->toContain('navigate(-1)');
+})->with([
+    ['SpotCreatePage', "route('AllSpotsPage')"],
+    ['SpotEditPage', "route('AllSpotsPage')"],
+    ['TourismProviderCreatePage', "route('AllTourismProvidersPage')"],
+    ['TourismProviderEditPage', "route('AllTourismProvidersPage')"],
+    ['ResearchPublishPage', "'/admin/research/all?tab=pesquisas'"],
+    ['ResearchEditPage', "'/admin/research/all?tab=pesquisas'"],
+    ['ResearcherCreatePage', "'/admin/research/all?tab=researchers'"],
+    ['ManagerCreatePage', 'route("AllManagersPage")'],
+    ['EventCreatePage', "route('AllEventsPage')"],
+    ['EventEditPage', "route('AllEventsPage')"],
 ]);

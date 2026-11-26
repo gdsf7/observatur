@@ -1,5 +1,8 @@
 import AdminLayout from "@/Components/Admin/AdminLayout";
 import LastSyncedBadge from "@/Components/Admin/LastSyncedBadge";
+import PageHeader from "@/Components/Admin/PageHeader";
+import SubmitButton from "@/Components/Admin/SubmitButton";
+import { card } from "@/Components/Admin/adminStyles";
 import { useForm } from "@inertiajs/react";
 
 export default function CagedDataPage({ lastSyncedAt }) {
@@ -12,22 +15,18 @@ export default function CagedDataPage({ lastSyncedAt }) {
 
     return (
         <AdminLayout title="Dados CAGED">
-            <h1 className="text-3xl font-bold text-gray-800 mb-2">Sincronização de Dados CAGED</h1>
+            <PageHeader title="Sincronização de Dados CAGED" />
             <LastSyncedBadge lastSyncedAt={lastSyncedAt} />
             <div className="max-w-xl">
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-                    <h2 className="text-xl font-bold text-gray-800 mb-2">Sincronizar com CAGED</h2>
-                    <p className="text-gray-600 mb-6 text-sm">
+                <div className={`${card} p-6`}>
+                    <h2 className="font-display text-xl font-bold text-primary dark:text-ink-dark mb-2">Sincronizar com CAGED</h2>
+                    <p className="text-ink-muted dark:text-ink-dark-muted mb-6 text-sm">
                         Busca as estatísticas de emprego (admissões, desligamentos e estoque de vagas) para os setores turísticos na região e salva no banco de dados.
                     </p>
                     <form onSubmit={handleSubmit}>
-                        <button 
-                            type="submit" 
-                            disabled={processing}
-                            className="w-full px-6 py-3 bg-[#cf5c2a] hover:bg-[#b34d20] text-white rounded-lg font-medium transition duration-300 shadow-sm disabled:opacity-50"
-                        >
-                            {processing ? 'Sincronizando...' : 'Sincronizar CAGED'}
-                        </button>
+                        <SubmitButton processing={processing} processingLabel="Sincronizando..." className="w-full py-3">
+                            Sincronizar CAGED
+                        </SubmitButton>
                     </form>
                 </div>
             </div>

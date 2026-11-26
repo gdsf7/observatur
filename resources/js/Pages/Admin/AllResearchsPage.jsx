@@ -1,7 +1,17 @@
 import AdminLayout from "@/Components/Admin/AdminLayout";
+import EmptyState from "@/Components/Admin/EmptyState";
+import PageHeader from "@/Components/Admin/PageHeader";
+import Panel from "@/Components/Admin/Panel";
+import { accentButton, badge, dangerAction, successAction, table, tableWrap, tbody, td, tdStrong, textAction, th, thead, tr } from "@/Components/Admin/adminStyles";
 import { Link, useForm, usePage } from "@inertiajs/react";
 import { useState } from "react";
-import { UserCheck, UserX, FileText, PlusCircle, Award } from "lucide-react";
+import { UserCheck, UserX, FileText, PlusCircle, Award, Users } from "lucide-react";
+
+const tabBase =
+    "px-5 py-3 font-semibold text-sm transition-all border-b-2 -mb-px rounded-t-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+const tabActive = "border-accent text-primary dark:text-primary-300";
+const tabIdle =
+    "border-transparent text-ink-muted hover:text-primary dark:text-ink-dark-muted dark:hover:text-primary-300";
 
 export default function AllResearchsPage({ publications, researchers, defaultTab }) {
     const [activeTab, setActiveTab] = useState(defaultTab || 'pesquisas');
@@ -24,29 +34,21 @@ export default function AllResearchsPage({ publications, researchers, defaultTab
 
     return (
         <AdminLayout title="Área de Pesquisas">
-            <div className="flex justify-between items-center mb-6">
-                <h1 className="text-3xl font-bold text-gray-800">Pesquisas & Pesquisadores</h1>
-            </div>
+            <PageHeader title="Pesquisas & Pesquisadores" />
 
             {/* Abas */}
-            <div className="flex border-b border-gray-250 mb-6">
+            <div className="flex flex-wrap border-b border-primary-100 dark:border-primary-900 mb-6">
                 <button
+                    type="button"
                     onClick={() => setActiveTab('pesquisas')}
-                    className={`px-5 py-3 font-semibold text-sm transition-all border-b-2 -mb-px ${
-                        activeTab === 'pesquisas'
-                            ? 'border-[#cf5c2a] text-[#cf5c2a]'
-                            : 'border-transparent text-gray-500 hover:text-gray-700'
-                    }`}
+                    className={`${tabBase} ${activeTab === 'pesquisas' ? tabActive : tabIdle}`}
                 >
                     Pesquisas e Publicações
                 </button>
                 <button
+                    type="button"
                     onClick={() => setActiveTab('researchers')}
-                    className={`px-5 py-3 font-semibold text-sm transition-all border-b-2 -mb-px ${
-                        activeTab === 'researchers'
-                            ? 'border-[#cf5c2a] text-[#cf5c2a]'
-                            : 'border-transparent text-gray-500 hover:text-gray-700'
-                    }`}
+                    className={`${tabBase} ${activeTab === 'researchers' ? tabActive : tabIdle}`}
                 >
                     Moderação de Pesquisadores
                 </button>
@@ -56,67 +58,65 @@ export default function AllResearchsPage({ publications, researchers, defaultTab
             {activeTab === 'pesquisas' && (
                 <div>
                     <div className="flex justify-end mb-4">
-                        <Link 
+                        <Link
                             href={route('ResearchPublishPage')}
-                            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#cf5c2a] hover:bg-[#b34d20] text-white rounded-lg font-medium transition duration-300 shadow-sm"
+                            className={accentButton}
                         >
-                            <PlusCircle size={18} />
+                            <PlusCircle size={18} aria-hidden="true" />
                             Publicar Nova Pesquisa
                         </Link>
                     </div>
 
-                    <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <Panel>
                         {publications && publications.length > 0 ? (
-                            <div className="overflow-x-auto">
-                                <table className="min-w-full divide-y divide-gray-200">
-                                    <thead className="bg-gray-50">
+                            <div className={tableWrap}>
+                                <table className={table}>
+                                    <thead className={thead}>
                                         <tr>
-                                            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Título</th>
-                                            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Descrição</th>
-                                            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Arquivo</th>
-                                            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data</th>
-                                            <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
+                                            <th scope="col" className={th}>Título</th>
+                                            <th scope="col" className={th}>Descrição</th>
+                                            <th scope="col" className={th}>Arquivo</th>
+                                            <th scope="col" className={th}>Data</th>
+                                            <th scope="col" className={`${th} text-right`}>Ações</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="bg-white divide-y divide-gray-200">
+                                    <tbody className={tbody}>
                                         {publications.map((pub) => (
-                                            <tr key={pub.public_id}>
-                                                <td className="px-6 py-4">
-                                                    <div className="text-sm font-medium text-gray-900">{pub.title}</div>
+                                            <tr key={pub.public_id} className={tr}>
+                                                <td className={tdStrong}>{pub.title}</td>
+                                                <td className={td}>
+                                                    <div className="line-clamp-2" title={pub.description}>{pub.description}</div>
                                                 </td>
-                                                <td className="px-6 py-4">
-                                                    <div className="text-sm text-gray-500 line-clamp-2">{pub.description}</div>
-                                                </td>
-                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                <td className={`${td} whitespace-nowrap`}>
                                                     {pub.file_path ? (
-                                                        <a href={`/storage/${pub.file_path}`} target="_blank" rel="noreferrer" className="text-[#cf5c2a] hover:text-[#b34d20] text-sm font-medium inline-flex items-center gap-1">
-                                                            <FileText size={16} />
+                                                        <a href={`/storage/${pub.file_path}`} target="_blank" rel="noreferrer" className={`${textAction} inline-flex items-center gap-1`}>
+                                                            <FileText size={16} aria-hidden="true" />
                                                             Ver PDF
                                                         </a>
                                                     ) : (
-                                                        <span className="text-gray-400 text-sm">Sem arquivo</span>
+                                                        <span>Sem arquivo</span>
                                                     )}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap">
-                                                    <div className="text-sm text-gray-500">
-                                                        {new Date(pub.created_at || new Date()).toLocaleDateString('pt-BR')}
-                                                    </div>
+                                                <td className={`${td} whitespace-nowrap`}>
+                                                    {new Date(pub.created_at || new Date()).toLocaleDateString('pt-BR')}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                                    <Link href={route('ResearchEditPage', { public_id: pub.public_id })} className="text-[#cf5c2a] hover:text-[#b34d20] mr-4">Editar</Link>
-                                                    <Link 
-                                                        href={route('deleteResearch', { public_id: pub.public_id })} 
-                                                        method="delete" 
-                                                        as="button" 
-                                                        className="text-red-600 hover:text-red-900"
-                                                        onClick={(e) => {
-                                                            if (!confirm('Tem certeza que deseja excluir esta pesquisa?')) {
-                                                                e.preventDefault();
-                                                            }
-                                                        }}
-                                                    >
-                                                        Excluir
-                                                    </Link>
+                                                <td className={`${td} whitespace-nowrap text-right`}>
+                                                    <div className="flex justify-end items-center gap-4">
+                                                        <Link href={route('ResearchEditPage', { public_id: pub.public_id })} className={textAction}>Editar</Link>
+                                                        <Link
+                                                            href={route('deleteResearch', { public_id: pub.public_id })}
+                                                            method="delete"
+                                                            as="button"
+                                                            className={dangerAction}
+                                                            onClick={(e) => {
+                                                                if (!confirm('Tem certeza que deseja excluir esta pesquisa?')) {
+                                                                    e.preventDefault();
+                                                                }
+                                                            }}
+                                                        >
+                                                            Excluir
+                                                        </Link>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         ))}
@@ -124,11 +124,9 @@ export default function AllResearchsPage({ publications, researchers, defaultTab
                                 </table>
                             </div>
                         ) : (
-                            <div className="p-6 text-center text-gray-500 py-10">
-                                <p>Nenhuma pesquisa cadastrada no momento.</p>
-                            </div>
+                            <EmptyState icon={FileText} message="Nenhuma pesquisa cadastrada no momento." />
                         )}
-                    </div>
+                    </Panel>
                 </div>
             )}
 
@@ -137,113 +135,111 @@ export default function AllResearchsPage({ publications, researchers, defaultTab
                 <div>
                     {isAdmin && (
                     <div className="flex justify-end mb-4">
-                        <Link 
+                        <Link
                             href={route('CreateResearcherPage')}
-                            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#cf5c2a] hover:bg-[#b34d20] text-white rounded-lg font-medium transition duration-300 shadow-sm"
+                            className={accentButton}
                         >
-                            <PlusCircle size={18} />
+                            <PlusCircle size={18} aria-hidden="true" />
                             Cadastrar Pesquisador
                         </Link>
                     </div>
                     )}
 
-                    <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <Panel>
                         {researchers && researchers.length > 0 ? (
-                            <div className="overflow-x-auto">
-                                <table className="min-w-full divide-y divide-gray-200">
-                                    <thead className="bg-gray-50">
+                            <div className={tableWrap}>
+                                <table className={table}>
+                                    <thead className={thead}>
                                         <tr>
-                                            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nome</th>
-                                            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
-                                            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Perfil / Status</th>
-                                            <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
+                                            <th scope="col" className={th}>Nome</th>
+                                            <th scope="col" className={th}>Email</th>
+                                            <th scope="col" className={th}>Perfil / Status</th>
+                                            <th scope="col" className={`${th} text-right`}>Ações</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="bg-white divide-y divide-gray-200">
+                                    <tbody className={tbody}>
                                         {researchers.map((res) => (
-                                            <tr key={res.public_id}>
-                                                <td className="px-6 py-4 whitespace-nowrap">
+                                            <tr key={res.public_id} className={tr}>
+                                                <td className={`${td} whitespace-nowrap`}>
                                                     <div className="flex items-center gap-3">
                                                         {res.profile_photo_url ? (
-                                                            <img 
-                                                                src={res.profile_photo_url} 
-                                                                alt="" 
-                                                                className="w-10 h-10 rounded-full object-cover border border-gray-250" 
+                                                            <img
+                                                                src={res.profile_photo_url}
+                                                                alt=""
+                                                                className="w-10 h-10 rounded-full object-cover border border-primary-100 dark:border-primary-900"
                                                             />
                                                         ) : (
-                                                            <div className="w-10 h-10 rounded-full bg-orange-100 text-[#cf5c2a] flex items-center justify-center border border-orange-200">
+                                                            <div className="w-10 h-10 rounded-full bg-primary-50 text-primary-800 dark:bg-primary-900 dark:text-primary-200 flex items-center justify-center" aria-hidden="true">
                                                                 <span className="text-xs font-bold">{(res.first_name[0] || "") + (res.last_name[0] || "")}</span>
                                                             </div>
                                                         )}
                                                         <div>
-                                                            <div className="text-sm font-medium text-gray-900">{res.first_name} {res.last_name}</div>
+                                                            <div className="text-sm font-medium text-ink dark:text-ink-dark">{res.first_name} {res.last_name}</div>
                                                             {res.institution && (
-                                                                <div className="text-xs text-gray-500 font-semibold">{res.institution}</div>
+                                                                <div className="text-xs font-semibold">{res.institution}</div>
                                                             )}
                                                         </div>
                                                     </div>
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap">
-                                                    <div className="text-sm text-gray-500">{res.email}</div>
+                                                <td className={`${td} whitespace-nowrap`}>
+                                                    <div className="text-sm">{res.email}</div>
                                                     {res.lattes_link && (
-                                                        <a 
-                                                            href={res.lattes_link.startsWith('http') ? res.lattes_link : `http://${res.lattes_link}`} 
-                                                            target="_blank" 
-                                                            rel="noreferrer" 
-                                                            className="text-xs text-green-700 hover:text-green-950 hover:underline block mt-0.5 font-semibold"
+                                                        <a
+                                                            href={res.lattes_link.startsWith('http') ? res.lattes_link : `http://${res.lattes_link}`}
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                            className={`${textAction} text-xs block mt-0.5`}
                                                         >
                                                             Currículo Lattes &rarr;
                                                         </a>
                                                     )}
                                                 </td>
-                                                <td className="px-6 py-4">
+                                                <td className={td}>
                                                     <div className="flex flex-col gap-1.5">
-                                                        <div>
+                                                        <div className="flex flex-wrap gap-2">
                                                             {res.role === 'pending_researcher' ? (
-                                                                <span className="px-2.5 py-0.5 bg-yellow-100 text-yellow-800 rounded-full text-xs font-bold uppercase tracking-wider inline-block">
-                                                                    Aprovação Pendente
-                                                                </span>
+                                                                <span className={badge.accent}>Aprovação Pendente</span>
                                                             ) : (
-                                                                <span className="px-2.5 py-0.5 bg-green-100 text-green-800 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1">
-                                                                    <Award size={12} />
+                                                                <span className={badge.success}>
+                                                                    <Award size={12} aria-hidden="true" />
                                                                     Pesquisador
                                                                 </span>
                                                             )}
                                                             {res.role === 'researcher' && (
-                                                                <span className={`ml-2 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider inline-block ${
-                                                                    res.show_on_homepage ? 'bg-orange-100 text-orange-800' : 'bg-gray-100 text-gray-500'
-                                                                }`}>
+                                                                <span className={res.show_on_homepage ? badge.brand : badge.neutral}>
                                                                     {res.show_on_homepage ? 'Na Home' : 'Oculto na Home'}
                                                                 </span>
                                                             )}
                                                         </div>
                                                         {res.bio && (
-                                                            <div className="text-xs text-gray-500 line-clamp-2 max-w-xs" title={res.bio}>
+                                                            <div className="text-xs line-clamp-2 max-w-xs" title={res.bio}>
                                                                 {res.bio}
                                                             </div>
                                                         )}
                                                     </div>
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                <td className={`${td} whitespace-nowrap text-right text-sm`}>
                                                     {res.role === 'pending_researcher' ? (
-                                                        <div className="flex justify-end gap-3">
+                                                        <div className="flex justify-end gap-4">
                                                             <button
+                                                                type="button"
                                                                 onClick={() => handleApprove(res.public_id)}
-                                                                className="text-green-600 hover:text-green-800 font-bold inline-flex items-center gap-1"
+                                                                className={`${successAction} inline-flex items-center gap-1`}
                                                             >
-                                                                <UserCheck size={16} />
+                                                                <UserCheck size={16} aria-hidden="true" />
                                                                 Aprovar
                                                             </button>
                                                             <button
+                                                                type="button"
                                                                 onClick={() => handleReject(res.public_id)}
-                                                                className="text-red-600 hover:text-red-800 font-bold inline-flex items-center gap-1"
+                                                                className={`${dangerAction} inline-flex items-center gap-1`}
                                                             >
-                                                                <UserX size={16} />
+                                                                <UserX size={16} aria-hidden="true" />
                                                                 Rejeitar
                                                             </button>
                                                         </div>
                                                     ) : (
-                                                        <span className="text-gray-400 font-medium">Pesquisador Homologado</span>
+                                                        <span className="font-medium">Pesquisador Homologado</span>
                                                     )}
                                                 </td>
                                             </tr>
@@ -252,11 +248,9 @@ export default function AllResearchsPage({ publications, researchers, defaultTab
                                 </table>
                             </div>
                         ) : (
-                            <div className="p-6 text-center text-gray-500 py-10">
-                                <p>Nenhum pesquisador pendente ou homologado encontrado.</p>
-                            </div>
+                            <EmptyState icon={Users} message="Nenhum pesquisador pendente ou homologado encontrado." />
                         )}
-                    </div>
+                    </Panel>
                 </div>
             )}
         </AdminLayout>
