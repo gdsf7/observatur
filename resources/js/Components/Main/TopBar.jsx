@@ -43,7 +43,7 @@ export default function TopBar() {
         <nav className="fixed top-0 left-0 w-full z-50 bg-surface/90 dark:bg-surface-dark/90 backdrop-blur-md border-b border-primary-100 dark:border-primary-900 shadow-sm transition-colors duration-300">
             <div className="max-w-[1700px] h-20 mx-auto flex items-center justify-between gap-4 px-4 sm:px-6 lg:px-16">
 
-                <Link href="/" className="flex-shrink-0 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <Link href="/" className="flex-shrink-0 rounded-xl dark:bg-white dark:px-2 dark:py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
                     <img
                         src={logo_caminhos}
                         alt="Logo Caminhos do Sul"
