@@ -15,9 +15,17 @@ use Inertia\Response;
 
 class Maincontroller extends Controller
 {
+    /**
+     * IBGE code of Santa Maria: outside the Quarta Colônia, but listed on the home with it.
+     */
+    private const SANTA_MARIA_IBGE = '4316907';
+
     public function LandingPage()
     {
-        $cities = City::all();
+        // The home lists the Quarta Colônia cities and Santa Maria, never any other city in the table.
+        $cities = City::where('is_quarta_colonia', true)
+            ->orWhere('codigo_ibge', self::SANTA_MARIA_IBGE)
+            ->get();
         $publications = \App\Models\Publication::orderBy('created_at', 'desc')->take(3)->get();
         $researchers = \App\Models\User::where('role', 'researcher')
             ->where('show_on_homepage', true)
