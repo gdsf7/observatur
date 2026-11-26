@@ -48,7 +48,7 @@ beforeEach(function () {
     ]);
     Ibge::create(['city_id' => $this->city->id, 'ano_referencia' => 2023, 'populacao_total' => 16000]);
     Caged::create(['city_id' => $this->city->id, 'competencia' => '202310', 'cnae_codigo' => '55108', 'admissoes' => 3, 'desligamentos' => 1, 'saldo' => 2, 'estoque' => 40]);
-    Event::create(['city_id' => $this->city->id, 'name' => 'Festa', 'start_date' => '2026-12-01', 'end_date' => '2026-12-02', 'local' => 'Praça']);
+    $this->event = Event::create(['city_id' => $this->city->id, 'name' => 'Festa', 'start_date' => '2026-12-01', 'end_date' => '2026-12-02', 'local' => 'Praça']);
     $this->spot = Spot::create(['city_id' => $this->city->id, 'name' => 'Cascata', 'type' => 'Natureza', 'address' => 'Estrada Geral', 'lat' => '-29.6', 'lng' => '-53.2', 'show' => true]);
     $this->operator = Operator::create(['city_id' => $this->city->id, 'name' => 'Pousada', 'address' => 'Rua A', 'type' => 'Hospedagem', 'show' => true, 'is_active' => true]);
     $this->publication = Publication::create(['title' => 'Boletim', 'description' => 'Resumo', 'type' => 'Boletim', 'file_path' => 'publications/boletim.pdf']);
@@ -78,6 +78,9 @@ dataset('páginas do admin', [
     'publicações' => [fn () => route('AllResearchsPage')],
     'publicar' => [fn () => route('ResearchPublishPage')],
     'editar publicação' => [fn () => route('ResearchEditPage', ['public_id' => test()->publication->public_id])],
+    'eventos' => [fn () => route('AllEventsPage')],
+    'novo evento' => [fn () => route('EventCreatePage')],
+    'editar evento' => [fn () => route('EventEditPage', ['public_id' => test()->event->public_id])],
 ]);
 
 it('sends no integer id to a visitor', function (Closure $url) {
