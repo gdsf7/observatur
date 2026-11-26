@@ -1,3 +1,6 @@
+import '@fontsource/quicksand/500.css';
+import '@fontsource/quicksand/600.css';
+import '@fontsource/quicksand/700.css';
 import '../css/app.css';
 import './bootstrap';
 
@@ -23,6 +26,6 @@ createInertiaApp({
         createRoot(el).render(<App {...props} />);
     },
     progress: {
-        color: '#4B5563',
+        color: '#E26739',
     },
 });

@@ -1,0 +1,126 @@
+<?php
+
+/**
+ * The brand identity taken from the logo: the palette tokens, their contrast,
+ * the heading font, and the screens that use them (landing and top menu).
+ */
+function brandTokens(): array
+{
+    return json_decode(file_get_contents(resource_path('css/brand-tokens.json')), true, flags: JSON_THROW_ON_ERROR);
+}
+
+/**
+ * Resolves "primary", "accent-600" or "surface-dark-muted" to its hex.
+ */
+function brandColor(string $name): string
+{
+    $tokens = brandTokens();
+
+    if ($name === 'white') {
+        return '#FFFFFF';
+    }
+
+    foreach ($tokens as $group => $shades) {
+        if ($name === $group) {
+            return $shades['DEFAULT'];
+        }
+
+        if (str_starts_with($name, $group.'-')) {
+            $shade = substr($name, strlen($group) + 1);
+
+            if (isset($shades[$shade])) {
+                return $shades[$shade];
+            }
+        }
+    }
+
+    throw new InvalidArgumentException("Unknown brand color {$name}");
+}
+
+function relativeLuminance(string $hex): float
+{
+    $channels = array_map(function (string $pair): float {
+        $value = hexdec($pair) / 255;
+
+        return $value <= 0.03928 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4;
+    }, str_split(ltrim($hex, '#'), 2));
+
+    return 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
+}
+
+function contrastRatio(string $a, string $b): float
+{
+    $la = relativeLuminance($a);
+    $lb = relativeLuminance($b);
+
+    return (max($la, $lb) + 0.05) / (min($la, $lb) + 0.05);
+}
+
+it('takes the three brand colors from the logo and names every role', function () {
+    $tokens = brandTokens();
+
+    expect($tokens['primary']['DEFAULT'])->toBe('#1D5260')
+        ->and($tokens['accent']['DEFAULT'])->toBe('#E26739')
+        ->and($tokens['secondary']['DEFAULT'])->toBe('#9A3133')
+        ->and(array_keys($tokens['surface']))->toEqualCanonicalizing(['DEFAULT', 'muted', 'dark', 'dark-muted', 'dark-raised'])
+        ->and(array_keys($tokens['ink']))->toEqualCanonicalizing(['DEFAULT', 'muted', 'dark', 'dark-muted']);
+
+    foreach (['primary', 'accent', 'secondary'] as $group) {
+        expect(array_keys($tokens[$group]))->toEqualCanonicalizing(
+            ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950', 'DEFAULT']
+        );
+    }
+});
+
+it('keeps every text pair of the palette at 4.5:1 or more', function (string $text, string $background) {
+    expect(contrastRatio(brandColor($text), brandColor($background)))->toBeGreaterThanOrEqual(4.5);
+})->with([
+    ['white', 'primary'],
+    ['white', 'accent-600'],
+    ['white', 'secondary'],
+    ['ink', 'surface'],
+    ['ink', 'surface-muted'],
+    ['ink-muted', 'surface'],
+    ['ink-muted', 'surface-muted'],
+    ['ink-dark', 'surface-dark'],
+    ['ink-dark', 'surface-dark-muted'],
+    ['ink-dark-muted', 'surface-dark'],
+    ['ink-dark-muted', 'surface-dark-muted'],
+    ['primary', 'surface'],
+    ['primary', 'surface-muted'],
+    ['secondary', 'surface'],
+    ['secondary', 'surface-muted'],
+    ['accent-700', 'surface'],
+    ['accent-700', 'surface-muted'],
+    ['primary-300', 'surface-dark'],
+    ['primary-300', 'surface-dark-muted'],
+    ['accent-300', 'surface-dark'],
+    ['accent-300', 'surface-dark-muted'],
+    ['secondary-300', 'surface-dark'],
+    ['secondary-300', 'surface-dark-muted'],
+    ['primary-100', 'primary-950'],
+    ['primary-200', 'primary-950'],
+    ['accent-300', 'primary-950'],
+]);
+
+it('wires the tokens and the Quicksand heading font without a CDN', function () {
+    $config = file_get_contents(base_path('tailwind.config.js'));
+    $package = json_decode(file_get_contents(base_path('package.json')), true);
+    $app = file_get_contents(resource_path('js/app.jsx'));
+
+    expect($config)
+        ->toContain('resources/css/brand-tokens.json')
+        ->toContain("display: ['Quicksand'")
+        ->and($package['dependencies'])->toHaveKey('@fontsource/quicksand');
+
+    foreach (['500', '600', '700'] as $weight) {
+        expect($app)->toContain("import '@fontsource/quicksand/{$weight}.css';");
+    }
+
+    $views = collect(glob(resource_path('views/**/*.blade.php')) ?: [])
+        ->push(resource_path('views/app.blade.php'))
+        ->map(fn ($file) => file_get_contents($file))
+        ->implode("\n");
+
+    expect(strtolower($views))->not->toContain('quicksand');
+});
