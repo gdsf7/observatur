@@ -157,6 +157,7 @@ dataset('brand screens', [
     'city operators' => ['js/Pages/Main/CityOperatorsPage.jsx'],
     'researches' => ['js/Pages/Main/ResearchesPage.jsx'],
     'pagination' => ['js/Components/Main/Pagination.jsx'],
+    'indicators' => ['js/Pages/Main/IndicatorsPage.jsx'],
 ]);
 
 it('paints the brand screens only with tokens', function (string $file) {
@@ -183,6 +184,7 @@ dataset('lucide-only screens', [
     'city operators' => ['js/Pages/Main/CityOperatorsPage.jsx'],
     'researches' => ['js/Pages/Main/ResearchesPage.jsx'],
     'pagination' => ['js/Components/Main/Pagination.jsx'],
+    'indicators' => ['js/Pages/Main/IndicatorsPage.jsx'],
 ]);
 
 it('draws the icons of the brand screens only with Lucide', function (string $file) {
@@ -254,15 +256,6 @@ it('shows the Dashboard button to admins and managers only, and labels the theme
         ->toContain("(user.role === 'admin' || user.role === 'manager') &&")
         ->toMatch('/onClick=\{toggleTheme\}[\s\S]{0,400}aria-label=/');
 });
-
-it('gives the "Voltar" links a readable gray', function (string $file) {
-    $source = file_get_contents(resource_path($file));
-
-    expect($source)->toMatch('/className="[^"]*text-gray-600[^"]*"\s*>\s*<ArrowLeft/')
-        ->and($source)->not->toMatch('/className="[^"]*text-gray-500[^"]*"\s*>\s*<ArrowLeft/');
-})->with([
-    'indicators' => ['js/Pages/Main/IndicatorsPage.jsx'],
-]);
 
 it('gives every link and button of the top menu a visible focus ring', function () {
     $source = file_get_contents(resource_path('js/Components/Main/TopBar.jsx'));
@@ -339,4 +332,5 @@ it('sends the inner pages back to a fixed origin with the shared "Voltar" link',
 })->with([
     'city operators' => ['js/Pages/Main/CityOperatorsPage.jsx', '<PageBanner', "back={{ href: route('municipio'"],
     'researches' => ['js/Pages/Main/ResearchesPage.jsx', '<PageBanner', 'back={{ href: route("LandingPage")'],
+    'indicators' => ['js/Pages/Main/IndicatorsPage.jsx', '<BackLink', "<BackLink href={route('LandingPage')}>"],
 ]);
